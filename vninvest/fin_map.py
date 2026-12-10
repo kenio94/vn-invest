@@ -51,6 +51,11 @@ CODE_KEYS = {
     "inventory": [11400],               # Hàng tồn kho
     "receivables": [11300],             # Các khoản phải thu ngắn hạn
     "paid_in_capital": [14110],         # Vốn góp
+    "current_assets": [11000],          # Tài sản ngắn hạn
+    "current_liab": [13100],            # Nợ ngắn hạn
+    "total_liab": [13000],              # Nợ phải trả
+    "eps_reported": [23001],            # Lãi cơ bản trên cổ phiếu (theo BCTC, đồng/cp)
+    "div_paid": [33600],                # Cổ tức, lợi nhuận đã trả cho chủ sở hữu (LCTT, âm)
 }
 _CODE_INDEX = {int(c): (k, i) for k, cs in CODE_KEYS.items() for i, c in enumerate(cs)}
 

@@ -82,6 +82,15 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 - **Giới hạn cần biết:** (1) GitHub chạy lịch có thể trễ 10–60 phút giờ cao điểm; (2) kho công khai bị GitHub tạm dừng lịch sau 60 ngày không có hoạt động, workflow có bước tự bật lại nhưng *chưa kiểm chứng*, nếu ngừng cập nhật hãy vào tab Actions ► Run workflow; (3) máy chủ GitHub đặt ở Mỹ, VNDirect có thể chặn; (4) cache CSDL bị xóa sau 7 ngày không dùng, khi đó lần chạy kế tiếp tải lại từ đầu (chậm hơn nhưng không mất dữ liệu thị trường).
 - **Thiết lập (một lần):** tạo kho GitHub ► đẩy mã nguồn lên ► Settings ► Pages ► Source = *GitHub Actions* ► tab Actions ► Run workflow. Bản chạy tay `export-site` để thử: `python -m vninvest.cli export-site --out site` rồi mở `site\index.html` qua máy chủ cục bộ.
 
+## Tab Kỹ thuật và chỉ số cơ bản mở rộng (trên PWA điện thoại)
+
+- **Kỹ thuật**: chọn nhóm chỉ báo (RSI, MACD, đường MA, Bollinger, Stochastic, ADX, khối lượng, giá và nền) rồi chọn điều kiện (VD RSI quá bán < 30) để xem danh sách mã đạt. Mặc định chỉ mã thanh khoản ≥ 15 tỷ/phiên, có thể bỏ chọn. Bấm một mã để xem chi tiết. Bộ lọc chạy trên mọi mã có ≥ 60 phiên dữ liệu.
+- **Chỉ số cơ bản mở rộng** (tab Tra cứu và thẻ khuyến nghị): vốn hóa, EV, lợi nhuận, doanh thu, BVPS, tiền/CP, cổ tức, P/E, P/B, P/C, P/S, P/FCF, PEG, EPS và tăng trưởng (năm, quý, so quý trước, CAGR 3 năm), biên lợi nhuận, ROE, ROA, thanh toán hiện hành/nhanh, nợ/vốn chủ, ICR. Bấm một dòng để xem cách tính.
+- BCTC giữ 20 quý (`FIN_QUARTERS`) để tính CAGR 3 năm; lần chạy đầu sau khi cập nhật sẽ tải lại toàn bộ.
+- **Chưa có nguồn miễn phí cho VN**: P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới.
+- Cổ tức là số xấp xỉ từ "cổ tức đã trả" trong lưu chuyển tiền tệ; số cổ phiếu ước tính bằng vốn góp / 10.000.
+- Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
+
 ## OneDrive
 
 - **CSDL SQLite để cục bộ** (`data\vninvest.db`). Đặt trực tiếp trong thư mục OneDrive dễ gây khóa/hỏng file khi OneDrive đồng bộ lúc đang ghi.

@@ -12,7 +12,7 @@ import struct
 import time
 import zlib
 
-from . import config, db as dbm, fa, report, screen, ta
+from . import config, db as dbm, fa, metrics, report, screen, ta
 
 PWA_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pwa")
 HIST = 130                       # số phiên giá điều chỉnh gửi kèm để điện thoại tính trailing stop
@@ -37,9 +37,14 @@ def stock_metrics(db):
         ref = r["ref"]
         out[s] = dict(ex=names[s]["exchange"], n=(names[s]["name"] or "")[:60], c=_r(r["close"], 2), d=r["date"],
                       p=_r(r["close"] / ref - 1) if ref else None)
-    mkt = None
     for s in list(out):
         raw = dbm.bars(db, s, 420)
+        ind = ta.indicators(raw, idx) if len(raw) >= ta.MIN_IND_BARS else None
+        if ind:                                     # tab Kỹ thuật: chỉ báo + các điều kiện đạt
+            out[s]["tg"] = ind["tags"]
+            out[s]["ti"] = {k: (_r(v, 4) if abs(v) < 1000 else round(v)) for k, v in ind["ti"].items()
+                            if isinstance(v, (int, float)) and not isinstance(v, bool) and v is not None}
+            out[s]["lq"] = bool(ind["ti"]["liq_ok"])
         t = ta.analyze(raw, idx) if len(raw) >= screen.MIN_BARS else None
         if not t:
             continue
@@ -51,6 +56,19 @@ def stock_metrics(db):
             liq=t["liquid_ok"], rs=_r(t["rs_63d"]), fa=_r(f["pct"], 3), fr=f["rating"], ff=(f["flags"] or [])[:3],
             h=[round(x, 1) for x in adj], hd=raw[-1]["date"], hn=len(adj))
     return out, dates
+
+
+def fund_data(db, quotes):
+    """Chỉ số cơ bản mở rộng cho mọi mã có BCTC: {keys, s: {mã: {p: kỳ, v: [giá trị theo keys]}}}."""
+    out = {}
+    for sym, q in quotes.items():
+        try:
+            m = metrics.compute(db, sym, price=q["c"], sector=fa.sector_of(db, sym))
+        except Exception:  # noqa: BLE001  một mã lỗi không làm hỏng cả trang
+            m = None
+        if m:
+            out[sym] = dict(p=m["period"], v=metrics.pack(m))
+    return dict(keys=metrics.KEYS, s=out)
 
 
 def _days_before(date_str, n):
@@ -109,11 +127,14 @@ def export(db, outdir):
     data = build_data(db)
     stocks, dates = stock_metrics(db)
     data["n_stocks"] = len(stocks)
+    fund = fund_data(db, stocks)
     stamp = time.strftime("%Y%m%d%H%M%S")
     with open(os.path.join(outdir, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"), default=str)
     with open(os.path.join(outdir, "stocks.json"), "w", encoding="utf-8") as f:
         json.dump(dict(dates=dates, s=stocks), f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(outdir, "fund.json"), "w", encoding="utf-8") as f:
+        json.dump(fund, f, ensure_ascii=False, separators=(",", ":"))
     # phiên bản cho service worker: đổi mỗi lần xuất để điện thoại nhận bản mới
     p = os.path.join(outdir, "sw.js")
     with open(p, encoding="utf-8") as f:
@@ -121,5 +142,5 @@ def export(db, outdir):
     with open(p, "w", encoding="utf-8") as f:
         f.write(sw)
     open(os.path.join(outdir, ".nojekyll"), "w").close()
-    sizes = {n: os.path.getsize(os.path.join(outdir, n)) for n in ("data.json", "stocks.json", "index.html")}
+    sizes = {n: os.path.getsize(os.path.join(outdir, n)) for n in ("data.json", "stocks.json", "fund.json", "index.html")}
     return dict(outdir=outdir, stocks=len(stocks), sizes=sizes, buy=len(data["buy"]), watch=len(data["ta_only"]))

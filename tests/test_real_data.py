@@ -98,7 +98,10 @@ class RealFinancials(unittest.TestCase):
         self.assertAlmostEqual(d[("2026Q3", "st_debt")], 14316470885927, delta=1)
         self.assertAlmostEqual(d[("2026Q3", "interest_expense")], 220351898740, delta=1)
         self.assertAlmostEqual(d[("2026Q3", "capex")], -692317925096, delta=1)
-        self.assertEqual({k for p, k in d if p == "2026Q3"}, set(__import__("vninvest.fin_map", fromlist=["x"]).CODE_KEYS))
+        got = {k for p, k in d if p == "2026Q3"}
+        allk = set(__import__("vninvest.fin_map", fromlist=["x"]).CODE_KEYS)
+        extra = {"current_assets", "eps_reported", "div_paid"}   # mã bổ sung sau khi chụp mẫu
+        self.assertEqual(got, allk - extra)
 
     def test_cash_flow_is_per_quarter_not_cumulative(self):
         d = self.by("FPT")

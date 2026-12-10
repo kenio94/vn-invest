@@ -100,3 +100,227 @@ def analyze(raw_bars, index_bars=None):
     out["at_ceil"] = bool(last["ceil"] and last["raw_close"] >= last["ceil"])
     out["change_pct"] = last["raw_close"] / (last["ref"] or prev["raw_close"]) - 1
     return out
+
+
+# ====================================================================== bộ lọc kỹ thuật (tab "Kỹ thuật")
+MIN_IND_BARS = 60          # đủ cho RSI/MACD/Bollinger/Stochastic/ADX; MA200 và nền giá cần nhiều hơn
+
+
+def ema_series(vals, n):
+    k = 2 / (n + 1)
+    out, e = [], None
+    for i, v in enumerate(vals):
+        if i < n - 1:
+            out.append(None)
+            continue
+        e = sum(vals[:n]) / n if i == n - 1 else v * k + e * (1 - k)
+        out.append(e)
+    return out
+
+
+def rsi_series(c, n=14):
+    """RSI Wilder."""
+    out = [None] * len(c)
+    if len(c) <= n:
+        return out
+    g = [max(c[i] - c[i - 1], 0) for i in range(1, len(c))]
+    l = [max(c[i - 1] - c[i], 0) for i in range(1, len(c))]
+    ag, al = sum(g[:n]) / n, sum(l[:n]) / n
+    for i in range(n, len(c)):
+        if i > n:
+            ag = (ag * (n - 1) + g[i - 1]) / n
+            al = (al * (n - 1) + l[i - 1]) / n
+        out[i] = 50.0 if ag == 0 and al == 0 else 100.0 if al == 0 else 100 - 100 / (1 + ag / al)
+    return out
+
+
+def macd_series(c, fast=12, slow=26, sig=9):
+    ef, es = ema_series(c, fast), ema_series(c, slow)
+    macd = [a - b if a is not None and b is not None else None for a, b in zip(ef, es)]
+    vals = [m for m in macd if m is not None]
+    sg_core = ema_series(vals, sig)
+    pad = len(macd) - len(vals)
+    signal = [None] * pad + sg_core
+    return macd, signal
+
+
+def stoch_series(h, l, c, n=14, d=3):
+    k = []
+    for i in range(len(c)):
+        if i < n - 1:
+            k.append(None)
+            continue
+        hh, ll = max(h[i - n + 1:i + 1]), min(l[i - n + 1:i + 1])
+        k.append(50.0 if hh == ll else (c[i] - ll) / (hh - ll) * 100)
+    dd = [None if i < n - 1 + d - 1 else sum(k[i - d + 1:i + 1]) / d for i in range(len(k))]
+    return k, dd
+
+
+def adx_last(h, l, c, n=14):
+    """(ADX, +DI, −DI) của phiên cuối, Wilder."""
+    if len(c) < 2 * n + 1:
+        return None, None, None
+    tr, pdm, mdm = [], [], []
+    for i in range(1, len(c)):
+        up, dn = h[i] - h[i - 1], l[i - 1] - l[i]
+        pdm.append(up if up > dn and up > 0 else 0.0)
+        mdm.append(dn if dn > up and dn > 0 else 0.0)
+        tr.append(max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1])))
+    atr_, p_, m_ = sum(tr[:n]), sum(pdm[:n]), sum(mdm[:n])
+    dxs = []
+    for i in range(n, len(tr) + 1):
+        if i > n:
+            atr_ = atr_ - atr_ / n + tr[i - 1]
+            p_ = p_ - p_ / n + pdm[i - 1]
+            m_ = m_ - m_ / n + mdm[i - 1]
+        pdi = 100 * p_ / atr_ if atr_ else 0
+        mdi = 100 * m_ / atr_ if atr_ else 0
+        dxs.append((100 * abs(pdi - mdi) / (pdi + mdi) if pdi + mdi else 0, pdi, mdi))
+    if len(dxs) < n:
+        return None, dxs[-1][1], dxs[-1][2]
+    adx = sum(x[0] for x in dxs[:n]) / n
+    for x in dxs[n:]:
+        adx = (adx * (n - 1) + x[0]) / n
+    return adx, dxs[-1][1], dxs[-1][2]
+
+
+def _crossed_up(a, b, look=3):
+    """a cắt lên b trong `look` phiên gần nhất (a<=b trước đó, a>b sau)."""
+    n = len(a)
+    for i in range(n - look, n):
+        if i >= 1 and None not in (a[i], b[i], a[i - 1], b[i - 1]) and a[i - 1] <= b[i - 1] and a[i] > b[i]:
+            return True
+    return False
+
+
+def _crossed_dn(a, b, look=3):
+    return _crossed_up(b, a, look)
+
+
+# nhãn hiển thị phía giao diện nằm trong pwa/index.html; ở đây chỉ cần mã nhãn ổn định
+TAGS = ["rsi_os", "rsi_up30", "rsi_str", "rsi_ob", "macd_up", "macd_pos", "macd_dn", "ma_align", "gc", "px_ma50up",
+        "dc", "bb_up", "bb_lo", "bb_sq", "st_os", "st_ob", "adx", "v2", "v15", "h52", "brk", "pb", "rs"]
+
+
+def indicators(raw_bars, index_bars=None):
+    """Chỉ báo + các điều kiện (tag) cho tab Kỹ thuật. None nếu < 60 phiên."""
+    bars = adjust(raw_bars)
+    if len(bars) < MIN_IND_BARS:
+        return None
+    c = [b["close"] for b in bars]
+    h = [b["high"] for b in bars]
+    l = [b["low"] for b in bars]
+    v = [b["volume"] for b in bars]
+    n = len(c)
+    px = c[-1]
+    ti, tags = {}, []
+
+    # RSI(14)
+    rs_ = rsi_series(c)
+    rsi, rsi_p = rs_[-1], rs_[-2]
+    ti["rsi"] = rsi
+    if rsi is not None:
+        if rsi < 30:
+            tags.append("rsi_os")
+        if rsi_p is not None and any(x is not None and x < 30 for x in rs_[-4:-1]) and rsi >= 30:
+            tags.append("rsi_up30")                       # vừa thoát vùng quá bán
+        if 50 <= rsi <= 70:
+            tags.append("rsi_str")
+        if rsi > 70:
+            tags.append("rsi_ob")
+
+    # MACD(12,26,9)
+    macd, sig = macd_series(c)
+    if macd[-1] is not None and sig[-1] is not None:
+        ti["macd"], ti["macd_sig"], ti["macd_hist"] = macd[-1], sig[-1], macd[-1] - sig[-1]
+        if _crossed_up(macd, sig, 3):
+            tags.append("macd_up")
+        if _crossed_dn(macd, sig, 3):
+            tags.append("macd_dn")
+        hist_p = macd[-2] - sig[-2] if macd[-2] is not None and sig[-2] is not None else None
+        if macd[-1] > 0 and ti["macd_hist"] > 0 and hist_p is not None and ti["macd_hist"] > hist_p:
+            tags.append("macd_pos")                       # MACD trên 0 và động lượng đang tăng
+
+    # đường trung bình
+    ma20, ma50, ma200 = sma(c, 20), sma(c, 50), sma(c, 200)
+    ti["ma20"], ti["ma50"], ti["ma200"] = ma20, ma50, ma200
+    if ma20 and ma50 and ma200 and px > ma20 > ma50 > ma200:
+        tags.append("ma_align")
+    if n >= 210:
+        s50 = [sma(c, 50, i + 1) for i in range(n - 10, n)]
+        s200 = [sma(c, 200, i + 1) for i in range(n - 10, n)]
+        if _crossed_up(s50, s200, 10):
+            tags.append("gc")                             # golden cross trong 10 phiên
+        if _crossed_dn(s50, s200, 10):
+            tags.append("dc")
+    if ma50 and c[-2] <= sma(c, 50, n - 1) and px > ma50:
+        tags.append("px_ma50up")                          # giá vừa cắt lên MA50
+
+    # Bollinger(20, 2)
+    if n >= 20:
+        w = c[-20:]
+        mid = sum(w) / 20
+        sd = (sum((x - mid) ** 2 for x in w) / 20) ** 0.5
+        up, lo = mid + 2 * sd, mid - 2 * sd
+        ti["bb_pct"] = (px - lo) / (up - lo) if up > lo else 0.5
+        ti["bb_bw"] = (up - lo) / mid if mid else None
+        if px > up:
+            tags.append("bb_up")
+        if px <= lo:
+            tags.append("bb_lo")
+        if n >= 120 and mid:
+            bws = []
+            for i in range(n - 100, n + 1):
+                ww = c[i - 20:i]
+                m_ = sum(ww) / 20
+                s_ = (sum((x - m_) ** 2 for x in ww) / 20) ** 0.5
+                bws.append(4 * s_ / m_ if m_ else 0)
+            if ti["bb_bw"] <= sorted(bws)[int(len(bws) * 0.15)]:
+                tags.append("bb_sq")                      # dải co hẹp: nằm trong 15% hẹp nhất 100 phiên
+
+    # Stochastic(14,3)
+    k, d = stoch_series(h, l, c)
+    if k[-1] is not None and d[-1] is not None:
+        ti["stoch_k"], ti["stoch_d"] = k[-1], d[-1]
+        if k[-1] < 20 and k[-1] > d[-1]:
+            tags.append("st_os")                          # quá bán và %K đã cắt lên %D
+        if k[-1] > 80:
+            tags.append("st_ob")
+
+    # ADX(14)
+    adx, pdi, mdi = adx_last(h, l, c)
+    ti["adx"], ti["pdi"], ti["mdi"] = adx, pdi, mdi
+    if adx is not None and adx >= 25 and pdi > mdi:
+        tags.append("adx")
+
+    # khối lượng
+    vavg = sma(v, 20, n - 1)
+    vr = v[-1] / vavg if vavg else None
+    ti["vol_ratio"] = vr
+    green = bars[-1]["close"] > bars[-1]["open"]
+    if vr and vr >= 2 and green:
+        tags.append("v2")
+    elif vr and vr >= 1.5 and green:
+        tags.append("v15")
+
+    # giá: đỉnh 52 tuần, nền giá, nhịp chỉnh
+    hi252 = max(c[-252:])
+    ti["h52_gap"] = px / hi252 - 1
+    if px >= hi252 * 0.97:
+        tags.append("h52")
+    if n >= T["ma_slow"] + 25:
+        full = analyze(raw_bars, index_bars)
+        if full:
+            if full["breakout"] and not full["extended"]:
+                tags.append("brk")
+            if full["pullback"]:
+                tags.append("pb")
+            ti["rs_63d"] = full["rs_63d"]
+            ti["liq20"] = full["value_avg20"]
+            if full["rs_63d"] is not None and full["rs_63d"] > 0 and full["trend_ok"]:
+                tags.append("rs")
+    if "liq20" not in ti:
+        vals = [b["value"] for b in bars[-20:]]
+        ti["liq20"] = sum(vals) / len(vals)
+    ti["liq_ok"] = ti["liq20"] >= T["min_value_avg20"]
+    return dict(ti=ti, tags=tags)

@@ -64,6 +64,18 @@ h2{font-size:16px;margin:18px 0 4px}
 details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 .empty{color:var(--mu);text-align:center;padding:26px 8px}
 .alert{display:flex;gap:8px;margin-top:6px;font-size:14px;align-items:flex-start}.alert .tag{white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;-webkit-overflow-scrolling:touch}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:13.5px;padding:6px 12px;border-radius:16px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:700}
+.chip small{opacity:.75;margin-left:4px}
+.sub{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.hit{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd);cursor:pointer}
+.hit:first-child{border-top:0}.hit .r{text-align:right;white-space:nowrap}
+.fg{margin:8px 0}.fg h3{font-size:13.5px;margin:12px 0 2px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+.fr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px;cursor:pointer}
+.fr:first-of-type{border-top:0}.fr b{font-weight:600}
+.fh{display:none;color:var(--mu);font-size:12.5px;padding:0 0 6px}.fh.on{display:block}
+.note{background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--mu);font-size:12.5px;margin-top:8px}
 footer{color:var(--mu);font-size:12.5px;margin:22px 0}
 </style>
 </head>
@@ -72,6 +84,7 @@ footer{color:var(--mu);font-size:12.5px;margin:22px 0}
 <main id="main"></main>
 <nav id="nav">
   <button data-t="buy" class="on"><b>★</b>Khuyến nghị</button>
+  <button data-t="tech"><b>∿</b>Kỹ thuật</button>
   <button data-t="pf"><b>▤</b>Danh mục</button>
   <button data-t="find"><b>⌕</b>Tra cứu</button>
   <button data-t="more"><b>≡</b>Khác</button>
@@ -96,15 +109,17 @@ function load() {
   return mem || {capital: 1e9, positions: []};
 }
 function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-let S = load(), D = null, M = null, tab = "buy", draft = null;
+let S = load(), D = null, M = null, F = null, tab = "buy", draft = null, qsym = "";
+let tsel = {g: "rsi", t: "rsi_os"}, tliq = true, tmax = 40;
 
 /* ---------- tải dữ liệu ---------- */
 async function refresh() {
   $("#sub").textContent = "Đang tải dữ liệu…";
   try {
-    const [d, s] = await Promise.all([fetch("data.json", {cache: "no-cache"}).then(r => r.json()),
-                                      fetch("stocks.json", {cache: "no-cache"}).then(r => r.json())]);
-    D = d; M = s;
+    const [d, s, f] = await Promise.all([fetch("data.json", {cache: "no-cache"}).then(r => r.json()),
+                                         fetch("stocks.json", {cache: "no-cache"}).then(r => r.json()),
+                                         fetch("fund.json", {cache: "no-cache"}).then(r => r.json()).catch(() => ({keys: [], s: {}}))]);
+    D = d; M = s; F = f;
   } catch (e) {
     $("#sub").textContent = "Không tải được dữ liệu (kiểm tra mạng)";
     if (!D) { $("#main").innerHTML = '<div class="empty">Chưa có dữ liệu. Hãy mở lại khi có mạng.</div>'; return; }
@@ -175,6 +190,7 @@ function buyCard(it, buy) {
     <small class="mu">${esc(it.name)}</small>
     <div><small>Thay đổi <span class="${cls(it.change_pct)}">${pc(it.change_pct, 1)}</span> · KL ${n1(it.vol_ratio)}x TB20 · RS 3 tháng ${pc(it.rs_63d, 1)} · GTGD TB20 ${money(it.value_avg20 || 0)}</small></div>
     ${lv}${buy && (it.ratios || []).length ? `<details><summary>Chi tiết 7 chỉ tiêu FA</summary>${ratios(it)}</details>` : ""}
+    <details><summary>Chỉ số cơ bản mở rộng</summary>${fundPanel(it.symbol)}</details>
     <div class="why sm">${(it.reasons || []).slice(0, buy ? 3 : 1).map(x => `<div>${esc(x)}</div>`).join("")}
     ${(it.flags || []).map(x => `<div class="dn">⚠ ${esc(x)}</div>`).join("")}</div>
     ${add ? `<div style="margin-top:10px">${add}</div>` : ""}</article>`;
@@ -240,20 +256,163 @@ function vForm() {
     <div class="row" style="margin-top:12px"><button class="btn" id="f-ok">Lưu</button><button class="btn sec" id="f-no">Hủy</button></div></div>`;
 }
 function vFind() {
-  return `<label>Tra cứu mã (kỹ thuật + cơ bản)</label><input id="q" placeholder="Nhập mã, VD: HPG" autocapitalize="characters" autocomplete="off"><div id="qr"></div>`;
+  return `<label>Tra cứu mã (kỹ thuật + cơ bản)</label><input id="q" value="${esc(qsym)}" placeholder="Nhập mã, VD: HPG" autocapitalize="characters" autocomplete="off"><div id="qr">${findOne(qsym)}</div>`;
 }
 function findOne(sym) {
-  sym = sym.trim().toUpperCase();
+  sym = (sym || "").trim().toUpperCase();
   const m = M.s[sym];
   if (!sym) return "";
   if (!m) return `<div class="empty">Không thấy mã ${esc(sym)} trong ${n0(Object.keys(M.s).length)} mã đã quét.</div>`;
   const hasTa = m.hn !== undefined;
+  const tags = (m.tg || []).map(t => TAGLBL[t]).filter(Boolean);
   return `<article class="card"><div class="head"><b class="sym">${esc(sym)}</b><span class="pill">${esc(m.ex)}</span><span class="fa">${n0(m.c)} <span class="${cls(m.p)}">${pc(m.p, 1)}</span></span></div>
     <small class="mu">${esc(m.n)} · giá ngày ${esc(m.d)}</small>
     ${hasTa ? `<dl class="lv">${[["MA50", n0(m.ma50)], ["MA200", n0(m.ma200)], ["Xu hướng", m.tr ? "Tăng" : "Chưa đạt"], ["KL/TB20", n1(m.vr) + "x"], ["RS 3 tháng", pc(m.rs, 1)],
       ["FA", m.fa == null ? "–" : n0(m.fa * 100) + "% " + esc(m.fr)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
       ${(m.ff || []).map(x => `<div class="dn sm">⚠ ${esc(x)}</div>`).join("")}`
-      : `<div class="sm mu" style="margin-top:8px">Mã này thanh khoản thấp hoặc chưa đủ ~225 phiên lịch sử nên không được chấm kỹ thuật/cơ bản.</div>`}</article>`;
+      : `<div class="sm mu" style="margin-top:8px">Mã này thanh khoản thấp hoặc chưa đủ ~225 phiên lịch sử nên không được chấm xu hướng/FA đầy đủ.</div>`}
+    ${m.ti ? `<h3 style="margin:12px 0 4px;font-size:13.5px" class="mu">CHỈ BÁO KỸ THUẬT</h3><div class="sm">${techVals(m, "all")}</div>
+      <div class="sub" style="margin-top:8px">${tags.length ? tags.map(t => `<span class="tag wait">${esc(t)}</span>`).join("") : '<span class="mu sm">Chưa đạt điều kiện kỹ thuật nào trong bộ lọc.</span>'}</div>` : ""}
+    </article>
+    <article class="card"><b>Chỉ số cơ bản mở rộng</b>${fundPanel(sym)}</article>`;
+}
+
+/* ---------- chỉ số cơ bản mở rộng ---------- */
+const VND = x => x == null ? "–" : n0(x) + " đ";
+const MONEY = x => x == null ? "–" : Math.abs(x) >= 1e12 ? n1(x / 1e12) + " nghìn tỷ" : n1(x / 1e9) + " tỷ";
+const X2 = x => x == null ? "–" : (+x).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const PCT = x => x == null ? "–" : pc(x, false);
+const GR = x => x == null ? "–" : `<span class="${cls(x)}">${pc(x, true)}</span>`;
+const FG = [
+  ["Tổng quan", [
+    ["mcap", "Vốn hóa", MONEY, "Giá × số cổ phiếu. Số cổ phiếu ước tính bằng vốn góp / 10.000 (chưa trừ cổ phiếu quỹ)."],
+    ["ev", "Giá trị doanh nghiệp (EV)", MONEY, "Vốn hóa + nợ vay − tiền và đầu tư tài chính ngắn hạn. Không tính cho ngân hàng/chứng khoán/bảo hiểm."],
+    ["np_ttm", "Lợi nhuận ròng (12 tháng)", MONEY, "LNST của công ty mẹ, tổng 4 quý gần nhất."],
+    ["rev_ttm", "Doanh thu (12 tháng)", MONEY, "Doanh thu thuần, tổng 4 quý gần nhất."],
+    ["bvps", "Giá trị sổ sách/CP", VND, "Vốn chủ sở hữu của công ty mẹ chia số cổ phiếu."],
+    ["cash_ps", "Tiền mặt/CP", VND, "Tiền và tương đương tiền chia số cổ phiếu."],
+    ["div_ps", "Cổ tức tiền mặt 12 tháng/CP", VND, "Cổ tức đã chi trả trong báo cáo lưu chuyển tiền tệ 4 quý / số cổ phiếu. Gồm cả phần trả cổ đông thiểu số nên chỉ là xấp xỉ."],
+    ["div_yield", "Tỷ suất cổ tức", PCT, "Cổ tức 12 tháng/CP chia giá hiện tại."],
+    ["payout", "Tỷ lệ chi trả cổ tức", PCT, "Cổ tức đã trả / lợi nhuận ròng 12 tháng."],
+    ["shares", "Số cổ phiếu (ước tính)", x => x == null ? "–" : n0(x / 1e6) + " triệu", "Vốn góp / 10.000 đ mệnh giá."]]],
+  ["Định giá", [
+    ["pe", "P/E", X2, "Giá / EPS 12 tháng. Thấp chưa chắc rẻ: so với tăng trưởng và với ngành."],
+    ["pb", "P/B", X2, "Giá / giá trị sổ sách. Dưới 1 có thể là định giá thấp nhưng cần đối chiếu ngành."],
+    ["pc", "P/C (giá/tiền mặt)", X2, "Giá / tiền mặt trên mỗi cổ phiếu."],
+    ["ps", "P/S", X2, "Vốn hóa / doanh thu 12 tháng."],
+    ["pfcf", "P/FCF", X2, "Vốn hóa / dòng tiền tự do (CFO + chi mua sắm TSCĐ) 12 tháng. Chỉ tính khi FCF dương."],
+    ["peg", "PEG", X2, "P/E chia tăng trưởng lợi nhuận hằng năm (CAGR 3 năm). Dưới 1 là hấp dẫn, trên 2 là đắt."]]],
+  ["Lợi nhuận và tăng trưởng", [
+    ["eps_ttm", "EPS 12 tháng", VND, "Lãi cơ bản trên cổ phiếu theo BCTC, tổng 4 quý."],
+    ["eps_yoy", "EPS 12 tháng so với năm trước", GR, "EPS 4 quý gần nhất so với 4 quý cùng kỳ năm trước."],
+    ["eps_qyoy", "EPS quý so với cùng kỳ", GR, "EPS quý mới nhất so với cùng quý năm trước."],
+    ["eps_qoq", "EPS quý so với quý trước", GR, "EPS quý mới nhất so với quý liền trước (bị ảnh hưởng mùa vụ)."],
+    ["rev_yoy", "Doanh thu 12 tháng so với năm trước", GR, ""],
+    ["rev_qyoy", "Doanh thu quý so với cùng kỳ", GR, ""],
+    ["rev_qoq", "Doanh thu quý so với quý trước", GR, ""],
+    ["np_cagr3", "Tăng lợi nhuận bình quân 3 năm", GR, "CAGR lợi nhuận ròng 12 tháng so với 3 năm trước."],
+    ["rev_cagr3", "Tăng doanh thu bình quân 3 năm", GR, "CAGR doanh thu 12 tháng so với 3 năm trước."],
+    ["gm", "Biên lợi nhuận gộp", PCT, ""], ["nm", "Biên lợi nhuận ròng", PCT, ""],
+    ["roe", "ROE", PCT, "Lợi nhuận ròng 12 tháng / vốn chủ bình quân."], ["roa", "ROA", PCT, "Lợi nhuận ròng 12 tháng / tổng tài sản bình quân."]]],
+  ["Sức khỏe tài chính", [
+    ["current_ratio", "Hệ số thanh toán hiện hành", X2, "Tài sản ngắn hạn / nợ ngắn hạn. Trên 1,5 là an toàn."],
+    ["quick_ratio", "Hệ số thanh toán nhanh", X2, "(Tài sản ngắn hạn − hàng tồn kho) / nợ ngắn hạn."],
+    ["de", "Nợ phải trả / Vốn chủ", X2, "Tổng nợ phải trả chia vốn chủ sở hữu."],
+    ["debt_eq", "Nợ vay / Vốn chủ", X2, "Vay ngắn hạn + dài hạn chia vốn chủ sở hữu."],
+    ["ltd_eq", "Nợ vay dài hạn / Vốn chủ", X2, ""],
+    ["net_debt_eq", "Nợ vay ròng / Vốn chủ", X2, "Âm nghĩa là tiền nhiều hơn nợ vay."],
+    ["icr", "Khả năng trả lãi (ICR)", X2, "(Lợi nhuận trước thuế + lãi vay) / lãi vay. Dưới 1,5 là yếu."]]],
+];
+const NOSRC = "P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới";
+function fundPanel(sym) {
+  const e = F && F.s && F.s[sym];
+  if (!e) return '<div class="sm mu" style="padding:8px 0">Chưa có BCTC quý cho mã này trong dữ liệu.</div>';
+  const idx = {}; F.keys.forEach((k, i) => idx[k] = i);
+  let h = `<div class="fg"><small class="mu">Kỳ BCTC mới nhất: ${esc(e.p)} · bấm vào một dòng để xem cách tính</small>`;
+  FG.forEach(([title, rows]) => {
+    h += `<h3>${title}</h3>`;
+    rows.forEach(([k, label, fmt, hint]) => {
+      h += `<div class="fr" data-fh><span>${label}</span><b>${fmt(e.v[idx[k]])}</b></div>${hint ? `<div class="fh">${esc(hint)}</div>` : ""}`;
+    });
+  });
+  return h + `<div class="note">Chưa có nguồn miễn phí cho VN: ${NOSRC}.</div></div>`;
+}
+
+/* ---------- tab Kỹ thuật ---------- */
+const TECH = [
+  {g: "rsi", name: "RSI", info: "RSI(14): đo mức mua/bán quá đà, từ 0 đến 100.", subs: [
+    {t: "rsi_os", l: "Quá bán (RSI < 30)", k: m => m.ti.rsi, asc: true},
+    {t: "rsi_up30", l: "Vừa thoát quá bán", k: m => m.ti.rsi, asc: true},
+    {t: "rsi_str", l: "Vùng mạnh 50–70", k: m => m.ti.rsi, asc: false},
+    {t: "rsi_ob", l: "Quá mua (RSI > 70)", k: m => m.ti.rsi, asc: false}]},
+  {g: "macd", name: "MACD", info: "MACD(12,26,9): đường MACD cắt lên đường tín hiệu thường báo động lượng chuyển tăng.", subs: [
+    {t: "macd_up", l: "Cắt lên tín hiệu (≤ 3 phiên)", k: m => m.ti.macd_hist, asc: false},
+    {t: "macd_pos", l: "MACD > 0, động lượng tăng", k: m => m.ti.macd_hist, asc: false},
+    {t: "macd_dn", l: "Cắt xuống tín hiệu (≤ 3 phiên)", k: m => m.ti.macd_hist, asc: true}]},
+  {g: "ma", name: "Đường MA", info: "Đường trung bình giá 20/50/200 phiên.", subs: [
+    {t: "ma_align", l: "Giá > MA20 > MA50 > MA200", k: m => m.ti.liq20, asc: false},
+    {t: "gc", l: "Golden cross MA50/200 (10 phiên)", k: m => m.ti.liq20, asc: false},
+    {t: "px_ma50up", l: "Giá vừa cắt lên MA50", k: m => m.ti.liq20, asc: false},
+    {t: "dc", l: "Death cross MA50/200 (10 phiên)", k: m => m.ti.liq20, asc: false}]},
+  {g: "bb", name: "Bollinger", info: "Dải Bollinger(20,2): %B > 1 là giá vượt dải trên; < 0 là xuyên dải dưới.", subs: [
+    {t: "bb_up", l: "Vượt dải trên", k: m => m.ti.bb_pct, asc: false},
+    {t: "bb_lo", l: "Chạm/thủng dải dưới", k: m => m.ti.bb_pct, asc: true},
+    {t: "bb_sq", l: "Dải co hẹp (chuẩn bị biến động)", k: m => m.ti.bb_bw, asc: true}]},
+  {g: "st", name: "Stochastic", info: "Stochastic(14,3): %K dưới 20 là quá bán, trên 80 là quá mua.", subs: [
+    {t: "st_os", l: "Quá bán, %K đã cắt lên %D", k: m => m.ti.stoch_k, asc: true},
+    {t: "st_ob", l: "Quá mua (%K > 80)", k: m => m.ti.stoch_k, asc: false}]},
+  {g: "adx", name: "ADX", info: "ADX(14) ≥ 25 là xu hướng mạnh; +DI > −DI là xu hướng tăng.", subs: [
+    {t: "adx", l: "Xu hướng tăng mạnh", k: m => m.ti.adx, asc: false}]},
+  {g: "vol", name: "Khối lượng", info: "Khối lượng phiên so với trung bình 20 phiên trước, nến xanh.", subs: [
+    {t: "v2", l: "Đột biến ≥ 2x", k: m => m.ti.vol_ratio, asc: false},
+    {t: "v15", l: "Tăng mạnh 1,5–2x", k: m => m.ti.vol_ratio, asc: false}]},
+  {g: "px", name: "Giá và nền", info: "Vị trí giá so với đỉnh 52 tuần, nền giá 40 phiên và sức mạnh so với VN-Index.", subs: [
+    {t: "h52", l: "Trong 3% dưới đỉnh 52 tuần", k: m => m.ti.h52_gap, asc: false},
+    {t: "brk", l: "Phá đỉnh nền 40 phiên", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pb", l: "Nhịp chỉnh về MA50", k: m => m.ti.liq20, asc: false},
+    {t: "rs", l: "Mạnh hơn VN-Index (xu hướng tăng)", k: m => m.ti.rs_63d, asc: false}]},
+];
+const TAGLBL = {};
+TECH.forEach(g => g.subs.forEach(s => TAGLBL[s.t] = g.name + ": " + s.l));
+function techVals(m, g) {
+  const t = m.ti, o = [];
+  const add = (a, b) => o.push(`<span style="white-space:nowrap">${a} <b>${b}</b></span>`);
+  if (g === "all" || g === "rsi") add("RSI", n1(t.rsi));
+  if ((g === "all" || g === "macd") && t.macd !== undefined) add("MACD", n1(t.macd) + " / tín hiệu " + n1(t.macd_sig));
+  if (g === "all" || g === "ma") add("MA20/50/200", [t.ma20, t.ma50, t.ma200].map(x => x ? n0(x) : "–").join(" / "));
+  if (g === "all" || g === "bb") add("%B", n1(t.bb_pct * 100) + "%");
+  if ((g === "all" || g === "st") && t.stoch_k !== undefined) add("Stoch %K/%D", n0(t.stoch_k) + " / " + n0(t.stoch_d));
+  if ((g === "all" || g === "adx") && t.adx !== undefined) add("ADX", n0(t.adx) + " (+DI " + n0(t.pdi) + " / −DI " + n0(t.mdi) + ")");
+  if (g === "all" || g === "vol") add("KL", n1(t.vol_ratio) + "x TB20");
+  if (g === "all" || g === "px") { add("cách đỉnh 52T", pc(t.h52_gap, true)); if (t.rs_63d !== undefined) add("RS 3T", pc(t.rs_63d, true)); }
+  return o.join(" · ");
+}
+function techList() {
+  const grp = TECH.find(x => x.g === tsel.g), sub = grp.subs.find(x => x.t === tsel.t) || grp.subs[0];
+  const all = Object.entries(M.s).filter(([, m]) => m.tg !== undefined && (!tliq || m.lq));
+  const counts = {};
+  all.forEach(([, m]) => m.tg.forEach(t => counts[t] = (counts[t] || 0) + 1));
+  const rows = all.filter(([, m]) => m.tg.includes(sub.t))
+    .sort((a, b) => (sub.asc ? 1 : -1) * ((sub.k(a[1]) ?? 0) - (sub.k(b[1]) ?? 0)));
+  return {grp, sub, rows, counts, total: all.length};
+}
+function vTech() {
+  const {grp, sub, rows, counts, total} = techList();
+  const covered = Object.values(M.s).filter(m => m.tg !== undefined).length;
+  let h = `<div class="chips">${TECH.map(g => {
+    const n = g.subs.reduce((a, s) => a + (counts[s.t] || 0), 0);
+    return `<button class="chip${g.g === tsel.g ? " on" : ""}" data-tg="${g.g}">${g.name}<small>${n}</small></button>`;
+  }).join("")}</div>`;
+  h += `<div class="sm mu">${esc(grp.info)}</div><div class="sub" style="margin-top:8px">${grp.subs.map(s =>
+    `<button class="chip${s.t === sub.t ? " on" : ""}" data-ts="${s.t}">${esc(s.l)}<small>${counts[s.t] || 0}</small></button>`).join("")}</div>`;
+  h += `<label style="display:flex;gap:8px;align-items:center;margin:2px 0 8px"><input type="checkbox" id="tliq" ${tliq ? "checked" : ""} style="width:auto"> Chỉ mã đủ thanh khoản (≥ 15 tỷ/phiên)</label>`;
+  h += `<div class="card"><b>${rows.length} mã</b> <span class="mu sm">· ${esc(sub.l)} · xét ${n0(total)} mã</span>`;
+  h += rows.length ? rows.slice(0, tmax).map(([s, m]) => `<div class="hit" data-sym="${esc(s)}"><div><b>${esc(s)}</b> <span class="pill">${esc(m.ex)}</span>
+      <div class="sm mu">${techVals(m, grp.g)}</div></div><div class="r"><b>${n0(m.c)}</b><div class="${cls(m.p)} sm">${pc(m.p, true)}</div></div></div>`).join("")
+    : `<div class="empty">Hôm nay không có mã nào đạt điều kiện này.</div>`;
+  if (rows.length > tmax) h += `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" id="tmore">Xem thêm (${rows.length - tmax})</button></div>`;
+  h += `</div><div class="note">Bộ lọc chạy trên ${n0(covered)} mã có ít nhất 60 phiên dữ liệu; mã thanh khoản thấp có thể thiếu lịch sử. Bấm một mã để xem chi tiết kỹ thuật và cơ bản. Đây là bộ lọc theo quy tắc, không phải khuyến nghị mua/bán.</div>`;
+  return h;
 }
 function vMore() {
   return `<div class="card"><b>Vốn của bạn</b><label>Tổng vốn đầu tư (đồng) – dùng để tính khối lượng gợi ý và tỷ trọng</label>
@@ -267,10 +426,13 @@ function vMore() {
 }
 function render() {
   if (!D || !M) return;
-  const v = draft ? vForm() : tab === "buy" ? vBuy() : tab === "pf" ? vPf() : tab === "find" ? vFind() : vMore();
+  const v = draft ? vForm() : tab === "buy" ? vBuy() : tab === "tech" ? vTech() : tab === "pf" ? vPf() : tab === "find" ? vFind() : vMore();
   $("#main").innerHTML = v;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab && !draft));
   bind();
+}
+function bindFund() {
+  document.querySelectorAll("[data-fh]").forEach(r => r.onclick = () => { const n = r.nextElementSibling; if (n && n.classList.contains("fh")) n.classList.toggle("on"); });
 }
 function bind() {
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
@@ -297,7 +459,13 @@ function bind() {
       save(); draft = null; render();
     };
   }
-  const q = $("#q"); if (q) { q.oninput = () => { $("#qr").innerHTML = findOne(q.value); }; }
+  const q = $("#q"); if (q) { q.oninput = () => { qsym = q.value; $("#qr").innerHTML = findOne(q.value); bindFund(); }; }
+  document.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tsel = {g: b.dataset.tg, t: TECH.find(x => x.g === b.dataset.tg).subs[0].t}; tmax = 40; render(); });
+  document.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { tsel.t = b.dataset.ts; tmax = 40; render(); });
+  const tl = $("#tliq"); if (tl) tl.onchange = () => { tliq = tl.checked; render(); };
+  const tm = $("#tmore"); if (tm) tm.onclick = () => { tmax += 60; render(); };
+  document.querySelectorAll("[data-sym]").forEach(b => b.onclick = () => { qsym = b.dataset.sym; tab = "find"; render(); scrollTo(0, 0); });
+  bindFund();
   const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn."; } };
   const bk = $("#bk"); if (bk) {
     bk.onclick = async () => {
