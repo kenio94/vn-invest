@@ -128,6 +128,27 @@ class SourceTest(unittest.TestCase):
         self.assertEqual(static_site.write_notes(db, out), 1)
         self.assertTrue(os.path.exists(os.path.join(out, "notes", "HPG.json")))
 
+    def test_garbled_text_layer_falls_back_to_ocr(self):
+        d = tempfile.mkdtemp()
+        db = dbm.connect(os.path.join(d, "t.db"))
+        garbled = "Công ty cổ phần Tổng cộng tài sản Vốn chủ sở hữu báo cáo thuyết minh hàng tồn kho phải thu " * 30
+        with mock.patch.object(notes, "download", return_value=True), \
+                mock.patch.object(notes, "text_layer", return_value=(garbled, 20)), \
+                mock.patch.object(notes, "ocr", return_value=(SAMPLE, 20)) as oc:
+            notes.process(db, "POW", "HOSE", "2026Q3", log=lambda *_: None)
+        oc.assert_called_once()
+        self.assertEqual(dbm.load_notes(db, "POW")["method"], "ocr")
+
+    def test_good_text_layer_skips_ocr(self):
+        d = tempfile.mkdtemp()
+        db = dbm.connect(os.path.join(d, "t.db"))
+        with mock.patch.object(notes, "download", return_value=True), \
+                mock.patch.object(notes, "text_layer", return_value=(SAMPLE * 12, 20)), \
+                mock.patch.object(notes, "ocr") as oc:
+            notes.process(db, "AAA", "HOSE", "2026Q3", log=lambda *_: None)
+        oc.assert_not_called()
+        self.assertEqual(dbm.load_notes(db, "AAA")["method"], "text")
+
     def test_run_skips_cached(self):
         d = tempfile.mkdtemp()
         db = dbm.connect(os.path.join(d, "t.db"))

@@ -369,16 +369,27 @@ def process(db, sym, exchange, latest_period=None, session=None, log=print):
                 continue
             text, pages = text_layer(pdf)
             method = "text"
-            if text_quality(text) < 4:
+            res = None
+            if text_quality(text) >= 4:
+                res = analyse(text)
+            if not res or not res["topics"]:       # lớp chữ hỏng mã hóa hoặc là ảnh scan → OCR
                 text, pages = ocr(pdf)
                 method = "ocr"
-            res = analyse(text)
+                res = analyse(text)
             if not res["topics"]:
                 log(f"  {sym}: {per} không nhận ra mục thuyết minh nào ({method})")
                 continue
             res.update(pages=pages)
             dbm.save_notes(db, sym, per, url, method, res)
             log(f"  {sym}: {per} {method} {pages} trang, {len(res['topics'])} mục, {len(res['flags'])} ghi chú")
+            for t in res["topics"]:
+                tot = t.get("total")
+                log(f"      [{t['k']}] {t['title']}: {len(t.get('rows', []))} dòng" + (f", cộng {tot['c']:,.1f}/{tot['p']:,.1f} tỷ" if tot else "")
+                    + (f" | {t['text'][:160]}" if t.get("text") else ""))
+                for r in t.get("rows", [])[:12]:
+                    log(f"          {r['l'][:48]:<48} {r['c']:>12,.1f} {r['p']:>12,.1f}")
+            for f in res["flags"]:
+                log(f"      ({f['k']}) {f['t']}")
             return res
         log(f"  {sym}: chưa tìm được file BCTC có thuyết minh")
         return None
