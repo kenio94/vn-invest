@@ -1,0 +1,90 @@
+name: Cập nhật dữ liệu và xuất trang web
+
+on:
+  schedule:
+    - cron: "40 1 * * 1-5"    # 08:40 giờ Việt Nam (UTC+7), thứ Hai–thứ Sáu
+    - cron: "40 8 * * 1-5"    # 15:40 giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "morning hoặc eod"
+        default: "eod"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write
+
+concurrency:
+  group: vninvest
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - name: Khôi phục CSDL (giá + BCTC đã lưu từ các lần chạy trước)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/vninvest.db
+          key: db-none
+          restore-keys: db-
+
+      - name: Chọn chế độ
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then m="${{ github.event.inputs.mode }}";
+          elif [ "${{ github.event.schedule }}" = "40 1 * * 1-5" ]; then m="morning"; else m="eod"; fi
+          echo "mode=${m:-eod}" >> "$GITHUB_OUTPUT"
+
+      - name: Tải dữ liệu, sàng lọc TA → FA
+        env:
+          PYTHONUTF8: "1"
+          VNI_OUT: out
+        run: |
+          python -m vninvest.cli run ${{ steps.mode.outputs.mode }}
+          python -m vninvest.cli fin-status | head -3
+
+      - name: Gộp file nhật ký SQLite trước khi lưu
+        run: python -c "import sqlite3;c=sqlite3.connect('data/vninvest.db');c.execute('PRAGMA wal_checkpoint(TRUNCATE)');c.close()"
+
+      - name: Lưu CSDL cho lần chạy sau
+        uses: actions/cache/save@v4
+        with:
+          path: data/vninvest.db
+          key: db-${{ github.run_id }}
+
+      - name: Xuất trang web (PWA)
+        env:
+          VNI_OUT: out
+        run: python -m vninvest.cli export-site --out site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Giữ lịch tự chạy không bị GitHub tạm dừng (nỗ lực tốt nhất)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow enable update.yml --repo "${{ github.repository }}" || true
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

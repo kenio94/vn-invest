@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VN Invest</title>
+<meta name="theme-color" content="#0e2a47">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="VN Invest">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--tx:#14202e;--mu:#5d6b7c;--bd:#e1e6ed;--ac:#0e2a47;--acx:#fff;
+--up:#12843f;--ups:#e3f5ea;--dn:#c62828;--dns:#fde8e8;--wn:#8a5a00;--wns:#fff1d6;--in:#1450a3;--ins:#e5eefb}
+@media (prefers-color-scheme:dark){:root{--bg:#09131e;--card:#122131;--tx:#e8eef5;--mu:#93a3b5;--bd:#22344a;--ac:#4aa3ff;--acx:#06121f;
+--up:#4cd07f;--ups:#10301f;--dn:#ff7b7b;--dns:#3a1717;--wn:#f0b34a;--wns:#3a2b0b;--in:#7db7ff;--ins:#122a4a}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+padding:env(safe-area-inset-top) 0 calc(72px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
+header{background:#0e2a47;color:#fff;padding:14px 16px 12px}
+header h1{margin:0;font-size:18px}
+header small{opacity:.8;display:block;margin-top:2px}
+main{padding:12px 16px;max-width:760px;margin:0 auto}
+.mkt{margin:12px 0;padding:10px 12px;border-radius:10px;font-size:14px}
+.mkt.ok{background:var(--ups);color:var(--up)}.mkt.bad{background:var(--wns);color:var(--wn)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
+.head{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.sym{font-size:18px}
+.pill{font-size:11.5px;border:1px solid var(--bd);border-radius:9px;padding:0 6px;color:var(--mu)}
+.tag{font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;background:var(--ups);color:var(--up)}
+.tag.wait{background:var(--ins);color:var(--in)}.tag.urgent{background:var(--dns);color:var(--dn)}
+.tag.warn{background:var(--wns);color:var(--wn)}.tag.profit{background:var(--ins);color:var(--in)}.tag.info{background:var(--bd);color:var(--mu)}
+.fa{margin-left:auto;font-size:13px;font-weight:600}
+.mu{color:var(--mu)}small,.sm{font-size:13px}
+dl.lv{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+dl.lv div{background:var(--bg);border-radius:8px;padding:6px 8px}
+dl.lv dt{font-size:11.5px;color:var(--mu)}dl.lv dd{margin:0;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}
+ul.fa-list{list-style:none;margin:8px 0;padding:0}
+ul.fa-list li{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--bd)}
+.sc{min-width:30px;text-align:center;border-radius:6px;font-size:12px;font-weight:700;padding:1px 0;height:fit-content}
+.s2{background:var(--ups);color:var(--up)}.s1{background:var(--wns);color:var(--wn)}.s0{background:var(--dns);color:var(--dn)}.s-{background:var(--bd);color:var(--mu)}
+.why div{margin-top:3px}
+.btn{appearance:none;border:0;background:var(--ac);color:var(--acx);font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--tx);border:1px solid var(--bd)}.btn.red{background:var(--dns);color:var(--dn)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,textarea{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:9px;padding:9px 10px;width:100%}
+label{display:block;font-size:12.5px;color:var(--mu);margin:8px 0 3px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}
+.kpi div{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px}
+.kpi small{display:block;color:var(--mu)}.kpi b{font-size:17px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);display:flex;
+padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;background:none;border:0;color:var(--mu);font:inherit;font-size:12px;padding:9px 0 8px}
+nav button b{display:block;font-size:19px;line-height:1.1}
+nav button.on{color:var(--ac);font-weight:700}
+h2{font-size:16px;margin:18px 0 4px}
+details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
+.empty{color:var(--mu);text-align:center;padding:26px 8px}
+.alert{display:flex;gap:8px;margin-top:6px;font-size:14px;align-items:flex-start}.alert .tag{white-space:nowrap}
+footer{color:var(--mu);font-size:12.5px;margin:22px 0}
+</style>
+</head>
+<body>
+<header><h1>VN Invest</h1><small id="sub">Đang tải dữ liệu…</small></header>
+<main id="main"></main>
+<nav id="nav">
+  <button data-t="buy" class="on"><b>★</b>Khuyến nghị</button>
+  <button data-t="pf"><b>▤</b>Danh mục</button>
+  <button data-t="find"><b>⌕</b>Tra cứu</button>
+  <button data-t="more"><b>≡</b>Khác</button>
+</nav>
+<script>
+"use strict";
+/* ---------- tiện ích ---------- */
+const $ = s => document.querySelector(s);
+const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const n0 = x => x == null || isNaN(x) ? "–" : Math.round(x).toLocaleString("vi-VN");
+const n1 = x => x == null || isNaN(x) ? "–" : (+x).toLocaleString("vi-VN", {maximumFractionDigits: 1});
+const pc = (x, sg) => x == null || isNaN(x) ? "–" : (sg && x > 0 ? "+" : "") + (x * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + "%";
+const cls = x => x > 0 ? "up" : x < 0 ? "dn" : "";
+const money = x => Math.abs(x) >= 1e9 ? n1(x / 1e9) + " tỷ" : Math.abs(x) >= 1e6 ? n1(x / 1e6) + " tr" : n0(x);
+const today = () => new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10);
+
+/* ---------- lưu trữ trên điện thoại (danh mục không rời khỏi máy) ---------- */
+const KEY = "vninvest.v1";
+let mem = null;
+function load() {
+  try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
+  return mem || {capital: 1e9, positions: []};
+}
+function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+let S = load(), D = null, M = null, tab = "buy", draft = null;
+
+/* ---------- tải dữ liệu ---------- */
+async function refresh() {
+  $("#sub").textContent = "Đang tải dữ liệu…";
+  try {
+    const [d, s] = await Promise.all([fetch("data.json", {cache: "no-cache"}).then(r => r.json()),
+                                      fetch("stocks.json", {cache: "no-cache"}).then(r => r.json())]);
+    D = d; M = s;
+  } catch (e) {
+    $("#sub").textContent = "Không tải được dữ liệu (kiểm tra mạng)";
+    if (!D) { $("#main").innerHTML = '<div class="empty">Chưa có dữ liệu. Hãy mở lại khi có mạng.</div>'; return; }
+  }
+  const age = D.price_date ? Math.round((Date.now() - Date.parse(D.price_date)) / 864e5) : null;
+  $("#sub").textContent = "Giá phiên " + (D.price_date || "?") + " · tạo " + (D.generated || "") + (age > 4 ? " ⚠ dữ liệu cũ" : "");
+  render();
+}
+
+/* ---------- quản trị vốn & cảnh báo (cùng quy tắc với bản máy tính) ---------- */
+function sizeFor(entry, stop) {
+  const P = D.params, nav = S.capital, risk = entry - stop;
+  if (!nav || !(risk > 0)) return 0;
+  return Math.floor(Math.min(nav * P.risk / risk, nav * P.max_weight / entry) / P.lot) * P.lot;
+}
+function checks(pos, m, nav) {
+  const P = D.params, out = [];
+  const close = m.c, avg = pos.cost;
+  const stop0 = pos.stop || avg * (1 - P.stop_max);
+  const R = Math.max(avg - stop0, avg * P.stop_min);
+  let hi = close;
+  if (m.h && m.h.length) {                                   // đỉnh giá (đã điều chỉnh) kể từ ngày mua
+    const ds = M.dates, n = m.h.length;
+    hi = -Infinity;
+    for (let k = 0; k < n; k++) {
+      const di = ds.length - (n - k);
+      if (!pos.opened || di < 0 || ds[di] >= pos.opened) hi = Math.max(hi, m.h[k]);
+    }
+    if (!isFinite(hi)) hi = close;
+    hi = Math.max(hi, close);
+  }
+  const trailOn = close >= avg + R;
+  const chand = trailOn ? hi - P.trail * (m.atr || R / 2) : null;
+  const eff = Math.max(stop0, chand || 0, trailOn ? avg : 0);
+  if (close <= eff) out.push(["KHẨN", "urgent", `Giá ${n0(close)} chạm ${eff > stop0 ? "trailing stop" : "cắt lỗ"} ${n0(eff)}: BÁN toàn bộ theo kế hoạch`]);
+  if (m.a200 === false || (m.a50 === false && (m.vr || 0) >= P.vol_break))
+    out.push(["KHẨN", "urgent", "Gãy xu hướng: " + (m.a200 === false ? "thủng MA200" : "thủng MA50 với khối lượng lớn")]);
+  if (close >= avg + P.rr1 * R)
+    out.push(["CHỐT LỜI", "profit", `Đạt ${P.rr1}R (lãi ${pc(close / avg - 1)}): chốt 1/3 vị thế, dời cắt lỗ về hòa vốn ${n0(avg)}`]);
+  if (trailOn && eff > stop0 && close > eff) out.push(["THÔNG TIN", "info", `Nâng cắt lỗ lên ${n0(eff)} (trailing ${P.trail} ATR dưới đỉnh)`]);
+  if (m.fr === "Bỏ qua" || (m.ff || []).some(x => /âm|ICR/.test(x)))
+    out.push(["CẢNH BÁO", "warn", "Luận điểm FA suy yếu (" + (m.fr === "Bỏ qua" ? m.fr : m.ff.slice(0, 2).join("; ")) + "): xem lại lý do nắm giữ"]);
+  else if ((m.ff || []).some(x => /PEG/.test(x)))
+    out.push(["CẢNH BÁO", "warn", m.ff.filter(x => /PEG/.test(x)).join("; ") + ": cân nhắc chốt bớt"]);
+  const w = nav ? pos.qty * close / nav : 0;
+  if (w > P.max_weight) out.push(["CẢNH BÁO", "warn", `Tỷ trọng ${n0(w * 100)}% vượt mức tối đa ${n0(P.max_weight * 100)}%: chốt bớt`]);
+  if (m.fl) out.push(["KHẨN", "urgent", "Giá sàn: rủi ro không bán được, chuẩn bị kế hoạch thoát"]);
+  if (m.hn === undefined) out.push(["THÔNG TIN", "info", "Chưa đủ lịch sử/thanh khoản để chấm kỹ thuật: chỉ kiểm tra cắt lỗ theo giá"]);
+  return {alerts: out, stop: eff, trailOn, R, w};
+}
+
+/* ---------- giao diện ---------- */
+function ratios(it) {
+  return '<ul class="fa-list">' + (it.ratios || []).map(r => {
+    const s = r.score;
+    return `<li><span class="sc s${s == null ? "-" : s}">${s == null ? "–" : s + "/2"}</span><span><b>${esc(r.id)}. ${esc(r.name)}</b><br><small class="mu">${esc(r.value || "chưa tính được")}</small></span></li>`;
+  }).join("") + "</ul>";
+}
+function buyCard(it, buy) {
+  const fa = it.fa_pct == null ? "chưa có FA" : `FA ${n0(it.fa_pct * 100)}% · ${esc(it.fa_rating)}`;
+  const qty = buy && it.entry ? sizeFor(it.entry, it.stop) : 0;
+  const lv = buy ? `<dl class="lv">${[["Giá hiện tại", n0(it.close)], ["Vùng mua", n0(it.entry)], ["Cắt lỗ", n0(it.stop)],
+      ["Mục tiêu 1", n0(it.target1)], ["Mục tiêu 2", n0(it.target2)], ["KL gợi ý", n0(qty) + " cp"]]
+      .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "";
+  const add = buy ? `<button class="btn sm" data-add="${esc(it.symbol)}" data-q="${qty}" data-c="${it.entry}" data-s="${it.stop}">+ Thêm vào danh mục</button>` : "";
+  return `<article class="card"><div class="head"><b class="sym">${esc(it.symbol)}</b><span class="pill">${esc(it.exchange)}</span>
+    <span class="tag${buy ? "" : " wait"}">${esc(buy ? it.label : "Đạt TA, chưa đủ điều kiện")}</span><span class="fa">${fa}</span></div>
+    <small class="mu">${esc(it.name)}</small>
+    <div><small>Thay đổi <span class="${cls(it.change_pct)}">${pc(it.change_pct, 1)}</span> · KL ${n1(it.vol_ratio)}x TB20 · RS 3 tháng ${pc(it.rs_63d, 1)} · GTGD TB20 ${money(it.value_avg20 || 0)}</small></div>
+    ${lv}${buy && (it.ratios || []).length ? `<details><summary>Chi tiết 7 chỉ tiêu FA</summary>${ratios(it)}</details>` : ""}
+    <div class="why sm">${(it.reasons || []).slice(0, buy ? 3 : 1).map(x => `<div>${esc(x)}</div>`).join("")}
+    ${(it.flags || []).map(x => `<div class="dn">⚠ ${esc(x)}</div>`).join("")}</div>
+    ${add ? `<div style="margin-top:10px">${add}</div>` : ""}</article>`;
+}
+function vBuy() {
+  const f = D.funnel || {};
+  let h = `<div class="mkt ${f.market_ok === false ? "bad" : "ok"}">${esc(D.market || "")}${f.market_ok === false ? " — thị trường chung xấu: không mở vị thế mới." : ""}</div>`;
+  h += `<small class="mu">Phễu: ${n0(f.universe)} mã → ${n0(f.liquid)} đủ thanh khoản → ${n0(f.ta_pass)} đạt TA → ${n0(f.fa_pass)} đạt FA → <b>${n0(f.buy)} khuyến nghị mua</b></small>`;
+  h += `<h2>Khuyến nghị mua (${D.buy.length})</h2>`;
+  h += D.buy.length ? D.buy.map(x => buyCard(x, true)).join("") :
+    `<div class="empty">Hôm nay không có mã nào đủ cả TA lẫn FA.<br>Không có tín hiệu cũng là một tín hiệu: giữ tiền mặt.</div>`;
+  if (D.ta_only.length) h += `<h2>Đạt TA, chưa đủ điều kiện mua (${D.ta_only.length})</h2>` + D.ta_only.map(x => buyCard(x, false)).join("");
+  h += `<footer>Công cụ hỗ trợ theo quy tắc, không phải tư vấn đầu tư. Quyết định và rủi ro thuộc về bạn.</footer>`;
+  return h;
+}
+function portfolio() {
+  let tv = 0, cost = 0;
+  const rows = S.positions.map(p => {
+    const m = M.s[p.symbol];
+    return {p, m, mv: m ? p.qty * m.c : null};
+  });
+  const nav = S.capital;
+  const items = rows.map(({p, m, mv}) => {
+    if (!m) return {p, m, mv, ck: {alerts: [["THÔNG TIN", "info", "Không có giá cho mã này trong dữ liệu (mã đã hủy niêm yết hoặc nhập sai?)"]]}};
+    return {p, m, mv, ck: checks(p, m, nav)};
+  });
+  items.forEach(i => { if (i.mv != null) { tv += i.mv; cost += i.p.qty * i.p.cost; } });
+  return {items, tv, cost, nav};
+}
+function vPf() {
+  const {items, tv, cost, nav} = portfolio();
+  const urgent = items.flatMap(i => i.ck.alerts.filter(a => a[0] === "KHẨN" || a[0] === "CHỐT LỜI").map(a => [i.p.symbol, ...a]));
+  const pl = tv - cost;
+  let h = `<div class="kpi"><div><small>Giá trị cổ phiếu</small><b>${money(tv)}</b></div>
+    <div><small>Lãi/lỗ chưa chốt</small><b class="${cls(pl)}">${pl > 0 ? "+" : ""}${money(pl)} (${cost ? pc(pl / cost, 1) : "–"})</b></div>
+    <div><small>Vốn (tự nhập)</small><b>${money(nav)}</b></div><div><small>Tiền mặt ước tính</small><b>${money(nav - cost)}</b></div></div>`;
+  if (urgent.length) h += `<div class="card"><b>Cần xử lý</b>` + urgent.map(([s, lv, k, t]) =>
+    `<div class="alert"><span class="tag ${k}">${lv}</span><span><b>${esc(s)}</b>: ${esc(t)}</span></div>`).join("") + `</div>`;
+  h += `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Vị thế (${items.length})</h2><button class="btn sm" id="addp">+ Thêm</button></div>`;
+  if (!items.length) h += `<div class="empty">Chưa có vị thế. Bấm “Thêm”, hoặc chọn từ tab Khuyến nghị.</div>`;
+  items.forEach(({p, m, mv, ck}) => {
+    const g = m ? m.c / p.cost - 1 : null;
+    h += `<article class="card"><div class="head"><b class="sym">${esc(p.symbol)}</b>
+      <span class="${cls(g)}" style="margin-left:auto;font-weight:700">${pc(g, 1)}</span></div>
+      <small class="mu">${n0(p.qty)} cp · vốn ${n0(p.cost)} · giá ${m ? n0(m.c) : "–"} ${m ? `(<span class="${cls(m.p)}">${pc(m.p, 1)}</span>)` : ""}
+      · lãi/lỗ ${m ? money(p.qty * (m.c - p.cost)) : "–"} · tỷ trọng ${m && nav ? n0(ck.w * 100) + "%" : "–"}</small>
+      ${m ? `<div class="sm mu">Cắt lỗ hiệu lực ${n0(ck.stop)}${ck.trailOn ? " (đang trailing)" : ""} · MA50 ${n0(m.ma50)} · MA200 ${n0(m.ma200)}${m.fa != null ? " · FA " + n0(m.fa * 100) + "%" : ""}</div>` : ""}
+      ${ck.alerts.length ? ck.alerts.map(a => `<div class="alert"><span class="tag ${a[1]}">${a[0]}</span><span>${esc(a[2])}</span></div>`).join("")
+        : `<div class="alert"><span class="tag">ổn</span><span>Chưa có cảnh báo: tiếp tục nắm giữ theo kế hoạch.</span></div>`}
+      <div class="row" style="margin-top:10px"><button class="btn sec sm" data-edit="${p.id}">Sửa</button><button class="btn red sm" data-del="${p.id}">Xóa</button></div></article>`;
+  });
+  return h;
+}
+function vForm() {
+  const d = draft;
+  return `<div class="card"><b>${d.id ? "Sửa vị thế" : "Thêm vị thế"}</b>
+    <label>Mã cổ phiếu</label><input id="f-sym" value="${esc(d.symbol || "")}" autocapitalize="characters" autocomplete="off" placeholder="VD: FPT">
+    <div class="grid2"><div><label>Khối lượng (cp)</label><input id="f-qty" type="number" inputmode="numeric" value="${esc(d.qty || "")}"></div>
+    <div><label>Giá vốn (đồng/cp)</label><input id="f-cost" type="number" inputmode="decimal" value="${esc(d.cost || "")}"></div></div>
+    <div class="grid2"><div><label>Ngày mua</label><input id="f-open" type="date" value="${esc(d.opened || today())}"></div>
+    <div><label>Cắt lỗ (tùy chọn)</label><input id="f-stop" type="number" inputmode="decimal" value="${esc(d.stop || "")}" placeholder="trống = −${n0(D.params.stop_max * 100)}%"></div></div>
+    <div id="f-err" class="dn sm" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="f-ok">Lưu</button><button class="btn sec" id="f-no">Hủy</button></div></div>`;
+}
+function vFind() {
+  return `<label>Tra cứu mã (kỹ thuật + cơ bản)</label><input id="q" placeholder="Nhập mã, VD: HPG" autocapitalize="characters" autocomplete="off"><div id="qr"></div>`;
+}
+function findOne(sym) {
+  sym = sym.trim().toUpperCase();
+  const m = M.s[sym];
+  if (!sym) return "";
+  if (!m) return `<div class="empty">Không thấy mã ${esc(sym)} trong ${n0(Object.keys(M.s).length)} mã đã quét.</div>`;
+  const hasTa = m.hn !== undefined;
+  return `<article class="card"><div class="head"><b class="sym">${esc(sym)}</b><span class="pill">${esc(m.ex)}</span><span class="fa">${n0(m.c)} <span class="${cls(m.p)}">${pc(m.p, 1)}</span></span></div>
+    <small class="mu">${esc(m.n)} · giá ngày ${esc(m.d)}</small>
+    ${hasTa ? `<dl class="lv">${[["MA50", n0(m.ma50)], ["MA200", n0(m.ma200)], ["Xu hướng", m.tr ? "Tăng" : "Chưa đạt"], ["KL/TB20", n1(m.vr) + "x"], ["RS 3 tháng", pc(m.rs, 1)],
+      ["FA", m.fa == null ? "–" : n0(m.fa * 100) + "% " + esc(m.fr)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+      ${(m.ff || []).map(x => `<div class="dn sm">⚠ ${esc(x)}</div>`).join("")}`
+      : `<div class="sm mu" style="margin-top:8px">Mã này thanh khoản thấp hoặc chưa đủ ~225 phiên lịch sử nên không được chấm kỹ thuật/cơ bản.</div>`}</article>`;
+}
+function vMore() {
+  return `<div class="card"><b>Vốn của bạn</b><label>Tổng vốn đầu tư (đồng) – dùng để tính khối lượng gợi ý và tỷ trọng</label>
+    <input id="cap" type="number" inputmode="numeric" value="${S.capital}"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
+    <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
+    <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
+    <textarea id="bk-t" rows="4" style="margin-top:8px;display:none" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục lần nữa"></textarea><div id="bk-m" class="sm mu"></div></div>
+    <div class="card"><b>Dữ liệu</b><p class="sm mu">Giá phiên ${esc(D.price_date || "?")}. App cập nhật 2 lần mỗi ngày giao dịch (khoảng 8:30 và 15:30).</p>
+    <button class="btn sec sm" id="rf">Tải lại dữ liệu</button></div>
+    <footer>Công cụ hỗ trợ theo quy tắc, chỉ mang tính tham khảo, không phải khuyến nghị đầu tư. Giá và BCTC lấy từ nguồn công khai, có thể chậm hoặc sai.</footer>`;
+}
+function render() {
+  if (!D || !M) return;
+  const v = draft ? vForm() : tab === "buy" ? vBuy() : tab === "pf" ? vPf() : tab === "find" ? vFind() : vMore();
+  $("#main").innerHTML = v;
+  document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab && !draft));
+  bind();
+}
+function bind() {
+  document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
+    draft = {symbol: b.dataset.add, qty: b.dataset.q, cost: Math.round(+b.dataset.c), stop: Math.round(+b.dataset.s)}; tab = "pf"; render(); scrollTo(0, 0);
+  });
+  const a = $("#addp"); if (a) a.onclick = () => { draft = {}; render(); };
+  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { draft = {...S.positions.find(p => p.id === b.dataset.edit)}; render(); });
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
+    const p = S.positions.find(x => x.id === b.dataset.del);
+    if (p && confirm("Xóa vị thế " + p.symbol + " khỏi danh mục?")) { S.positions = S.positions.filter(x => x.id !== p.id); save(); render(); }
+  });
+  const ok = $("#f-ok");
+  if (ok) {
+    $("#f-no").onclick = () => { draft = null; render(); };
+    ok.onclick = () => {
+      const sym = $("#f-sym").value.trim().toUpperCase(), qty = +$("#f-qty").value, cost = +$("#f-cost").value;
+      const stop = $("#f-stop").value ? +$("#f-stop").value : null, err = $("#f-err");
+      if (!/^[A-Z0-9]{2,10}$/.test(sym)) return err.textContent = "Mã không hợp lệ.";
+      if (!(qty > 0) || !(cost > 0)) return err.textContent = "Khối lượng và giá vốn phải lớn hơn 0.";
+      if (stop != null && stop >= cost) return err.textContent = "Cắt lỗ phải thấp hơn giá vốn.";
+      const rec = {id: draft.id || String(Date.now()), symbol: sym, qty, cost, opened: $("#f-open").value || today(), stop};
+      const i = S.positions.findIndex(p => p.id === rec.id);
+      if (i >= 0) S.positions[i] = rec; else S.positions.push(rec);
+      save(); draft = null; render();
+    };
+  }
+  const q = $("#q"); if (q) { q.oninput = () => { $("#qr").innerHTML = findOne(q.value); }; }
+  const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn."; } };
+  const bk = $("#bk"); if (bk) {
+    bk.onclick = async () => {
+      const t = JSON.stringify(S);
+      try { await navigator.clipboard.writeText(t); $("#bk-m").textContent = "Đã sao chép. Dán vào Ghi chú hoặc tin nhắn cho chính bạn."; }
+      catch (e) { const ta = $("#bk-t"); ta.style.display = "block"; ta.value = t; ta.select(); $("#bk-m").textContent = "Hãy chọn và sao chép văn bản trên."; }
+    };
+    $("#rs").onclick = () => {
+      const ta = $("#bk-t");
+      if (ta.style.display === "none") { ta.style.display = "block"; ta.focus(); return; }
+      try {
+        const o = JSON.parse(ta.value);
+        if (!Array.isArray(o.positions)) throw 0;
+        if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 1e9, positions: o.positions}; save(); $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
+      } catch (e) { $("#bk-m").textContent = "Văn bản không phải bản sao lưu hợp lệ."; }
+    };
+    $("#rf").onclick = refresh;
+  }
+}
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; draft = null; render(); scrollTo(0, 0); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+refresh();
+</script>
+</body>
+</html>

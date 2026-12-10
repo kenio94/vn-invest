@@ -1,0 +1,161 @@
+# VN Invest
+
+Quét toàn thị trường (HOSE, HNX, UPCOM) mỗi sáng và cuối ngày: **lọc kỹ thuật (TA) trước → đọc BCTC của các mã qua TA → chấm cơ bản (FA) 7 chỉ tiêu → rút gọn thành danh sách khuyến nghị mua**, kèm điểm vào, cắt lỗ, mục tiêu, khối lượng gợi ý và cảnh báo cho danh mục đang giữ. Kết quả xem được trên web (máy tính) và trong một trang HTML (điện thoại).
+
+> Công cụ hỗ trợ theo quy tắc, **không phải lời khuyên đầu tư**. Hãy tự kiểm chứng trước khi giao dịch.
+
+## Trạng thái kiểm thử (đọc trước)
+
+- **Đã chạy thật trên máy Windows của bạn (10/12/2026):** tải 1.516 mã niêm yết (412 HOSE, 299 HNX, 805 UPCOM), giá cả thị trường theo ngày, lịch sử 2 năm của 173 mã đủ thanh khoản, VN-Index, BCTC quý (FPT, VPL...), chạy cả phễu TA → FA, ghi báo cáo và sao lưu vào OneDrive. Mất khoảng 1 phút. 52 bài kiểm thử qua (`python -m unittest discover -s tests`), trong đó có bài dùng **mẫu dữ liệu thật** (`tests/fixtures`).
+- **Tên miền VNDirect đã đổi:** `finfo-api.vndirect.com.vn` không còn phân giải được; app dùng `api-finfo.vndirect.com.vn` (API giá, danh sách mã, BCTC) và `dchart-api.vndirect.com.vn` (VN-Index). Nếu một ngày VNDirect đổi nữa, chạy `thu-nguon-du-lieu.bat` để thử nhiều nguồn khác (Vietcap, DNSE, VPS, SSI, Yahoo...) và đọc `data\probe-out.txt`.
+- **BCTC:** VNDirect trả khoản mục theo mã số (`itemCode`), không có tên. App ánh xạ 17 mã (`fin_map.CODE_KEYS`) đã đối chiếu với FPT (doanh nghiệp), VCB (ngân hàng), SSI (chứng khoán). Số liệu từng quý, không lũy kế.
+- **BCTC tải hàng loạt, lưu sẵn trong CSDL (mới):** một lần gọi cho cả thị trường mỗi quý (~1.150 công ty, ~1,5 giây). Đã chạy thật: 12 quý, 213.000 dòng, ~1.140 công ty/quý. Quý cũ chỉ tải **một lần**; 2 quý gần nhất tải lại mỗi 2 ngày (công ty nộp muộn). Chạy lại thì "0 quý tải mới". Toàn bộ xuất ra `OneDrive\VNInvest\bctc-quy.csv` (mở bằng Excel được). Chạy tay: `cap-nhat-bctc.bat`.
+- **Chưa kiểm chứng:** bảo hiểm (VNDirect không trả biểu mẫu riêng nên có thể thiếu số liệu), và việc ứng dụng OneDrive trên điện thoại có hiển thị trang HTML hay không.
+
+## Cài và chạy (Windows)
+
+Bấm đúp lần lượt, không cần giải nén hay dòng lệnh:
+
+1. `cai-dat.bat`: cài Python (nếu thiếu), thư viện và chạy kiểm thử.
+2. `cap-nhat-ngay.bat`: chạy ngay một lượt cập nhật thật (mất ~1–3 phút, lần đầu lâu hơn). Kết quả ghi ở `data\run-eod.log`.
+3. `chay-app.bat`: mở app (dữ liệu thật) tại http://127.0.0.1:8000 và bật lịch tự cập nhật.
+4. Muốn xem thử giao diện bằng dữ liệu giả: `xem-thu-du-lieu-mau.bat`.
+5. `kiem-tra-tong-the.bat`: chạy kiểm thử + đồng bộ BCTC + một lượt quét + xuất trang web (kết quả ở `data\tong-the.log`).
+6. `cap-nhat-bctc.bat`: tải/làm mới BCTC cả thị trường vào CSDL và xuất `bctc-quy.csv` (kết quả ở `data\run-finsync.log`).
+7. Công cụ chẩn đoán (hiếm khi cần): `thu-bctc-hang-loat.bat`, `kiem-tra-ket-noi.bat`, `thu-nguon-du-lieu.bat`, `lay-mau-du-lieu.bat`, `lay-danh-muc-bctc.bat`.
+
+Nếu trước đây bạn đã chạy bản cũ của `chay-app.bat` (tự nạp dữ liệu mẫu), hãy xóa `data\vninvest.db` để dùng dữ liệu thật.
+
+Máy phải bật và cửa sổ `chay-app.bat` còn mở thì lịch tự chạy mới hoạt động.
+
+## Luồng dữ liệu
+
+```
+VNDirect ─► danh sách mã (HOSE/HNX/UPCOM) ─► giá tất cả mã (theo ngày; lỗi thì từng mã)
+                                                   │
+                       Phễu 1: có đủ 225 phiên → đủ thanh khoản (GTGD TB20 ≥ 15 tỷ)
+                       Phễu 2: TA: xu hướng tăng + RS ≥ VN-Index + (phá nền hoặc nhịp chỉnh MA50)
+                                   │  (thường còn vài chục mã)
+                                   ▼
+                  tải BCTC CHỈ cho các mã này ─► Phễu 3: FA 7 chỉ tiêu, ≥ 57% điểm
+                                   │
+                                   ▼
+        Khuyến nghị mua (vùng mua, cắt lỗ, mục tiêu, khối lượng) + cảnh báo danh mục
+                                   │
+                  SQLite (data\vninvest.db) ─► web / bao-cao.html / sao lưu OneDrive
+```
+
+Lọc TA trước vì chỉ cần bảng giá, chạy được cho cả ~1.600 mã. BCTC cả thị trường đã được đồng bộ sẵn vào CSDL theo quý (không cần tải lại); chỉ khi một mã còn thiếu dữ liệu mới gọi riêng từng mã (tối đa 60 mã/lần).
+
+Giá: mỗi ngày 1 request cho cả thị trường. Lần đầu tải ~10 phiên gần nhất của mọi mã, rồi tải lịch sử 2 năm (song song) chỉ cho mã có GTGD TB ≥ 3 tỷ/phiên (khoảng 170 mã). Mỗi 7 ngày tải lại để cập nhật giá điều chỉnh sau cổ tức/chia tách.
+
+Khi VN-Index dưới MA50 thì app **không khuyến nghị mua mới** (quy tắc bảo vệ vốn), nên danh sách khuyến nghị có thể trống; các mã đạt TA vẫn hiện ở mục "Đạt kỹ thuật nhưng chưa đủ điều kiện mua".
+
+## Lịch tự chạy (giờ Việt Nam)
+
+| Khi nào | Job | Việc làm |
+|---|---|---|
+| 08:30 ngày thường | sáng | bù dữ liệu còn thiếu, quét lại với phiên gần nhất, kiểm tra cảnh báo danh mục, làm mới báo cáo |
+| Sau 15:30 ngày thường | cuối ngày | tải giá cả thị trường, chạy phễu TA → FA, khuyến nghị, cảnh báo, báo cáo, sao lưu |
+| Mỗi 8 giờ | danh mục | cập nhật giá các mã đang giữ, kiểm tra cắt lỗ/trailing |
+
+Job lỗi thử lại sau 30 phút. Mở app muộn thì job của ngày đó chạy bù. Buổi sáng thị trường chưa mở nên dữ liệu giá vẫn là phiên hôm trước; ý nghĩa của lượt sáng là chuẩn bị kế hoạch trước giờ giao dịch và bắt dữ liệu bị lỡ. Ngày lễ ứng dụng không biết trước nên có thể thử tải rồi nhận về rỗng.
+
+## Xem trên điện thoại
+
+1. **Báo cáo HTML trong OneDrive:** sau mỗi lần chạy, app ghi `bao-cao.html` (tĩnh, không cần JavaScript) vào thư mục `VNInvest` trong OneDrive. Mở bằng ứng dụng OneDrive trên điện thoại. *Chưa kiểm chứng:* một số ứng dụng OneDrive chỉ hiện mã nguồn HTML; nếu vậy hãy chọn "Mở bằng" trình duyệt hoặc dùng cách 2.
+2. **Cùng Wi-Fi:** bấm đúp `chay-app-dien-thoai.bat`, nó in địa chỉ IP và đường dẫn có mã truy cập (`token.txt`). Trên điện thoại mở `http://<IP>:8000/report?token=...`. Mã truy cập ngăn người khác trong cùng Wi-Fi xem hay sửa danh mục. Khi Windows hỏi tường lửa, chọn mạng riêng tư.
+3. Ngoài nhà bạn cần VPN riêng (ví dụ Tailscale). Mình chưa thử cách này.
+
+## Chạy khi tắt laptop và dùng trên iPhone (GitHub miễn phí)
+
+Laptop tắt thì không chạy được gì, nên phần cập nhật được chuyển lên GitHub Actions (máy chủ miễn phí của GitHub):
+
+```
+GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
+  tải giá + BCTC ► sàng lọc TA ► FA ► khuyến nghị  ──►  trang web (GitHub Pages) cài như app
+  CSDL lưu trong cache của GitHub                        danh mục CỦA BẠN lưu trong máy (localStorage)
+```
+
+- **Quyền riêng tư:** trang web chỉ chứa dữ liệu thị trường (khuyến nghị, giá, chỉ số). **Danh mục, giá vốn, vốn của bạn không bao giờ lên GitHub**; chúng nằm trong bộ nhớ của app trên điện thoại. Điện thoại tự đối chiếu danh mục với giá mới để cảnh báo cắt lỗ/trailing/chốt lời/gãy xu hướng.
+- **Cài lên iPhone:** mở đường dẫn trang web bằng **Safari** ► nút Chia sẻ ► **Thêm vào Màn hình chính** ► Thêm. App mở toàn màn hình, xem được cả khi mất mạng (dữ liệu của lần cập nhật gần nhất). Danh mục trong app ở tab **Danh mục**; nhớ bấm **Khác ► Sao chép bản sao lưu** định kỳ.
+- **Giới hạn cần biết:** (1) GitHub chạy lịch có thể trễ 10–60 phút giờ cao điểm; (2) kho công khai bị GitHub tạm dừng lịch sau 60 ngày không có hoạt động, workflow có bước tự bật lại nhưng *chưa kiểm chứng*, nếu ngừng cập nhật hãy vào tab Actions ► Run workflow; (3) máy chủ GitHub đặt ở Mỹ, VNDirect có thể chặn; (4) cache CSDL bị xóa sau 7 ngày không dùng, khi đó lần chạy kế tiếp tải lại từ đầu (chậm hơn nhưng không mất dữ liệu thị trường).
+- **Thiết lập (một lần):** tạo kho GitHub ► đẩy mã nguồn lên ► Settings ► Pages ► Source = *GitHub Actions* ► tab Actions ► Run workflow. Bản chạy tay `export-site` để thử: `python -m vninvest.cli export-site --out site` rồi mở `site\index.html` qua máy chủ cục bộ.
+
+## OneDrive
+
+- **CSDL SQLite để cục bộ** (`data\vninvest.db`). Đặt trực tiếp trong thư mục OneDrive dễ gây khóa/hỏng file khi OneDrive đồng bộ lúc đang ghi.
+- **Báo cáo và sao lưu vào OneDrive:** `VNInvest\bao-cao.html`, `VNInvest\bao-cao-YYYY-MM-DD.html` (30 bản gần nhất) và các bản sao lưu `vninvest-YYYYMMDD.db` (7 bản gần nhất, tạo bằng API sao lưu của SQLite nên an toàn khi đang chạy).
+- App tự tìm thư mục OneDrive (biến môi trường của Windows, thư mục `OneDrive*` trong thư mục người dùng). Nếu không tìm thấy, nó ghi vào `data\out`. Chỉ định tay: đặt biến `VNI_ONEDRIVE` (thư mục OneDrive) hoặc `VNI_OUT` (thư mục xuất bất kỳ).
+- Khôi phục: chép file `.db` sao lưu thành `data\vninvest.db` khi app đang tắt.
+
+## Danh mục và giá vốn của bạn
+
+**Mình không tìm thấy API công khai của VNDirect để lấy danh mục/giá vốn theo tài khoản cá nhân** (SSI, DNSE, TCBS, PHS có, VNDirect thì không thấy; chưa chứng minh là không tồn tại). Cách thay thế:
+- Tab **Danh mục** → ô **Nhập danh mục từ công ty chứng khoán**: dán mỗi dòng `Mã  Khối lượng  Giá vốn` (copy từ bảng danh mục của VNDirect). Có dòng tiêu đề ngăn bằng Tab thì nhận cột theo tên. Nhập lại sẽ thay danh sách đã nhập trước đó, các lệnh bạn tự thêm được giữ.
+- Hoặc dòng lệnh: `python -m vninvest.cli import-portfolio file.csv --capital 500000000`.
+- Đặt "Vốn ban đầu" đúng (tổng tiền + giá trị cổ phiếu) để tiền mặt và tỷ trọng tính đúng.
+
+## Nguồn dữ liệu
+
+| Dữ liệu | Nguồn | Dự phòng |
+|---|---|---|
+| Danh sách mã + sàn | VNDirect `api-finfo /v4/stocks` ✔ | `import-universe file.csv` (cột `symbol,exchange[,name]`), không có thì quét tạm VN30 |
+| Giá tất cả mã theo ngày | VNDirect `/v4/stock_prices?q=date:...` ✔ (~1.560 dòng/ngày) | tải từng mã (finfo → dchart); mã kém thanh khoản chỉ làm mới thứ Hai |
+| Giá một mã, VN-Index | VNDirect api-finfo / dchart ✔ | `import-prices MÃ file.csv` |
+| BCTC quý | VNDirect `/v4/financial_statements` ✔ (hàng loạt theo quý) | `import-fin file.csv` (cùng định dạng với `bctc-quy.csv`) |
+
+Giá ATO/ATC: giá mở cửa = giá khớp ATO, đóng cửa = giá khớp ATC. API công khai không trả khối lượng ATO/ATC riêng nên hai cột đó để trống (cần API của SSI FastConnect hoặc DNSE nếu muốn). Dữ liệu là cuối ngày, không phải từng tick. Không dùng gói `vnstock` vì trang PyPI của gói bị cách ly tại thời điểm tra cứu.
+
+## 7 chỉ tiêu cơ bản (chi tiết ở tab Phương pháp)
+
+1. Tăng trưởng LNST: CAGR 3 năm của LNST mẹ TTM (hoặc YoY).
+2. ROE kèm ROA: LNST TTM / vốn chủ bình quân; / tổng tài sản bình quân.
+3. P/E và PEG (P/B cho ngân hàng): EPS = LNST TTM / (vốn góp / 10.000).
+4. Nợ ròng/VCSH và ICR.
+5. CFO/LNST và FCF (LCTT quý lũy kế được tách thành từng quý).
+6. Biên gộp và chất lượng doanh thu (tồn kho, phải thu so với doanh thu).
+7. Pha loãng + 3 cờ quản trị bạn tự tick (kiểm toán, bên liên quan, nội bộ).
+
+Mỗi chỉ tiêu 0/1/2 điểm. ≥ 78%: Ứng viên; 57–77%: Theo dõi; dưới 57%: Bỏ qua. Ngân hàng, chứng khoán, bảo hiểm (nhận diện theo tên công ty) tự bỏ chỉ tiêu 4–6.
+
+**Chưa tính được:** NIM, nợ xấu, bao phủ nợ xấu, CAR của ngân hàng; lợi nhuận bất thường; số cổ phiếu lưu hành thực; dự phóng của analyst. FA của ngân hàng vì vậy chỉ dựa trên 4 chỉ tiêu.
+
+## TA và quy tắc vào/thoát
+
+- **Qua TA:** giá > MA50 và > MA200 (MA200 không dốc xuống), RS 63 phiên ≥ VN-Index, GTGD TB20 ≥ 15 tỷ, **và** (đóng cửa vượt đỉnh 40 phiên với KL ≥ 1,5x TB20, chưa vượt quá 5%, **hoặc** nhịp chỉnh ±3% quanh MA50 với nến xanh). Không mua mã đang trần hoặc sàn.
+- **Khuyến nghị mua:** qua TA + FA ≥ 57% + VN-Index trên MA50 + không có cờ đỏ FA.
+- **Cắt lỗ:** giá vào − 2 ATR(14), kẹp 4–8%. **Mục tiêu:** 2R và 3R. **Khối lượng:** rủi ro ≤ 1% vốn, tỷ trọng ≤ 20%, làm tròn lô 100.
+- **Thoát:** chạm cắt lỗ/trailing (3 ATR dưới đỉnh khi đã lãi ≥ 1R); thủng MA200 hoặc MA50 với KL lớn; đạt 2R thì chốt 1/3 và dời cắt lỗ về hòa vốn; FA xấu đi hoặc PEG > 2; vượt tỷ trọng; giá sàn.
+
+Giới hạn thanh khoản mặc định 15 tỷ đồng/phiên sẽ loại hầu hết UPCOM và nhiều mã HNX; chỉnh `config.TA["min_value_avg20"]` nếu muốn.
+
+## Dòng lệnh (tùy chọn)
+
+Chạy trong Command Prompt: `cd %USERPROFILE%\Documents\vn-invest-app` rồi `.venv\Scripts\activate`.
+
+```
+python -m vninvest.cli run eod            # chạy ngay job cuối ngày (cũng: morning, portfolio, fundamentals, universe)
+python -m vninvest.cli report             # ghi lại bao-cao.html
+python -m vninvest.cli backup             # sao lưu CSDL
+python -m vninvest.cli probe-universe     # kiểm tra danh sách mã và giá theo ngày
+python -m vninvest.cli run finsync        # đồng bộ BCTC cả thị trường + xuất csv
+python -m vninvest.cli fin-status         # thống kê BCTC đang lưu
+python -m vninvest.cli probe-fin FPT      # kiểm tra ánh xạ khoản mục BCTC
+```
+
+## Cấu trúc
+
+```
+vninvest/
+  config.py     ngưỡng, lịch, đường dẫn OneDrive
+  providers.py  VNDirect (danh sách mã, giá theo ngày/từng mã, BCTC) + dữ liệu mẫu
+  screen.py     phễu toàn sàn: TA → BCTC → FA
+  fa.py, ta.py, fin_map.py
+  signals.py    khuyến nghị vào/thoát + cảnh báo
+  portfolio.py  giá vốn bình quân, lãi/lỗ, nhập danh mục
+  jobs.py, scheduler.py
+  report.py     báo cáo HTML tĩnh
+  web.py, static/index.html, cli.py
+tests/
+```

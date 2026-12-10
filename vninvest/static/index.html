@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VN Invest</title>
+<style>
+:root{--bg:#edf0f3;--card:#fff;--tx:#17212b;--mut:#5f6b78;--bd:#d9dee4;--ac:#0b5f6b;--acs:#dff0f2;
+--up:#0a7a4b;--ups:#def3e8;--dn:#b3261e;--dns:#fbe5e3;--wn:#8a5a00;--wns:#fff1d0;--in:#1f4fa3;--ins:#e3ecfb}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18212a;--tx:#e6ebf0;--mut:#93a0ad;--bd:#2a3744;--ac:#58b7c4;--acs:#173238;
+--up:#4fd18f;--ups:#123425;--dn:#ff8b82;--dns:#3a1b1a;--wn:#f0bd5a;--wns:#3a2c0e;--in:#8ab4ff;--ins:#182540}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums}
+header{background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5}
+.in{max-width:1180px;margin:0 auto;padding:0 14px}
+.top{display:flex;align-items:baseline;gap:12px;padding-top:10px;flex-wrap:wrap}
+h1{font-size:17px;margin:0}.top small{color:var(--mut)}
+nav{display:flex;overflow-x:auto}
+nav button{border:0;background:none;color:var(--mut);padding:9px 13px;font:inherit;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button.on{color:var(--ac);border-color:var(--ac)}
+main{padding:14px 14px 40px;max-width:1180px;margin:0 auto}
+.banner{background:var(--wns);color:var(--wn);border-left:4px solid var(--wn);padding:8px 12px;border-radius:6px;margin-bottom:12px}
+h2{font-size:15px;margin:18px 0 8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:11px 12px}
+.c .l{color:var(--mut);font-size:12px}.c .v{font-size:19px;font-weight:600}.c .s{font-size:12px;color:var(--mut)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--bd);border-radius:8px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--bd)}
+th:first-child,td:first-child{text-align:left}th{color:var(--mut);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:0}tbody tr.k{cursor:pointer}tbody tr.k:hover{background:var(--acs)}
+td.wrap{white-space:normal;text-align:left;min-width:220px}
+.up{color:var(--up)}.dn{color:var(--dn)}.mu{color:var(--mut)}
+.b{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:600}
+.b.buy{background:var(--ups);color:var(--up)}.b.wat{background:var(--ins);color:var(--in)}.b.avo{background:var(--dns);color:var(--dn)}
+.b.KHẨN{background:var(--dns);color:var(--dn)}.b.CẢNH{background:var(--wns);color:var(--wn)}.b.CƠ{background:var(--ups);color:var(--up)}
+.b.CHỐT{background:var(--ins);color:var(--in)}.b.THÔNG{background:var(--bd);color:var(--mut)}
+.f{display:flex;flex-wrap:wrap;gap:8px;align-items:end;background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:11px}
+.f label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:2px}
+input,select,button.btn{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+.f input,.f select{width:112px}
+button.btn{cursor:pointer;background:var(--ac);border-color:var(--ac);color:#fff;font-weight:500}
+button.btn.o{background:var(--card);color:var(--tx);border-color:var(--bd)}
+button.x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:16px}
+.chips{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.chips button{border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:14px;padding:3px 12px;cursor:pointer;font:inherit}
+.chips button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.pip{display:inline-flex;gap:2px;vertical-align:middle}.pip i{width:9px;height:9px;border-radius:2px;background:var(--bd)}
+.pip.s1 i:nth-child(1),.pip.s2 i:nth-child(-n+2){background:var(--ac)}.pip.s0 i{background:var(--dn);opacity:.35}
+.al{padding:8px 12px;border-radius:6px;margin-bottom:6px;background:var(--card);border:1px solid var(--bd);display:flex;gap:10px;align-items:baseline}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+svg text{fill:var(--mut);font-size:11px}
+ul.clean{margin:4px 0;padding-left:18px}
+.mt{margin-top:8px}.hide{display:none}
+textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:6px 8px}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="top"><h1>VN Invest</h1><small id="mk"></small></div>
+<nav id="nav"></nav></div></header>
+<main id="main"></main>
+<script>
+const $=s=>document.querySelector(s);
+const TABS=[['pf','Danh mục'],['sg','Shortlist'],['al','Cảnh báo'],['sy','Phân tích mã'],['me','Phương pháp'],['sys','Hệ thống']];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const n0=x=>x==null?'–':Math.round(x).toLocaleString('vi-VN');
+const n1=x=>x==null?'–':x.toLocaleString('vi-VN',{maximumFractionDigits:1});
+const pc=x=>x==null?'–':(x*100).toFixed(1).replace('.',',')+'%';
+const cl=x=>x>0?'up':x<0?'dn':'';
+const m=x=>{if(x==null)return'–';const a=Math.abs(x),s=x<0?'-':'';return s+(a>=1e9?(a/1e9).toFixed(2).replace('.',',')+' tỷ':a>=1e6?(a/1e6).toFixed(1).replace('.',',')+' tr':n0(a))};
+async function api(u,o){const r=await fetch(u,o);const j=await r.json();if(!r.ok)throw new Error(j.error||r.statusText);return j}
+const post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+let tab='pf',sym=null,filt='all',ST=null;
+const badge=a=>({MUA_BREAKOUT:'buy',MUA_NHIP_CHINH:'buy',THEO_DOI:'wat',TRANH:'avo'}[a]||'wat');
+const pips=s=>s==null?'<span class="mu">n/a</span>':`<span class="pip s${s}">${'<i></i>'.repeat(2)}</span> ${s}/2`;
+
+async function V_pf(){
+ const d=await api('/api/portfolio'),tr=await api('/api/trades');
+ const today=new Date().toISOString().slice(0,10);
+ return `<div class="g">
+ <div class="c"><div class="l">Tài sản ròng (NAV)</div><div class="v">${m(d.nav)}</div><div class="s">Vốn ban đầu ${m(d.capital)} · ${pc(d.total_return)}</div></div>
+ <div class="c"><div class="l">Tiền mặt</div><div class="v">${m(d.cash)}</div><div class="s">${pc(d.nav?d.cash/d.nav:0)} NAV</div></div>
+ <div class="c"><div class="l">Giá trị cổ phiếu</div><div class="v">${m(d.market_value)}</div></div>
+ <div class="c"><div class="l">Lãi/lỗ chưa chốt</div><div class="v ${cl(d.unrealized)}">${m(d.unrealized)}</div></div>
+ <div class="c"><div class="l">Lãi/lỗ đã chốt</div><div class="v ${cl(d.realized)}">${m(d.realized)}</div></div></div>
+ <h2>Vị thế đang giữ</h2><div class="tw"><table><thead><tr><th>Mã</th><th>SL</th><th>Giá vốn</th><th>Giá hiện tại</th><th>Lãi/lỗ</th><th>%</th><th>Tỷ trọng</th><th>Cắt lỗ</th><th style="text-align:left">Cảnh báo mới nhất</th></tr></thead><tbody>
+ ${d.positions.map(p=>`<tr class="k" onclick="go('sy','${p.symbol}')"><td><b>${p.symbol}</b></td><td>${n0(p.qty)}</td><td>${n0(p.avg_cost)}</td><td>${n0(p.last)}<div class="mu" style="font-size:11px">${p.price_date||''}</div></td>
+ <td class="${cl(p.pnl)}">${n0(p.pnl)}</td><td class="${cl(p.pnl)}">${pc(p.pnl_pct)}</td><td>${pc(p.weight)}</td><td>${p.stop?n0(p.stop):'<span class="mu">mặc định −8%</span>'}</td>
+ <td class="wrap">${p.alerts.map(a=>`<span class="b ${a.level.split(' ')[0]}">${E(a.level)}</span> ${E(a.message)}`).join('<br>')||'<span class="mu">Không có</span>'}</td></tr>`).join('')||'<tr><td colspan="9" class="mu" style="text-align:left">Chưa có vị thế. Thêm giao dịch mua bên dưới.</td></tr>'}</tbody></table></div>
+ <h2>Nhập danh mục từ công ty chứng khoán</h2><div class="f" style="flex-direction:column;align-items:stretch">
+ <textarea id="imp" rows="5" placeholder="Mỗi dòng: Mã  Khối lượng  Giá vốn&#10;FPT 1000 95500&#10;VNM 500 62300&#10;(copy từ bảng danh mục của công ty chứng khoán; có dòng tiêu đề thì nhận cột theo tên)"></textarea>
+ <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end"><label>Vốn ban đầu / tổng tiền (đ, tùy chọn)<input id="imp_cap" type="number" style="width:180px"></label><button class="btn" onclick="impPf()">Nhập danh mục</button></div><div id="imp_r" class="mu"></div></div>
+ <p class="mu">Nhập lại sẽ thay các vị thế đã nhập trước đó; lệnh bạn tự thêm bên dưới được giữ nguyên.</p>
+ <h2>Thêm giao dịch</h2><div class="f">
+ <label>Ngày<input id="t_d" type="date" value="${today}"></label><label>Mã<input id="t_s" placeholder="FPT"></label>
+ <label>Lệnh<select id="t_k"><option value="buy">Mua</option><option value="sell">Bán</option></select></label>
+ <label>Số lượng<input id="t_q" type="number"></label><label>Giá (đ)<input id="t_p" type="number"></label>
+ <label>Cắt lỗ (đ)<input id="t_st" type="number" placeholder="tùy chọn"></label><label>Phí (đ)<input id="t_f" type="number" placeholder="tự tính"></label>
+ <button class="btn" onclick="addTrade()">Thêm giao dịch</button></div><div id="te" class="dn mt"></div>
+ <p class="mu">Phí mặc định: mua 0,15%; bán 0,15% + thuế 0,1%. Bỏ trống ô Phí để app tự tính.</p>
+ <h2>Vốn ban đầu</h2><div class="f"><label>Vốn (đ)<input id="cap" type="number" value="${d.capital}" style="width:170px"></label><button class="btn o" onclick="setCap()">Lưu vốn</button></div>
+ <h2>Nhật ký giao dịch</h2><div class="tw"><table><thead><tr><th>Ngày</th><th>Mã</th><th>Lệnh</th><th>SL</th><th>Giá</th><th>Phí</th><th></th></tr></thead><tbody>
+ ${tr.trades.map(t=>`<tr><td>${t.date}</td><td><b>${E(t.symbol)}</b></td><td class="${t.side=='buy'?'up':'dn'}">${t.side=='buy'?'Mua':'Bán'}</td><td>${n0(t.qty)}</td><td>${n0(t.price)}</td><td>${n0(t.fee)}</td><td><button class="x" title="Xóa" onclick="delTrade(${t.id})">×</button></td></tr>`).join('')||'<tr><td colspan="7" class="mu" style="text-align:left">Chưa có giao dịch.</td></tr>'}</tbody></table></div>`;
+}
+async function addTrade(){const g=i=>$('#'+i).value;
+ try{await post('/api/trades',{date:g('t_d'),symbol:g('t_s'),side:g('t_k'),qty:g('t_q'),price:g('t_p'),stop:g('t_st'),fee:g('t_f')||null});render()}
+ catch(e){$('#te').textContent=e.message}}
+async function impPf(){try{const r=await post('/api/import-portfolio',{text:$('#imp').value,capital:$('#imp_cap').value||null});
+ $('#imp_r').textContent='Đã nhập '+r.imported+' mã'+(r.skipped.length?'; bỏ qua '+r.skipped.length+' dòng không đọc được':'');setTimeout(render,900)}catch(e){$('#imp_r').textContent=e.message}}
+async function delTrade(id){await api('/api/trades/'+id,{method:'DELETE'});render()}
+async function setCap(){try{await post('/api/capital',{capital:$('#cap').value});render()}catch(e){alert(e.message)}}
+function go(t,s){if(s)sym=s;location.hash=t}
+
+async function V_sg(){
+ const d=await api('/api/shortlist'),f=d.funnel||{};
+ const steps=[['Toàn sàn',f.universe],['Có dữ liệu',f.with_data],['Đủ thanh khoản',f.liquid],['Đạt TA',f.ta_pass],['Đạt FA',f.fa_pass],['Khuyến nghị mua',f.buy]];
+ const lv=s=>`<div class="g" style="margin:8px 0">${[['Giá',n0(s.close)],['Vùng mua',n0(s.entry)],['Cắt lỗ',n0(s.stop)],['Mục tiêu 1',n0(s.target1)],['Mục tiêu 2',n0(s.target2)],['KL gợi ý',n0(s.size)+' cp']].map(x=>`<div class="c"><div class="l">${x[0]}</div><div class="v" style="font-size:15px">${x[1]}</div></div>`).join('')}</div>`;
+ const one=(s,buy)=>`<div class="c" style="margin:10px 0;border-left:5px solid ${buy?'var(--ac)':'var(--bd)'}">
+  <div><b style="font-size:17px;cursor:pointer" onclick="go('sy','${E(s.symbol)}')">${E(s.symbol)}</b> <span class="b wat">${E(s.exchange)}</span> <span class="b ${buy?'buy':'CẢNH'}">${E(buy?s.label:'Đạt TA, chưa đủ điều kiện')}</span> <span style="float:right;font-weight:600">${s.fa_pct==null?'chưa có FA':Math.round(s.fa_pct*100)+'% '+E(s.fa_rating)}</span></div>
+  <div class="mu">${E(s.name)}</div>
+  <div class="mu" style="font-size:12px">Thay đổi ${pc(s.change_pct)} · KL ${n1(s.vol_ratio)}x TB20 · RS 3 tháng ${pc(s.rs_63d)}</div>
+  ${buy?lv(s):''}
+  <ul class="clean">${s.ratios.map(r=>`<li>${r.score==null?'–':r.score+'/2'} · ${E(r.name)}: <span class="mu">${E(r.value||'chưa tính được')}</span></li>`).join('')}</ul>
+  ${s.flags.map(x=>`<div class="dn">⚠ ${E(x)}</div>`).join('')}
+  <div class="mu">${s.reasons.slice(0,buy?3:1).map(E).join('<br>')}</div></div>`;
+ return `<p class="mu">Dữ liệu giá đến phiên <b>${d.price_date||'chưa có'}</b> · ${E(d.market||'')} · <a href="/report">Mở báo cáo dạng trang (dễ xem trên điện thoại)</a></p>
+ <div class="c"><b>Phễu lọc</b><div class="g" style="margin-top:6px">${steps.map(x=>`<div><div class="v" style="font-size:18px">${n0(x[1])}</div><div class="l">${x[0]}</div></div>`).join('')}</div></div>
+ <h2>Khuyến nghị mua (${d.buy.length})</h2>${d.buy.map(s=>one(s,true)).join('')||'<p class="mu">Chưa có mã nào đạt đủ TA và FA.</p>'}
+ <h2>Đạt kỹ thuật nhưng chưa đủ điều kiện mua (${d.ta_only.length})</h2>${d.ta_only.map(s=>one(s,false)).join('')||'<p class="mu">Không có.</p>'}
+ <p class="mu">Gợi ý theo quy tắc, không phải lời khuyên đầu tư. Bấm tên mã để xem biểu đồ và chi tiết.</p>`;
+}
+
+async function V_al(){
+ const d=await api('/api/alerts');
+ return `<div class="chips"><span class="mu">Mới nhất ở trên. KHẨN: hành động ngay · CƠ HỘI: điểm mua mới · CHỐT LỜI · CẢNH BÁO: xem lại luận điểm</span></div>`+
+ (d.alerts.map(a=>`<div class="al"><span class="b ${a.level.split(' ')[0]}">${E(a.level)}</span><b style="cursor:pointer" onclick="go('sy','${E(a.symbol)}')">${E(a.symbol)}</b><span>${E(a.message)}</span><span class="mu" style="margin-left:auto">${a.date}</span></div>`).join('')||'<p class="mu">Chưa có cảnh báo.</p>');
+}
+
+function chart(S,pivot){
+ const W=640,H=230,P=34,xs=S.map((_,i)=>P+i*(W-P-8)/(S.length-1));
+ const all=S.flatMap(r=>[r.close,r.ma50,r.ma200]).filter(v=>v!=null).concat(pivot?[pivot]:[]);
+ const lo=Math.min(...all),hi=Math.max(...all),y=v=>H-22-(v-lo)/(hi-lo||1)*(H-34);
+ const path=k=>{let d='',on=false;S.forEach((r,i)=>{if(r[k]==null){return}d+=(on?'L':'M')+xs[i].toFixed(1)+' '+y(r[k]).toFixed(1);on=true});return d};
+ const ticks=[lo,(lo+hi)/2,hi].map(v=>`<text x="2" y="${y(v)+4}">${n0(v)}</text><line x1="${P}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--bd)"/>`).join('');
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${ticks}
+ ${pivot?`<line x1="${P}" x2="${W-8}" y1="${y(pivot)}" y2="${y(pivot)}" stroke="var(--wn)" stroke-dasharray="4 3"/><text x="${W-10}" y="${y(pivot)-4}" text-anchor="end" style="fill:var(--wn)">đỉnh nền ${n0(pivot)}</text>`:''}
+ <path d="${path('ma200')}" fill="none" stroke="var(--dn)" stroke-width="1.3"/><path d="${path('ma50')}" fill="none" stroke="var(--in)" stroke-width="1.3"/>
+ <path d="${path('close')}" fill="none" stroke="var(--tx)" stroke-width="1.8"/>
+ <text x="${P}" y="${H-4}">${S[0].date}</text><text x="${W-70}" y="${H-4}">${S[S.length-1].date}</text>
+ <text x="${P+90}" y="${H-4}" style="fill:var(--tx)">— Giá</text><text x="${P+140}" y="${H-4}" style="fill:var(--in)">— MA50</text><text x="${P+200}" y="${H-4}" style="fill:var(--dn)">— MA200</text></svg>`;
+}
+async function V_sy(){
+ const list=(await api('/api/symbols')).symbols;
+ if(!sym)sym=list[0];
+ if(!sym)return '<p class="mu">Chưa có dữ liệu. Chạy job EOD hoặc nạp dữ liệu mẫu.</p>';
+ const d=await api('/api/symbol/'+sym),t=d.ta,f=d.fa,sg=d.signal,mn=d.manual||{};
+ const fl=(k,t)=>`<label style="display:block"><input type="checkbox" ${mn[k]==1?'checked':''} onchange="saveManual()" id="m_${k}"> ${t}</label>`;
+ return `<div class="f" style="margin-bottom:10px"><label>Mã (gõ hoặc chọn)<input list="dl" value="${E(sym)}" onchange="sym=this.value.trim().toUpperCase();render()"><datalist id="dl">${list.map(s=>`<option value="${s}">`).join('')}</datalist></label>
+ ${d.info?`<div class="mu">${E(d.info.exchange)} · ${E(d.info.name)}</div>`:''}${sg?`<div><span class="b ${badge(sg.action)}">${E(sg.label)}</span> <span class="mu">${sg.date}</span></div>`:''}</div>
+ <div class="two"><div><div class="c">${chart(d.series,t&&t.pivot)}</div>
+ ${sg?`<h2>Lý do khuyến nghị</h2><div class="c"><ul class="clean">${sg.reasons.map(r=>`<li>${E(r)}</li>`).join('')}</ul>${sg.entry?`<div class="mt">Vùng mua <b>${n0(sg.entry)}</b> · cắt lỗ <b class="dn">${n0(sg.stop)}</b> · mục tiêu <b class="up">${n0(sg.target1)}</b> / <b class="up">${n0(sg.target2)}</b> · KL gợi ý <b>${n0(sg.size)}</b> cp</div>`:''}</div>`:''}
+ <h2>Kỹ thuật (TA)</h2>${t?`<div class="tw"><table><tbody>
+ <tr><td>1. Xu hướng: giá / MA50 / MA200</td><td>${n0(t.close)} / ${n0(t.ma50)} / ${n0(t.ma200)}</td><td class="${t.trend_ok?'up':'dn'}">${t.trend_ok?'Tăng':'Chưa đạt'}</td></tr>
+ <tr><td>2. Khối lượng so TB20 · GTGD TB20</td><td>${n1(t.vol_ratio)}x · ${m(t.value_avg20)}</td><td class="${t.liquid_ok?'up':'dn'}">${t.liquid_ok?'Đủ thanh khoản':'Thấp'}</td></tr>
+ <tr><td>3. Đỉnh nền ${40} phiên · phá vỡ · hồi MA50</td><td>${n0(t.pivot)}</td><td>${t.breakout?'<b class="up">Phá nền</b>':t.pullback?'<b class="up">Nhịp chỉnh</b>':'<span class="mu">Chưa</span>'}</td></tr>
+ <tr><td>4. Sức mạnh tương đối 63 phiên vs VN-Index</td><td class="${cl(t.rs_63d)}">${t.rs_63d==null?'–':pc(t.rs_63d)}</td><td class="${t.rs_ok?'up':'dn'}">${t.rs_ok?'Mạnh hơn':'Yếu hơn'}</td></tr>
+ <tr><td>ATR(14) dùng đặt cắt lỗ</td><td>${n0(t.atr)} (${pc(t.atr_pct)})</td><td></td></tr></tbody></table></div>`:'<p class="mu">Chưa đủ 225 phiên dữ liệu để tính TA.</p>'}</div>
+ <div><h2 style="margin-top:0">Cơ bản (FA) — ${f.pct==null?E(f.rating):Math.round(f.pct*100)+'% · '+E(f.rating)}</h2>
+ <div class="tw"><table><tbody>${f.ratios.map(r=>`<tr><td class="wrap"><b>${r.id}. ${E(r.name)}</b><div class="mu">${E(r.value||'')} ${E(r.note||'')}</div></td><td>${r.status=='na'?'<span class="mu">chưa tính</span>':pips(r.score)}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mu">Kỳ dữ liệu: ${f.period||'–'} · loại: ${f.sector=='non'?'phi tài chính':f.sector}</p>
+ ${f.flags.length?`<div class="banner">${f.flags.map(E).join('<br>')}</div>`:''}
+ <h2>Cờ quản trị (tự kiểm tra)</h2><div class="c">${fl('audit_clean','Kiểm toán chấp nhận toàn phần')}${fl('related_ok','Giao dịch bên liên quan nhỏ, minh bạch')}${fl('insider_ok','Nội bộ không bán ra ồ ạt')}<div class="mu mt">Tick đủ 3 cờ mới đạt 2 điểm ở chỉ tiêu 7.</div></div></div></div>`;
+}
+async function saveManual(){const g=k=>$('#m_'+k).checked;await post('/api/manual/'+sym,{audit_clean:g('audit_clean'),related_ok:g('related_ok'),insider_ok:g('insider_ok')});render()}
+
+async function V_me(){
+ const d=await api('/api/methodology');
+ return `<h2 style="margin-top:0">7 chỉ tiêu cơ bản: cách tính, nguồn số liệu, chấm điểm</h2><div class="tw"><table><thead><tr><th>Chỉ tiêu</th><th style="text-align:left">Công thức</th><th style="text-align:left">Lấy từ khoản mục</th><th style="text-align:left">Chấm điểm</th><th style="text-align:left">Hạn chế / cần điều chỉnh</th></tr></thead><tbody>
+ ${d.fa.map(x=>`<tr><td class="wrap"><b>${x.id}. ${E(x.name)}</b></td><td class="wrap">${E(x.formula)}</td><td class="wrap">${E(x.sources)}</td><td class="wrap">${E(x.scoring)}</td><td class="wrap">${E(x.adjust)}</td></tr>`).join('')}</tbody></table></div>
+ <h2>Chưa tính được / cần điều chỉnh</h2><div class="c"><ul class="clean">${d.not_computed.map(x=>`<li>${E(x)}</li>`).join('')}</ul></div>
+ <h2>4 chỉ báo kỹ thuật và quy tắc vào/thoát lệnh</h2><div class="c"><ul class="clean">
+ <li><b>Xu hướng:</b> chỉ mua khi giá &gt; MA50 và &gt; MA200, MA200 không dốc xuống. Giá dưới MA200 → "Tránh".</li>
+ <li><b>Khối lượng/thanh khoản:</b> phá nền cần KL ≥ ${d.ta_thresholds.vol_breakout}x TB20; GTGD TB20 ≥ ${n0(d.ta_thresholds.min_value_avg20/1e9)} tỷ/phiên.</li>
+ <li><b>Nền giá:</b> mua khi đóng cửa vượt đỉnh ${d.ta_thresholds.pivot_lookback} phiên (không đuổi nếu đã vượt &gt; 5%), hoặc nhịp chỉnh về ±${d.ta_thresholds.pullback_band*100}% MA50 với nến xanh.</li>
+ <li><b>Sức mạnh tương đối:</b> lợi suất ${d.ta_thresholds.rs_days} phiên phải ≥ VN-Index.</li>
+ <li><b>ATR(14) (quản trị rủi ro):</b> cắt lỗ = giá vào − ${d.ta_thresholds.atr_stop_mult} ATR, kẹp trong ${d.ta_thresholds.min_stop_pct*100}–${d.ta_thresholds.max_stop_pct*100}%; mục tiêu ${d.ta_thresholds.rr_target1}R và ${d.ta_thresholds.rr_target2}R; khối lượng sao cho lỗ tối đa ${d.risk.per_trade*100}% vốn, tỷ trọng ≤ ${d.risk.max_weight*100}%.</li>
+ <li><b>Thoát lệnh:</b> (1) chạm cắt lỗ/trailing ${d.ta_thresholds.trail_mult} ATR dưới đỉnh khi đã lãi ≥ 1R; (2) gãy MA200 hoặc thủng MA50 với KL lớn; (3) đạt ${d.ta_thresholds.rr_target1}R chốt 1/3 rồi dời cắt lỗ về hòa vốn; (4) FA xấu đi hoặc PEG &gt; 2; (5) tỷ trọng vượt trần; (6) giá sàn.</li></ul></div>`;
+}
+
+async function V_sys(){
+ const s=await api('/api/status');ST=s;
+ const btn=(j,t)=>`<button class="btn o" onclick="runJob('${j}')">${t}</button>`;
+ return `<div class="g"><div class="c"><div class="l">Nguồn dữ liệu</div><div class="v">${s.demo?'Dữ liệu mẫu':E(s.provider)}</div></div>
+ <div class="c"><div class="l">Phiên giá mới nhất</div><div class="v">${s.last_price_date||'–'}</div></div>
+ <div class="c"><div class="l">Danh sách mã niêm yết</div><div class="v">${s.stocks}</div><div class="s">${s.bulk_disabled?'Tải giá từng mã (chế độ dự phòng)':'Tải giá theo ngày'}</div></div>
+ <div class="c"><div class="l">Sáng lần cuối</div><div class="v" style="font-size:14px">${s.last_morning_run||'–'}</div><div class="s">Tự chạy ${s.morning_time} ngày thường</div></div>
+ <div class="c"><div class="l">Báo cáo + sao lưu</div><div class="v" style="font-size:12px;word-break:break-all">${E(s.out_dir)}</div><div class="s">${s.onedrive?'OneDrive đã nhận diện':'Chưa tìm thấy OneDrive'}</div></div>
+ <div class="c"><div class="l">EOD lần cuối</div><div class="v" style="font-size:14px">${s.last_eod_run||'–'}</div><div class="s">Tự chạy sau ${s.eod_time} ngày thường</div></div>
+ <div class="c"><div class="l">Danh mục lần cuối</div><div class="v" style="font-size:14px">${s.last_portfolio_run||'–'}</div><div class="s">Mỗi ${s.portfolio_hours} giờ</div></div>
+ <div class="c"><div class="l">BCTC lần cuối</div><div class="v" style="font-size:14px">${s.last_fin_run||'–'}</div></div></div>
+ <h2>Chạy ngay</h2><div class="chips">${btn('morning','Cập nhật buổi sáng')}${btn('eod','Cập nhật cuối ngày (quét toàn sàn)')}${btn('portfolio','Cập nhật danh mục')}${btn('fundamentals','Tải lại BCTC mã đang theo dõi')}${btn('universe','Làm mới danh sách mã')}</div><div id="rj" class="mu"></div>
+ <h2>Nhật ký job</h2><div class="tw"><table><thead><tr><th>Giờ</th><th>Job</th><th>Kết quả</th><th style="text-align:left">Chi tiết</th></tr></thead><tbody>
+ ${s.log.map(l=>`<tr><td>${l.ts}</td><td>${l.job}</td><td><span class="b ${l.status=='ok'?'buy':l.status=='warn'?'CẢNH':'KHẨN'}">${l.status}</span></td><td class="wrap">${E(l.message)}</td></tr>`).join('')||'<tr><td colspan="4" class="mu" style="text-align:left">Chưa có job nào.</td></tr>'}</tbody></table></div>`;
+}
+async function runJob(j){try{await post('/api/run/'+j);$('#rj').textContent='Đã bắt đầu '+j+'. Tải lại trang sau ít phút để xem kết quả.'}catch(e){$('#rj').textContent=e.message}}
+
+async function render(){
+ tab=location.hash.slice(1)||'pf';if(!TABS.some(t=>t[0]==tab))tab='pf';
+ $('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" onclick="location.hash='${t[0]}'">${t[1]}</button>`).join('');
+ try{
+  const st=await api('/api/status');$('#mk').textContent=st.market||'';
+  const body=await ({pf:V_pf,sg:V_sg,al:V_al,sy:V_sy,me:V_me,sys:V_sys}[tab])();
+  $('#main').innerHTML=(st.demo?'<div class="banner">Đang dùng DỮ LIỆU MẪU tổng hợp để thử giao diện, không phải thị trường thật.</div>':'')+body;
+ }catch(e){$('#main').innerHTML='<div class="banner">Lỗi: '+E(e.message)+'</div>'}
+}
+window.addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>
