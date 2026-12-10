@@ -88,7 +88,9 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 - **Chỉ số cơ bản mở rộng** (tab Tra cứu và thẻ khuyến nghị): vốn hóa, EV, lợi nhuận, doanh thu, BVPS, tiền/CP, cổ tức, P/E, P/B, P/C, P/S, P/FCF, PEG, EPS và tăng trưởng (năm, quý, so quý trước, CAGR 3 năm), biên lợi nhuận, ROE, ROA, thanh toán hiện hành/nhanh, nợ/vốn chủ, ICR. Bấm một dòng để xem cách tính.
 - BCTC giữ 20 quý (`FIN_QUARTERS`) để tính CAGR 3 năm; lần chạy đầu sau khi cập nhật sẽ tải lại toàn bộ.
 - **Chưa có nguồn miễn phí cho VN**: P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới.
-- Số cổ phiếu đang lưu hành, cổ tức, ROE và ROA lấy từ chỉ số VNDirect tính sẵn (endpoint `/ratios`, tải hàng loạt, bảng `ratios` trong CSDL), nên khớp app VNDirect kể cả khi công ty vừa phát hành cổ phiếu thưởng mà BCTC chưa phản ánh. Vốn hóa, P/E, P/B, EPS tính lại từ số cổ phiếu này. Mã chưa có chỉ số VNDirect thì ước: số cổ phiếu = vốn góp / 10.000, cổ tức từ "cổ tức đã trả" trong lưu chuyển tiền tệ.
+- Số cổ phiếu đang lưu hành và cổ tức lấy từ chỉ số VNDirect tính sẵn (endpoint `/ratios`, tải hàng loạt, bảng `ratios` trong CSDL), nên khớp app VNDirect kể cả khi công ty vừa phát hành cổ phiếu thưởng mà BCTC chưa phản ánh. Vốn hóa, P/E, P/B, EPS tính lại từ số cổ phiếu này. Mã chưa có chỉ số VNDirect thì ước: số cổ phiếu = vốn góp / 10.000, cổ tức từ "cổ tức đã trả" trong lưu chuyển tiền tệ.
+- ROE = lợi nhuận công ty mẹ 12 tháng / vốn chủ công ty mẹ bình quân 5 mốc cuối quý (chuẩn CFA); ROA = lợi nhuận mẹ / tổng tài sản bình quân 5 mốc. VNDirect tính ROE bằng lợi nhuận mẹ chia TỔNG vốn chủ (gồm cổ đông thiểu số), đã kiểm chứng khớp từng số HPG, POW, VNM, nên ROE của app cao hơn VNDirect khi có nhiều cổ đông thiểu số.
+- Chỉ báo kỹ thuật tự tính từ giá (điều chỉnh theo cổ tức/chia tách), đã đối chiếu khớp thư viện `ta` độc lập (RSI, MACD, Bollinger, Stochastic, ADX).
 - Khác biệt còn lại so với app VNDirect: VNDirect hiển thị EPS 4 quý theo số cổ phiếu cũ (chưa điều chỉnh), còn app này dùng số cổ phiếu hiện tại để EPS khớp P/E.
 - Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
 

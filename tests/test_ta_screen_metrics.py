@@ -148,6 +148,7 @@ class Fundamentals(unittest.TestCase):
         base_np = metrics.compute(self.db, "AAA", price=20000.0)["np_ttm"]
         dbm.upsert_ratios(self.db, {"AAA": {"shares": ("2026-12-31", 15e6), "div_yield": ("2026-12-09", 0.03),
                                             "roe": ("2026-09-30", 0.176), "roa": ("2026-09-30", 0.13)}})
+        roe_bctc = metrics.compute(self.db, "AAA", price=20000.0)["roe"]
         m = metrics.compute(self.db, "AAA", price=20000.0)
         self.assertAlmostEqual(m["shares"], 15e6)
         self.assertAlmostEqual(m["mcap"], 20000 * 15e6)
@@ -156,9 +157,16 @@ class Fundamentals(unittest.TestCase):
         self.assertAlmostEqual(m["div_yield"], 0.03)
         self.assertAlmostEqual(m["div_ps"], 600.0)
         self.assertAlmostEqual(m["payout"], 600.0 * 15e6 / base_np, places=6)
-        self.assertAlmostEqual(m["roe"], 0.176)
-        self.assertAlmostEqual(m["roa"], 0.13)
+        self.assertAlmostEqual(m["roe"], roe_bctc)          # ROE luôn tính từ BCTC theo chuẩn, không lấy của VNDirect
         self.assertIsNotNone(m["bvps"])
+
+    def test_roe_five_quarter_average_parent_equity(self):
+        from vninvest import fa
+        s = fa.load(self.db, "AAA")
+        qs = ["2026Q3", "2026Q2", "2026Q1", "2025Q4", "2025Q3"]
+        eq = {q: s["equity_total"][q] - s["nci"].get(q, 0) for q in qs}
+        ttm = sum(s["net_profit_parent"][q] for q in qs[:4])
+        self.assertAlmostEqual(self.m["roe"], ttm / (sum(eq.values()) / 5), places=9)
 
     def test_financial_sector_skips_non_applicable(self):
         self.db.execute("UPDATE stocks SET sector='bank' WHERE symbol='AAA'")

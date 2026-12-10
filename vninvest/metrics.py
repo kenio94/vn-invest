@@ -38,6 +38,13 @@ def _eps_series(s, shares):
     return {p: v / shares[p] for p, v in npar.items() if shares.get(p)}
 
 
+def _avg5(series, p):
+    """Bình quân 5 mốc cuối quý (p, p-1 ... p-4). Thiếu mốc nào thì bỏ mốc đó; không có mốc nào → None."""
+    vals = [series.get(shift(p, -i)) for i in range(5)]
+    vals = [v for v in vals if v is not None]
+    return sum(vals) / len(vals) if vals else None
+
+
 def compute(db, symbol, price=None, s=None, sector=None):
     """Trả về dict KEYS → số (hoặc None) kèm 'period'. None nếu không có BCTC."""
     s = s if s is not None else fa.load(db, symbol)
@@ -117,8 +124,10 @@ def compute(db, symbol, price=None, s=None, sector=None):
     # hiệu quả
     out["gm"] = None if financial else div(ttm(gp, p), rev_ttm)
     out["nm"] = None if financial else div(np_ttm, rev_ttm)
-    out["roe"] = vnd.get("roe") if vnd.get("roe") is not None else div(np_ttm, fa.avg2(eq, p))
-    out["roa"] = vnd.get("roa") if vnd.get("roa") is not None else div(np_ttm, fa.avg2(s.get("total_assets", {}), p))
+    # ROE theo chuẩn CFA: lợi nhuận công ty mẹ / vốn chủ công ty mẹ bình quân 5 mốc cuối quý (làm mượt mùa vụ).
+    # VNDirect chia cùng lợi nhuận mẹ cho TỔNG vốn chủ (gồm cổ đông thiểu số) nên thấp hơn khi có nhiều thiểu số.
+    out["roe"] = div(np_ttm, _avg5(eq, p))
+    out["roa"] = div(np_ttm, _avg5(s.get("total_assets", {}), p))
 
     # sức khỏe tài chính (không áp dụng cho ngân hàng/chứng khoán/bảo hiểm)
     if not financial:
