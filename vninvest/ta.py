@@ -103,7 +103,7 @@ def analyze(raw_bars, index_bars=None):
 
 
 # ====================================================================== bộ lọc kỹ thuật (tab "Kỹ thuật")
-MIN_IND_BARS = 60          # đủ cho RSI/MACD/Bollinger/Stochastic/ADX; MA200 và nền giá cần nhiều hơn
+MIN_IND_BARS = 60          # đủ cho RSI/MACD/EMA; MA200 và nền giá cần nhiều hơn
 
 
 def ema_series(vals, n):
@@ -144,46 +144,6 @@ def macd_series(c, fast=12, slow=26, sig=9):
     return macd, signal
 
 
-def stoch_series(h, l, c, n=14, d=3):
-    k = []
-    for i in range(len(c)):
-        if i < n - 1:
-            k.append(None)
-            continue
-        hh, ll = max(h[i - n + 1:i + 1]), min(l[i - n + 1:i + 1])
-        k.append(50.0 if hh == ll else (c[i] - ll) / (hh - ll) * 100)
-    dd = [None if i < n - 1 + d - 1 else sum(k[i - d + 1:i + 1]) / d for i in range(len(k))]
-    return k, dd
-
-
-def adx_last(h, l, c, n=14):
-    """(ADX, +DI, −DI) của phiên cuối, Wilder."""
-    if len(c) < 2 * n + 1:
-        return None, None, None
-    tr, pdm, mdm = [], [], []
-    for i in range(1, len(c)):
-        up, dn = h[i] - h[i - 1], l[i - 1] - l[i]
-        pdm.append(up if up > dn and up > 0 else 0.0)
-        mdm.append(dn if dn > up and dn > 0 else 0.0)
-        tr.append(max(h[i] - l[i], abs(h[i] - c[i - 1]), abs(l[i] - c[i - 1])))
-    atr_, p_, m_ = sum(tr[:n]), sum(pdm[:n]), sum(mdm[:n])
-    dxs = []
-    for i in range(n, len(tr) + 1):
-        if i > n:
-            atr_ = atr_ - atr_ / n + tr[i - 1]
-            p_ = p_ - p_ / n + pdm[i - 1]
-            m_ = m_ - m_ / n + mdm[i - 1]
-        pdi = 100 * p_ / atr_ if atr_ else 0
-        mdi = 100 * m_ / atr_ if atr_ else 0
-        dxs.append((100 * abs(pdi - mdi) / (pdi + mdi) if pdi + mdi else 0, pdi, mdi))
-    if len(dxs) < n:
-        return None, dxs[-1][1], dxs[-1][2]
-    adx = sum(x[0] for x in dxs[:n]) / n
-    for x in dxs[n:]:
-        adx = (adx * (n - 1) + x[0]) / n
-    return adx, dxs[-1][1], dxs[-1][2]
-
-
 def _crossed_up(a, b, look=3):
     """a cắt lên b trong `look` phiên gần nhất (a<=b trước đó, a>b sau)."""
     n = len(a)
@@ -200,7 +160,7 @@ def _crossed_dn(a, b, look=3):
 # nhãn hiển thị phía giao diện nằm trong pwa/index.html; ở đây chỉ cần mã nhãn ổn định
 TAGS = ["rsi_os", "rsi_up30", "rsi_str", "rsi_ob", "macd_up", "macd_pos", "macd_dn", "ema20_up", "ema20_hold", "ema20_dn",
         "ema_align", "ma_align", "gc", "px_ma50up",
-        "dc", "bb_up", "bb_lo", "bb_sq", "st_os", "st_ob", "adx", "v2", "v15", "h52", "brk", "pb", "rs"]
+        "dc", "v2", "v15", "h52", "brk", "pb", "rs"]
 
 
 def indicators(raw_bars, index_bars=None):
@@ -273,43 +233,6 @@ def indicators(raw_bars, index_bars=None):
             tags.append("dc")
     if ma50 and c[-2] <= sma(c, 50, n - 1) and px > ma50:
         tags.append("px_ma50up")                          # giá vừa cắt lên MA50
-
-    # Bollinger(20, 2)
-    if n >= 20:
-        w = c[-20:]
-        mid = sum(w) / 20
-        sd = (sum((x - mid) ** 2 for x in w) / 20) ** 0.5
-        up, lo = mid + 2 * sd, mid - 2 * sd
-        ti["bb_pct"] = (px - lo) / (up - lo) if up > lo else 0.5
-        ti["bb_bw"] = (up - lo) / mid if mid else None
-        if px > up:
-            tags.append("bb_up")
-        if px <= lo:
-            tags.append("bb_lo")
-        if n >= 120 and mid:
-            bws = []
-            for i in range(n - 100, n + 1):
-                ww = c[i - 20:i]
-                m_ = sum(ww) / 20
-                s_ = (sum((x - m_) ** 2 for x in ww) / 20) ** 0.5
-                bws.append(4 * s_ / m_ if m_ else 0)
-            if ti["bb_bw"] <= sorted(bws)[int(len(bws) * 0.15)]:
-                tags.append("bb_sq")                      # dải co hẹp: nằm trong 15% hẹp nhất 100 phiên
-
-    # Stochastic(14,3)
-    k, d = stoch_series(h, l, c)
-    if k[-1] is not None and d[-1] is not None:
-        ti["stoch_k"], ti["stoch_d"] = k[-1], d[-1]
-        if k[-1] < 20 and k[-1] > d[-1]:
-            tags.append("st_os")                          # quá bán và %K đã cắt lên %D
-        if k[-1] > 80:
-            tags.append("st_ob")
-
-    # ADX(14)
-    adx, pdi, mdi = adx_last(h, l, c)
-    ti["adx"], ti["pdi"], ti["mdi"] = adx, pdi, mdi
-    if adx is not None and adx >= 25 and pdi > mdi:
-        tags.append("adx")
 
     # khối lượng
     vavg = sma(v, 20, n - 1)

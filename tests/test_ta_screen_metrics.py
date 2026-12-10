@@ -35,11 +35,13 @@ class Indicators(unittest.TestCase):
         self.assertIn("rsi_os", r["tags"])
         self.assertNotIn("rsi_ob", r["tags"])
 
-    def test_overbought_and_adx_trend(self):
+    def test_overbought(self):
         r = ta.indicators(mk([100 + i * 2 for i in range(100)]))
         self.assertIn("rsi_ob", r["tags"])
-        self.assertIn("adx", r["tags"])
-        self.assertGreater(r["ti"]["adx"], 25)
+        self.assertIn("ema_align", r["tags"])
+        self.assertNotIn("adx", r["ti"])                 # đã bỏ ADX, Bollinger, Stochastic
+        self.assertNotIn("bb_pct", r["ti"])
+        self.assertNotIn("stoch_k", r["ti"])
 
     def test_macd_cross_detected_only_recently(self):
         v = [200 - i * 1.2 + (2.5 if i % 3 == 0 else 0) for i in range(100)] + [80 + i * 2.5 for i in range(40)]
@@ -51,18 +53,12 @@ class Indicators(unittest.TestCase):
         self.assertIsNotNone(first)
         self.assertNotIn("macd_up", ta.indicators(mk(v[:first + 12]))["tags"])      # cắt đã quá 3 phiên
 
-    def test_bollinger_breakout_with_volume_spike(self):
+    def test_volume_spike(self):
         c = [100.0 + (0.3 if i % 2 else -0.3) for i in range(80)] + [108.0]
         vols = [1000] * 80 + [2600]
         r = ta.indicators(mk(c, vols))
-        self.assertIn("bb_up", r["tags"])
         self.assertIn("v2", r["tags"])
-        self.assertGreater(r["ti"]["bb_pct"], 1)
-
-    def test_stoch_oversold_cross_up(self):
-        c = [150 - i * 0.8 for i in range(80)] + [87.0, 87.6]
-        r = ta.indicators(mk(c))
-        self.assertLess(r["ti"]["stoch_k"], 20)
+        self.assertGreater(r["ti"]["vol_ratio"], 2)
 
     def test_52w_high(self):
         r = ta.indicators(mk([100 + i * 0.3 for i in range(120)]))

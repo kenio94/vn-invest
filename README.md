@@ -84,15 +84,25 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 
 ## Tab Kỹ thuật và chỉ số cơ bản mở rộng (trên PWA điện thoại)
 
-- **Kỹ thuật**: chọn nhóm chỉ báo (RSI, MACD, đường MA, Bollinger, Stochastic, ADX, khối lượng, giá và nền) rồi chọn điều kiện (VD RSI quá bán < 30) để xem danh sách mã đạt. Mặc định chỉ mã thanh khoản ≥ 15 tỷ/phiên, có thể bỏ chọn. Bấm một mã để xem chi tiết. Bộ lọc chạy trên mọi mã có ≥ 60 phiên dữ liệu.
+- **Kỹ thuật**: chọn nhóm chỉ báo (RSI, MACD, EMA20, đường MA, khối lượng, giá và nền; đã bỏ Bollinger, Stochastic, ADX) rồi chọn điều kiện (VD RSI quá bán < 30) để xem danh sách mã đạt. Mặc định chỉ mã thanh khoản ≥ 15 tỷ/phiên, có thể bỏ chọn. Bấm một mã để xem chi tiết. Bộ lọc chạy trên mọi mã có ≥ 60 phiên dữ liệu.
 - **Chỉ số cơ bản mở rộng** (tab Tra cứu và thẻ khuyến nghị): vốn hóa, EV, lợi nhuận, doanh thu, BVPS, tiền/CP, cổ tức, P/E, P/B, P/C, P/S, P/FCF, PEG, EPS và tăng trưởng (năm, quý, so quý trước, CAGR 3 năm), biên lợi nhuận, ROE, ROA, thanh toán hiện hành/nhanh, nợ/vốn chủ, ICR. Bấm một dòng để xem cách tính.
 - BCTC giữ 20 quý (`FIN_QUARTERS`) để tính CAGR 3 năm; lần chạy đầu sau khi cập nhật sẽ tải lại toàn bộ.
 - **Chưa có nguồn miễn phí cho VN**: P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới.
 - Số cổ phiếu đang lưu hành và cổ tức lấy từ chỉ số VNDirect tính sẵn (endpoint `/ratios`, tải hàng loạt, bảng `ratios` trong CSDL), nên khớp app VNDirect kể cả khi công ty vừa phát hành cổ phiếu thưởng mà BCTC chưa phản ánh. Vốn hóa, P/E, P/B, EPS tính lại từ số cổ phiếu này. Mã chưa có chỉ số VNDirect thì ước: số cổ phiếu = vốn góp / 10.000, cổ tức từ "cổ tức đã trả" trong lưu chuyển tiền tệ.
 - ROE = lợi nhuận công ty mẹ 12 tháng / vốn chủ công ty mẹ bình quân 5 mốc cuối quý (chuẩn CFA); ROA = lợi nhuận mẹ / tổng tài sản bình quân 5 mốc. VNDirect tính ROE bằng lợi nhuận mẹ chia TỔNG vốn chủ (gồm cổ đông thiểu số), đã kiểm chứng khớp từng số HPG, POW, VNM, nên ROE của app cao hơn VNDirect khi có nhiều cổ đông thiểu số.
-- Chỉ báo kỹ thuật tự tính từ giá (điều chỉnh theo cổ tức/chia tách), đã đối chiếu khớp thư viện `ta` độc lập (RSI, MACD, Bollinger, Stochastic, ADX).
+- Chỉ báo kỹ thuật tự tính từ giá (điều chỉnh theo cổ tức/chia tách), đã đối chiếu khớp thư viện `ta` độc lập (RSI, MACD).
 - Khác biệt còn lại so với app VNDirect: VNDirect hiển thị EPS 4 quý theo số cổ phiếu cũ (chưa điều chỉnh), còn app này dùng số cổ phiếu hiện tại để EPS khớp P/E.
 - Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
+
+## Tab Filter: lọc theo trường phái (trên PWA điện thoại)
+
+Năm thẻ, bấm vào thẻ để xem danh sách mã đạt đủ tiêu chí (có thể chọn "Thiếu ≤ 1" hoặc "Thiếu ≤ 2" để xem mã gần đạt). Mỗi mã hiện từng tiêu chí xanh/đỏ kèm số liệu.
+- **Peter Lynch**: PEG 0–1, EPS 12 tháng tăng ≥ 15%, lợi nhuận 3 năm tăng ≥ 10%/năm, P/E ≤ 20, nợ vay/vốn chủ ≤ 0,5.
+- **Ray Dalio**: nợ vay ròng/vốn chủ ≤ 0,3, thanh toán hiện hành ≥ 1,5, ICR ≥ 5 (hoặc ít vay), dòng tiền tự do dương, biến động giá năm hóa ≤ 35%, giá trên MA200.
+- **William O'Neil (CANSLIM)**: EPS quý ≥ +25%, EPS năm ≥ +25%, ROE ≥ 17%, giá cách đỉnh 52 tuần ≤ 15%, khối lượng ≥ 1,4x, mạnh hơn VN-Index ≥ 5 điểm % (63 phiên), thanh khoản đủ, thị trường chung không xấu.
+- **Warren Buffett**: ROE ≥ 15%, biên ròng ≥ 10%, nợ vay/vốn chủ ≤ 0,5, ICR ≥ 5, P/E ≤ 15 và P/E×P/B ≤ 22,5, dòng tiền tự do dương, lợi nhuận 3 năm không giảm.
+- **Hao** (bộ lọc của bạn): RSI 50–70, giá trên MA50 và MA200, giá trên EMA20 đang dốc lên, khối lượng ≥ 1,2x, giá nền (phá nền / chỉnh về MA50 / sát đỉnh 52 tuần), điểm 7 FA ≥ 57%.
+Ngưỡng là cách quy đổi phổ biến sang thị trường Việt Nam, không phải công thức chính thức của các nhà đầu tư này. Sửa ngưỡng ở mảng `FILTERS` trong `pwa/index.html`.
 
 ## Phân tích BCTC chi tiết và thuyết minh (trên PWA)
 
