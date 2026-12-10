@@ -30,7 +30,12 @@ def show(name, url, params):
 
 
 def main():
-    sym = (sys.argv[1] if len(sys.argv) > 1 else "GMD").upper()
+    syms = [a.upper() for a in sys.argv[1:] if not a.startswith("-")] or ["GMD"]
+    if len(syms) > 1 or "--ratios" in sys.argv:
+        for sym in syms:
+            show(f"A {sym}", f"{BASE}/ratios/latest", {"order": "reportDate", "where": f"code:{sym}", "filter": f"ratioCode:{RC}"})
+        return
+    sym = syms[0]
     show("G /ratios OUTSTANDING_SHARES theo ngày 2026-12-31 (hàng loạt)", f"{BASE}/ratios", {"q": "ratioCode:OUTSTANDING_SHARES~reportDate:2026-12-31", "size": 5})
     show("H /ratios nhiều chỉ số theo ngày 2026-12-09", f"{BASE}/ratios", {"q": "ratioCode:MARKETCAP,DIVIDEND_YIELD,PRICE_TO_EARNINGS,PRICE_TO_BOOK,BVPS_CR~reportDate:2026-12-09", "size": 5})
     show("I /ratios/latest where=code nhiều mã", f"{BASE}/ratios/latest", {"order": "reportDate", "where": "code:GMD,FPT,HPG", "filter": "ratioCode:OUTSTANDING_SHARES,DIVIDEND_YIELD,ROAE_TR_AVG5Q"})

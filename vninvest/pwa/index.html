@@ -75,6 +75,9 @@ details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 .fr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid var(--bd);font-size:14px;cursor:pointer}
 .fr:first-of-type{border-top:0}.fr b{font-weight:600}
 .fh{display:none;color:var(--mu);font-size:12.5px;padding:0 0 6px}.fh.on{display:block}
+.fr .no{color:var(--dn)}.fr .ok{color:var(--up)}.fr .na{color:var(--mu)}
+.mk{display:inline-block;width:1.3em;font-weight:800}.mk.ok{color:var(--up)}.mk.no{color:var(--dn)}.mk.na{color:var(--mu)}
+.hd{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px}.hd b{font-size:13.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
 .note{background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--mu);font-size:12.5px;margin-top:8px}
 footer{color:var(--mu);font-size:12.5px;margin:22px 0}
 </style>
@@ -188,8 +191,9 @@ function buyCard(it, buy) {
   return `<article class="card"><div class="head"><b class="sym">${esc(it.symbol)}</b><span class="pill">${esc(it.exchange)}</span>
     <span class="tag${buy ? "" : " wait"}">${esc(buy ? it.label : "Đạt TA, chưa đủ điều kiện")}</span><span class="fa">${fa}</span></div>
     <small class="mu">${esc(it.name)}</small>
-    <div><small>Thay đổi <span class="${cls(it.change_pct)}">${pc(it.change_pct, 1)}</span> · KL ${n1(it.vol_ratio)}x TB20 · RS 3 tháng ${pc(it.rs_63d, 1)} · GTGD TB20 ${money(it.value_avg20 || 0)}</small></div>
+    <div><small>Thay đổi <span class="${cls(it.change_pct)}">${pc(it.change_pct, 1)}</span> · KL ${n1(it.vol_ratio)}x TB20 · RS 3 tháng <span class="${it.rs_63d > 0 ? "up" : "dn"}">${pc(it.rs_63d, 1)}</span> · GTGD TB20 ${money(it.value_avg20 || 0)}</small></div>
     ${lv}${buy && (it.ratios || []).length ? `<details><summary>Chi tiết 7 chỉ tiêu FA</summary>${ratios(it)}</details>` : ""}
+    <details><summary>Chỉ báo kỹ thuật (xanh đạt, đỏ không đạt)</summary>${taPanel(it.symbol)}</details>
     <details><summary>Chỉ số cơ bản mở rộng</summary>${fundPanel(it.symbol)}</details>
     <div class="why sm">${(it.reasons || []).slice(0, buy ? 3 : 1).map(x => `<div>${esc(x)}</div>`).join("")}
     ${(it.flags || []).map(x => `<div class="dn">⚠ ${esc(x)}</div>`).join("")}</div>
@@ -267,12 +271,11 @@ function findOne(sym) {
   const tags = (m.tg || []).map(t => TAGLBL[t]).filter(Boolean);
   return `<article class="card"><div class="head"><b class="sym">${esc(sym)}</b><span class="pill">${esc(m.ex)}</span><span class="fa">${n0(m.c)} <span class="${cls(m.p)}">${pc(m.p, 1)}</span></span></div>
     <small class="mu">${esc(m.n)} · giá ngày ${esc(m.d)}</small>
-    ${hasTa ? `<dl class="lv">${[["MA50", n0(m.ma50)], ["MA200", n0(m.ma200)], ["Xu hướng", m.tr ? "Tăng" : "Chưa đạt"], ["KL/TB20", n1(m.vr) + "x"], ["RS 3 tháng", pc(m.rs, 1)],
-      ["FA", m.fa == null ? "–" : n0(m.fa * 100) + "% " + esc(m.fr)]].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+    ${hasTa ? `<dl class="lv">${[["MA50", n0(m.ma50), m.a50 ? "up" : "dn"], ["MA200", n0(m.ma200), m.a200 ? "up" : "dn"], ["Xu hướng", m.tr ? "Tăng" : "Chưa đạt", m.tr ? "up" : "dn"], ["KL/TB20", n1(m.vr) + "x", ""], ["RS 3 tháng", pc(m.rs, 1), m.rs > 0 ? "up" : "dn"],
+      ["FA", m.fa == null ? "–" : n0(m.fa * 100) + "% " + esc(m.fr), m.fr === "Ứng viên" ? "up" : m.fr === "Bỏ qua" ? "dn" : ""]].map(([a, b, k]) => `<div><dt>${a}</dt><dd class="${k}">${b}</dd></div>`).join("")}</dl>
       ${(m.ff || []).map(x => `<div class="dn sm">⚠ ${esc(x)}</div>`).join("")}`
       : `<div class="sm mu" style="margin-top:8px">Mã này thanh khoản thấp hoặc chưa đủ ~225 phiên lịch sử nên không được chấm xu hướng/FA đầy đủ.</div>`}
-    ${m.ti ? `<h3 style="margin:12px 0 4px;font-size:13.5px" class="mu">CHỈ BÁO KỸ THUẬT</h3><div class="sm">${techVals(m, "all")}</div>
-      <div class="sub" style="margin-top:8px">${tags.length ? tags.map(t => `<span class="tag wait">${esc(t)}</span>`).join("") : '<span class="mu sm">Chưa đạt điều kiện kỹ thuật nào trong bộ lọc.</span>'}</div>` : ""}
+    ${m.ti ? taPanel(sym) + `<div class="sub" style="margin-top:8px">${tags.length ? tags.map(t => `<span class="tag wait">${esc(t)}</span>`).join("") : '<span class="mu sm">Chưa đạt điều kiện tín hiệu nào trong bộ lọc.</span>'}</div>` : ""}
     </article>
     <article class="card"><b>Chỉ số cơ bản mở rộng</b>${fundPanel(sym)}</article>`;
 }
@@ -374,18 +377,37 @@ const TECH = [
 ];
 const TAGLBL = {};
 TECH.forEach(g => g.subs.forEach(s => TAGLBL[s.t] = g.name + ": " + s.l));
+/* Mỗi chỉ báo: ok = true (đạt, xanh), false (không đạt, đỏ), null (bình thường, xám) */
+function taRows(m) {
+  const t = m.ti, r = [];
+  if (!t) return r;
+  const c = m.c, tags = m.tg || [];
+  const add = (g, label, val, ok, rule) => r.push({g, label, val, ok, rule});
+  add("rsi", "RSI(14)", n1(t.rsi), t.rsi >= 50 && t.rsi <= 70, "Đạt (xanh): RSI từ 50 đến 70, động lượng tăng và chưa quá mua. Dưới 50 là yếu; trên 70 là quá mua (đỏ).");
+  if (t.macd !== undefined) add("macd", "MACD / tín hiệu", n1(t.macd) + " / " + n1(t.macd_sig), t.macd_hist > 0, "Đạt: đường MACD nằm trên đường tín hiệu (động lượng tăng).");
+  if (t.ma50) add("ma", "Giá so với MA50 (" + n0(t.ma50) + ")", pc((c / t.ma50) - 1, true), c > t.ma50, "Đạt: giá đóng cửa trên MA50.");
+  if (t.ma200) add("ma", "Giá so với MA200 (" + n0(t.ma200) + ")", pc((c / t.ma200) - 1, true), c > t.ma200, "Đạt: giá đóng cửa trên MA200 (xu hướng dài hạn tăng).");
+  if (t.ma200) add("ma", "MA20 > MA50 > MA200", tags.includes("ma_align") ? "Có" : "Không", tags.includes("ma_align"), "Đạt: giá > MA20 > MA50 > MA200, xu hướng tăng xếp hàng đẹp.");
+  if (t.bb_pct !== undefined) add("bb", "Bollinger %B", n0(t.bb_pct * 100) + "%", t.bb_pct >= 0.5, "Đạt: giá ở nửa trên dải Bollinger (%B từ 50%).");
+  if (t.stoch_k !== undefined) add("st", "Stochastic %K / %D", n0(t.stoch_k) + " / " + n0(t.stoch_d), t.stoch_k > t.stoch_d && t.stoch_k < 80, "Đạt: %K trên %D và chưa quá mua (< 80).");
+  if (t.adx !== undefined) add("adx", "ADX (+DI / −DI)", n0(t.adx) + " (" + n0(t.pdi) + " / " + n0(t.mdi) + ")", t.adx >= 25 && t.pdi > t.mdi, "Đạt: ADX từ 25 (có xu hướng) và +DI trên −DI (xu hướng tăng).");
+  add("vol", "Khối lượng / TB20", n1(t.vol_ratio) + "x", t.vol_ratio >= 1.5 ? true : t.vol_ratio < 0.7 ? false : null, "Xanh: từ 1,5 lần (dòng tiền vào mạnh). Đỏ: dưới 0,7 lần (cạn thanh khoản). Xám: bình thường.");
+  add("vol", "Thanh khoản TB20", m.lq ? "Đủ (≥ 15 tỷ/phiên)" : "Thấp (< 15 tỷ)", !!m.lq, "Đạt: giá trị giao dịch trung bình 20 phiên từ 15 tỷ đồng.");
+  add("px", "Cách đỉnh 52 tuần", pc(t.h52_gap, true), t.h52_gap >= -0.10, "Đạt: giá cách đỉnh 52 tuần không quá 10%.");
+  if (t.rs_63d !== undefined) add("px", "Sức mạnh so với VN-Index (3 tháng)", pc(t.rs_63d, true), t.rs_63d > 0, "Đạt: cổ phiếu tăng tốt hơn VN-Index trong 63 phiên.");
+  return r;
+}
+const OKC = x => x === true ? "ok" : x === false ? "no" : "na";
+function taPanel(sym) {
+  const m = M.s[sym], rows = m ? taRows(m) : [];
+  if (!rows.length) return '<div class="sm mu" style="padding:8px 0">Chưa đủ 60 phiên dữ liệu để tính chỉ báo kỹ thuật.</div>';
+  const ok = rows.filter(x => x.ok === true).length, no = rows.filter(x => x.ok === false).length;
+  return `<div class="fg"><div class="hd"><b>Chỉ báo kỹ thuật</b><span class="sm"><span class="up">${ok} đạt</span> · <span class="dn">${no} không đạt</span></span></div>
+    <small class="mu">Xanh = đạt, đỏ = không đạt, xám = bình thường · bấm một dòng để xem tiêu chí</small>` +
+    rows.map(x => `<div class="fr" data-fh><span><span class="mk ${OKC(x.ok)}">${x.ok === true ? "✓" : x.ok === false ? "✗" : "•"}</span>${esc(x.label)}</span><b class="${OKC(x.ok)}">${x.val}</b></div><div class="fh">${esc(x.rule)}</div>`).join("") + "</div>";
+}
 function techVals(m, g) {
-  const t = m.ti, o = [];
-  const add = (a, b) => o.push(`<span style="white-space:nowrap">${a} <b>${b}</b></span>`);
-  if (g === "all" || g === "rsi") add("RSI", n1(t.rsi));
-  if ((g === "all" || g === "macd") && t.macd !== undefined) add("MACD", n1(t.macd) + " / tín hiệu " + n1(t.macd_sig));
-  if (g === "all" || g === "ma") add("MA20/50/200", [t.ma20, t.ma50, t.ma200].map(x => x ? n0(x) : "–").join(" / "));
-  if (g === "all" || g === "bb") add("%B", n1(t.bb_pct * 100) + "%");
-  if ((g === "all" || g === "st") && t.stoch_k !== undefined) add("Stoch %K/%D", n0(t.stoch_k) + " / " + n0(t.stoch_d));
-  if ((g === "all" || g === "adx") && t.adx !== undefined) add("ADX", n0(t.adx) + " (+DI " + n0(t.pdi) + " / −DI " + n0(t.mdi) + ")");
-  if (g === "all" || g === "vol") add("KL", n1(t.vol_ratio) + "x TB20");
-  if (g === "all" || g === "px") { add("cách đỉnh 52T", pc(t.h52_gap, true)); if (t.rs_63d !== undefined) add("RS 3T", pc(t.rs_63d, true)); }
-  return o.join(" · ");
+  return taRows(m).filter(x => x.g === g).map(x => `<span style="white-space:nowrap">${esc(x.label.replace(/ \(\d[\d.]*\)/, ""))} <b class="${OKC(x.ok) === "ok" ? "up" : OKC(x.ok) === "no" ? "dn" : ""}">${x.val}</b></span>`).join(" · ");
 }
 function techList() {
   const grp = TECH.find(x => x.g === tsel.g), sub = grp.subs.find(x => x.t === tsel.t) || grp.subs[0];
