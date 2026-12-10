@@ -36,7 +36,9 @@ def main():
     for k in ("Hàng tồn kho", "Vay và nợ thuê tài chính"):
         i = full.find(k, full.find("THUYẾT MINH") if "THUYẾT MINH" in full else 0)
         print(f"--- quanh '{k}' ---\n" + full[max(0, i - 200):i + 900])
-    open("/tmp/ocr_out.txt", "w").write(full)
+    print("=====OCR START=====")
+    print(full)
+    print("=====OCR END=====")
 
 
 if __name__ == "__main__":

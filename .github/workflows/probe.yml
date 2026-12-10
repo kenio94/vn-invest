@@ -1,10 +1,6 @@
 name: probe
 on:
   workflow_dispatch:
-    inputs:
-      args:
-        description: "url [số trang]"
-        default: "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf 40"
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -15,4 +11,5 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
-      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 40
+      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 40 > ocr_hpg.txt; cat ocr_hpg.txt
+      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/POW_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 45 > ocr_pow.txt; cat ocr_pow.txt
