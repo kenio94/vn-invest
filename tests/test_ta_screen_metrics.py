@@ -141,6 +141,25 @@ class Fundamentals(unittest.TestCase):
         self.assertAlmostEqual(m["div_ps"], 80e9 / 10e6)             # 8.000 đ/cp (4 quý x 20 tỷ)
         self.assertAlmostEqual(m["div_yield"], 8000 / 20000)
 
+
+    def test_vnd_ratios_override(self):
+        """Có chỉ số VNDirect (cổ phiếu thưởng chưa vào BCTC): dùng số CP, cổ tức, ROE của VNDirect."""
+        from vninvest import db as dbm
+        base_np = metrics.compute(self.db, "AAA", price=20000.0)["np_ttm"]
+        dbm.upsert_ratios(self.db, {"AAA": {"shares": ("2026-12-31", 15e6), "div_yield": ("2026-12-09", 0.03),
+                                            "roe": ("2026-09-30", 0.176), "roa": ("2026-09-30", 0.13)}})
+        m = metrics.compute(self.db, "AAA", price=20000.0)
+        self.assertAlmostEqual(m["shares"], 15e6)
+        self.assertAlmostEqual(m["mcap"], 20000 * 15e6)
+        self.assertAlmostEqual(m["eps_ttm"], base_np / 15e6)
+        self.assertAlmostEqual(m["pe"], 20000 / (base_np / 15e6), places=6)    # P/E = vốn hóa / lợi nhuận
+        self.assertAlmostEqual(m["div_yield"], 0.03)
+        self.assertAlmostEqual(m["div_ps"], 600.0)
+        self.assertAlmostEqual(m["payout"], 600.0 * 15e6 / base_np, places=6)
+        self.assertAlmostEqual(m["roe"], 0.176)
+        self.assertAlmostEqual(m["roa"], 0.13)
+        self.assertIsNotNone(m["bvps"])
+
     def test_financial_sector_skips_non_applicable(self):
         self.db.execute("UPDATE stocks SET sector='bank' WHERE symbol='AAA'")
         self.db.commit()

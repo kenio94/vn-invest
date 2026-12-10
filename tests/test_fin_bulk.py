@@ -152,5 +152,45 @@ class SyncCache(unittest.TestCase):
         self.assertEqual(set(rows[0]), {"symbol", "period", "key", "value"})
 
 
+class RatiosFake(VNDirectProvider):
+    FIN_PAGE = 4
+
+    def __init__(self):
+        self.calls = []
+
+    def _get(self, url, params, tries=3):
+        self.calls.append(params["q"])
+        rows = [{"code": "GMD", "ratioCode": "OUTSTANDING_SHARES", "reportDate": "2026-12-31", "value": 649337392.0},
+                {"code": "GMD", "ratioCode": "DIVIDEND_YIELD", "reportDate": "2026-12-08", "value": 0.0298},
+                {"code": "GMD", "ratioCode": "DIVIDEND_YIELD", "reportDate": "2026-12-09", "value": 0.0295},
+                {"code": "GMD", "ratioCode": "ROAE_TR_AVG5Q", "reportDate": "2026-09-30", "value": 0.176},
+                {"code": "GMD", "ratioCode": "KHAC", "reportDate": "2026-09-30", "value": 1.0},
+                {"code": "FPT", "ratioCode": "OUTSTANDING_SHARES", "reportDate": "2026-12-31", "value": 1885727648.0}]
+        if "OUTSTANDING_SHARES" not in params["q"]:
+            rows = [r for r in rows if r["ratioCode"] == "ROAE_TR_AVG5Q"]
+        page, size = params["page"], params["size"]
+        return {"data": rows[(page - 1) * size: page * size], "totalPages": 1}
+
+
+class RatiosTest(unittest.TestCase):
+    def test_latest_per_symbol_and_paging(self):
+        p = RatiosFake()
+        d = p.ratios_latest()
+        self.assertEqual(d["GMD"]["shares"], ("2026-12-31", 649337392.0))
+        self.assertEqual(d["GMD"]["div_yield"], ("2026-12-09", 0.0295))      # lấy ngày mới nhất
+        self.assertEqual(d["GMD"]["roe"][1], 0.176)
+        self.assertEqual(d["FPT"]["shares"][1], 1885727648.0)
+        self.assertNotIn("KHAC", {k for v in d.values() for k in v})
+        self.assertTrue(all("reportDate:gte:" in q for q in p.calls))
+
+    def test_store_and_load(self):
+        db = dbm.connect(os.path.join(tempfile.mkdtemp(), "t.db"))
+        n, errs = jobs.sync_ratios(db, RatiosFake())
+        self.assertEqual((n, errs), (4, []))
+        self.assertEqual(dbm.load_ratios(db, "GMD")["shares"], 649337392.0)
+        n2, _ = jobs.sync_ratios(db, RatiosFake())                              # chạy lại không nhân đôi
+        self.assertEqual(db.execute("SELECT COUNT(*) c FROM ratios").fetchone()["c"], 4)
+
+
 if __name__ == "__main__":
     unittest.main()

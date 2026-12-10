@@ -285,25 +285,25 @@ const PCT = x => x == null ? "–" : pc(x, false);
 const GR = x => x == null ? "–" : `<span class="${cls(x)}">${pc(x, true)}</span>`;
 const FG = [
   ["Tổng quan", [
-    ["mcap", "Vốn hóa", MONEY, "Giá × số cổ phiếu. Số cổ phiếu ước tính bằng vốn góp / 10.000 (chưa trừ cổ phiếu quỹ)."],
+    ["mcap", "Vốn hóa", MONEY, "Giá × số cổ phiếu đang lưu hành (số của VNDirect, đã tính cổ phiếu thưởng/phát hành mới). Chưa có thì ước từ vốn góp / 10.000."],
     ["ev", "Giá trị doanh nghiệp (EV)", MONEY, "Vốn hóa + nợ vay − tiền và đầu tư tài chính ngắn hạn. Không tính cho ngân hàng/chứng khoán/bảo hiểm."],
     ["np_ttm", "Lợi nhuận ròng (12 tháng)", MONEY, "LNST của công ty mẹ, tổng 4 quý gần nhất."],
     ["rev_ttm", "Doanh thu (12 tháng)", MONEY, "Doanh thu thuần, tổng 4 quý gần nhất."],
-    ["bvps", "Giá trị sổ sách/CP", VND, "Vốn chủ sở hữu của công ty mẹ chia số cổ phiếu."],
+    ["bvps", "Giá trị sổ sách/CP", VND, "Vốn chủ sở hữu của công ty mẹ (quý gần nhất) chia số cổ phiếu đang lưu hành."],
     ["cash_ps", "Tiền mặt/CP", VND, "Tiền và tương đương tiền chia số cổ phiếu."],
-    ["div_ps", "Cổ tức tiền mặt 12 tháng/CP", VND, "Cổ tức đã chi trả trong báo cáo lưu chuyển tiền tệ 4 quý / số cổ phiếu. Gồm cả phần trả cổ đông thiểu số nên chỉ là xấp xỉ."],
-    ["div_yield", "Tỷ suất cổ tức", PCT, "Cổ tức 12 tháng/CP chia giá hiện tại."],
+    ["div_ps", "Cổ tức tiền mặt 12 tháng/CP", VND, "Tỷ suất cổ tức của VNDirect (cổ tức công ty mẹ / thị giá) × giá. Chưa có thì ước từ dòng cổ tức đã trả trong lưu chuyển tiền tệ (gồm cả phần trả cổ đông thiểu số, nên thường cao hơn thực tế)."],
+    ["div_yield", "Tỷ suất cổ tức", PCT, "Cổ tức công ty mẹ chia giá hiện tại (theo VNDirect)."],
     ["payout", "Tỷ lệ chi trả cổ tức", PCT, "Cổ tức đã trả / lợi nhuận ròng 12 tháng."],
-    ["shares", "Số cổ phiếu (ước tính)", x => x == null ? "–" : n0(x / 1e6) + " triệu", "Vốn góp / 10.000 đ mệnh giá."]]],
+    ["shares", "Số cổ phiếu (ước tính)", x => x == null ? "–" : n0(x / 1e6) + " triệu", "Số cổ phiếu đang lưu hành theo VNDirect; chưa có thì lấy vốn góp / 10.000 đ mệnh giá."]]],
   ["Định giá", [
-    ["pe", "P/E", X2, "Giá / EPS 12 tháng. Thấp chưa chắc rẻ: so với tăng trưởng và với ngành."],
+    ["pe", "P/E", X2, "Giá / EPS 12 tháng (cùng cách tính với VNDirect). Thấp chưa chắc rẻ: so với tăng trưởng và với ngành."],
     ["pb", "P/B", X2, "Giá / giá trị sổ sách. Dưới 1 có thể là định giá thấp nhưng cần đối chiếu ngành."],
     ["pc", "P/C (giá/tiền mặt)", X2, "Giá / tiền mặt trên mỗi cổ phiếu."],
     ["ps", "P/S", X2, "Vốn hóa / doanh thu 12 tháng."],
     ["pfcf", "P/FCF", X2, "Vốn hóa / dòng tiền tự do (CFO + chi mua sắm TSCĐ) 12 tháng. Chỉ tính khi FCF dương."],
     ["peg", "PEG", X2, "P/E chia tăng trưởng lợi nhuận hằng năm (CAGR 3 năm). Dưới 1 là hấp dẫn, trên 2 là đắt."]]],
   ["Lợi nhuận và tăng trưởng", [
-    ["eps_ttm", "EPS 12 tháng", VND, "Lãi cơ bản trên cổ phiếu theo BCTC, tổng 4 quý."],
+    ["eps_ttm", "EPS 12 tháng", VND, "Lợi nhuận ròng công ty mẹ 12 tháng chia số cổ phiếu hiện tại, nên khớp với P/E. EPS hiển thị trong BCTC có thể cao hơn nếu công ty vừa phát hành cổ phiếu thưởng."],
     ["eps_yoy", "EPS 12 tháng so với năm trước", GR, "EPS 4 quý gần nhất so với 4 quý cùng kỳ năm trước."],
     ["eps_qyoy", "EPS quý so với cùng kỳ", GR, "EPS quý mới nhất so với cùng quý năm trước."],
     ["eps_qoq", "EPS quý so với quý trước", GR, "EPS quý mới nhất so với quý liền trước (bị ảnh hưởng mùa vụ)."],
@@ -313,7 +313,7 @@ const FG = [
     ["np_cagr3", "Tăng lợi nhuận bình quân 3 năm", GR, "CAGR lợi nhuận ròng 12 tháng so với 3 năm trước."],
     ["rev_cagr3", "Tăng doanh thu bình quân 3 năm", GR, "CAGR doanh thu 12 tháng so với 3 năm trước."],
     ["gm", "Biên lợi nhuận gộp", PCT, ""], ["nm", "Biên lợi nhuận ròng", PCT, ""],
-    ["roe", "ROE", PCT, "Lợi nhuận ròng 12 tháng / vốn chủ bình quân."], ["roa", "ROA", PCT, "Lợi nhuận ròng 12 tháng / tổng tài sản bình quân."]]],
+    ["roe", "ROE", PCT, "Theo VNDirect: lợi nhuận ròng 12 tháng / vốn chủ bình quân (gồm cổ đông thiểu số). Chưa có thì tính trên vốn chủ công ty mẹ."], ["roa", "ROA", PCT, "Theo VNDirect: lợi nhuận ròng 12 tháng / tổng tài sản bình quân."]]],
   ["Sức khỏe tài chính", [
     ["current_ratio", "Hệ số thanh toán hiện hành", X2, "Tài sản ngắn hạn / nợ ngắn hạn. Trên 1,5 là an toàn."],
     ["quick_ratio", "Hệ số thanh toán nhanh", X2, "(Tài sản ngắn hạn − hàng tồn kho) / nợ ngắn hạn."],

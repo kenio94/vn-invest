@@ -4,7 +4,7 @@ Mọi số tiền theo VNĐ. Số cổ phiếu ước tính = vốn góp / 10.00
 Không có trong dữ liệu công khai miễn phí (nên KHÔNG tính): P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới,
 CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới.
 """
-from . import fa
+from . import db as dbm, fa
 from .fa import div, shift, ttm
 
 # thứ tự cố định: fund.json ghi mảng giá trị theo đúng thứ tự này
@@ -61,10 +61,17 @@ def compute(db, symbol, price=None, s=None, sector=None):
     eq = {k: eq_total[k] - nci.get(k, 0) for k in eq_total}
     shares = {k: v / 10000 for k, v in s.get("paid_in_capital", {}).items()}
     sh = shares.get(p)
+    # số cổ phiếu đang lưu hành theo VNDirect (đã tính cổ phiếu thưởng/phát hành sau ngày BCTC); không có thì ước từ vốn góp
+    vnd = dbm.load_ratios(db, symbol)
+    sh_now = vnd.get("shares")
+    if sh_now and sh_now > 0:
+        sh = sh_now
     rev, gp = s.get("revenue", {}), s.get("gross_profit", {})
     np_ttm, rev_ttm = ttm(npar, p), ttm(rev, p)
     eps_q = _eps_series(s, shares)
     eps_ttm, eps_ttm_1y = ttm(eps_q, p), ttm(eps_q, shift(p, -4))
+    if sh_now and np_ttm is not None:
+        eps_ttm = np_ttm / sh_now                    # EPS theo số cổ phiếu hiện tại, khớp với P/E và vốn hóa
 
     out.update(np_ttm=np_ttm, rev_ttm=rev_ttm, shares=sh, eps_ttm=eps_ttm)
     out["bvps"] = div(eq.get(p), sh)
@@ -73,7 +80,11 @@ def compute(db, symbol, price=None, s=None, sector=None):
 
     # cổ tức tiền mặt 12 tháng (LCTT 'cổ tức đã trả', gồm cả phần trả cho cổ đông thiểu số → xấp xỉ)
     dv = ttm(s.get("div_paid", {}), p)
-    if dv is not None:
+    if "div_yield" in vnd and price:                  # VNDirect: cổ tức công ty mẹ / thị giá (chính xác hơn LCTT)
+        out["div_yield"] = vnd["div_yield"]
+        out["div_ps"] = vnd["div_yield"] * price
+        out["payout"] = div(out["div_ps"] * sh, np_ttm) if sh and np_ttm and np_ttm > 0 else None
+    elif dv is not None:
         dv = abs(dv)
         out["div_ps"] = div(dv, sh)
         out["div_yield"] = div(out["div_ps"], price)
@@ -106,8 +117,8 @@ def compute(db, symbol, price=None, s=None, sector=None):
     # hiệu quả
     out["gm"] = None if financial else div(ttm(gp, p), rev_ttm)
     out["nm"] = None if financial else div(np_ttm, rev_ttm)
-    out["roe"] = div(np_ttm, fa.avg2(eq, p))
-    out["roa"] = div(np_ttm, fa.avg2(s.get("total_assets", {}), p))
+    out["roe"] = vnd.get("roe") if vnd.get("roe") is not None else div(np_ttm, fa.avg2(eq, p))
+    out["roa"] = vnd.get("roa") if vnd.get("roa") is not None else div(np_ttm, fa.avg2(s.get("total_assets", {}), p))
 
     # sức khỏe tài chính (không áp dụng cho ngân hàng/chứng khoán/bảo hiểm)
     if not financial:

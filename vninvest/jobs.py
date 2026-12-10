@@ -329,6 +329,10 @@ def job_daily(db, prov=None, mode="eod"):
             notes.append(f"BCTC: cập nhật {q} quý ({rows} dòng) vào CSDL; csv: {export_fin_csv(db)[0]}")
     except Exception as ex:  # noqa: BLE001
         errs.append(f"đồng bộ BCTC lỗi: {ex}")
+    n_ratio, e = sync_ratios(db, prov)
+    errs += e
+    if n_ratio:
+        notes.append(f"chỉ số VNDirect: {n_ratio} giá trị")
     funnel, e = screen.run(db, fin_loader=lambda d, s: fetch_fin(d, prov, s), mode=mode)
     errs += e
     notes.append(f"phễu: {funnel['universe']}→{funnel['liquid']} thanh khoản→{funnel['ta_pass']} đạt TA→"
@@ -388,12 +392,27 @@ def job_universe(db, prov=None):
     return "ok"
 
 
+def sync_ratios(db, prov):
+    """Tải chỉ số VNDirect tính sẵn (số CP lưu hành... ) vào bảng ratios. Trả về (số dòng, lỗi)."""
+    try:
+        data = prov.ratios_latest()
+    except Exception as ex:  # noqa: BLE001
+        return 0, [f"chỉ số VNDirect (ratios) lỗi: {ex}"]
+    if not data:
+        return 0, []
+    n = dbm.upsert_ratios(db, data)
+    dbm.set_meta(db, "ratios_fetched", now().isoformat(timespec="seconds"))
+    return n, []
+
+
 def job_finsync(db, prov=None, force=False):
     """Chỉ đồng bộ BCTC cả thị trường theo quý vào CSDL rồi xuất bctc-quy.csv (không chạy sàng lọc)."""
     prov = prov or get_provider()
     q, rows, errs = sync_fin_bulk(db, prov, force=force)
+    n_ratio, e = sync_ratios(db, prov)
+    errs += e
     path, n = export_fin_csv(db)
-    msg = f"{q} quý tải mới, {rows} dòng ghi; CSDL có {n} dòng; csv: {path}. " + "; ".join(errs[:6])
+    msg = f"{q} quý tải mới, {n_ratio} chỉ số VNDirect, {rows} dòng ghi; CSDL có {n} dòng; csv: {path}. " + "; ".join(errs[:6])
     print(msg)
     dbm.log_job(db, "finsync", "ok" if not errs else "warn", msg)
     return "ok" if not errs else "warn"

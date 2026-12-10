@@ -49,6 +49,11 @@ class Provider:
         """BCTC của TẤT CẢ mã trong một quý: {symbol: [{period,key,value}]}."""
         raise NotImplementedError
 
+    def ratios_latest(self):
+        """Chỉ số VNDirect tính sẵn (số CP lưu hành, vốn hóa, P/E, P/B, cổ tức, ROE...) cho cả thị trường:
+        {mã: {khóa: (ngày, giá trị)}}. Nguồn không có → {}."""
+        return {}
+
     def list_stocks(self):
         raise NotImplementedError
 
@@ -188,6 +193,35 @@ class VNDirectProvider(Provider):
 
     supports_bulk_fin = True
     FIN_PAGE = 10000
+
+    RATIO_KEYS = {"OUTSTANDING_SHARES": "shares", "MARKETCAP": "mcap_vnd", "PRICE_TO_EARNINGS": "pe_vnd",
+                  "PRICE_TO_BOOK": "pb_vnd", "DIVIDEND_YIELD": "div_yield", "BVPS_CR": "bvps_vnd",
+                  "ROAE_TR_AVG5Q": "roe", "ROAA_TR_AVG5Q": "roa", "EPS_TR": "eps_vnd"}
+    RATIO_DAILY = ("OUTSTANDING_SHARES", "MARKETCAP", "PRICE_TO_EARNINGS", "PRICE_TO_BOOK", "DIVIDEND_YIELD", "BVPS_CR")
+    RATIO_QUARTER = ("ROAE_TR_AVG5Q", "ROAA_TR_AVG5Q", "EPS_TR")
+
+    def ratios_latest(self):
+        """Đã kiểm chứng (12/2026, khớp màn hình 'Chỉ số cơ bản' của app VNDirect): /ratios?q=ratioCode:<mã>~reportDate:gte:<ngày>.
+        Mỗi (mã, chỉ số) có nhiều ngày → lấy ngày mới nhất. Chỉ số theo ngày xét 7 ngày gần nhất, chỉ số theo quý xét 130 ngày."""
+        today = dt.date.today()
+        best = {}
+        for codes, back in ((self.RATIO_DAILY, 7), (self.RATIO_QUARTER, 130)):
+            q = f"ratioCode:{','.join(codes)}~reportDate:gte:{(today - dt.timedelta(days=back)).isoformat()}"
+            page = 1
+            while page <= 60:
+                js = self._get(f"{FINFO}/ratios", {"q": q, "size": self.FIN_PAGE, "page": page})
+                data = js.get("data", [])
+                for r in data:
+                    key, sym, val, day = self.RATIO_KEYS.get(r.get("ratioCode")), r.get("code"), r.get("value"), r.get("reportDate")
+                    if not key or not sym or val is None or not day:
+                        continue
+                    cur = best.setdefault(sym, {}).get(key)
+                    if cur is None or day > cur[0]:
+                        best[sym][key] = (day, float(val))
+                if len(data) < self.FIN_PAGE:          # như BCTC: không tin totalPages từ trang 2
+                    break
+                page += 1
+        return best
 
     def financials_by_quarter(self, fiscal_date):
         """Một lần gọi cho cả thị trường: q=reportType:QUARTER~fiscalDate:<ngày cuối quý>~itemCode:<17 mã khoản mục>.

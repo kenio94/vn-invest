@@ -88,7 +88,8 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 - **Chỉ số cơ bản mở rộng** (tab Tra cứu và thẻ khuyến nghị): vốn hóa, EV, lợi nhuận, doanh thu, BVPS, tiền/CP, cổ tức, P/E, P/B, P/C, P/S, P/FCF, PEG, EPS và tăng trưởng (năm, quý, so quý trước, CAGR 3 năm), biên lợi nhuận, ROE, ROA, thanh toán hiện hành/nhanh, nợ/vốn chủ, ICR. Bấm một dòng để xem cách tính.
 - BCTC giữ 20 quý (`FIN_QUARTERS`) để tính CAGR 3 năm; lần chạy đầu sau khi cập nhật sẽ tải lại toàn bộ.
 - **Chưa có nguồn miễn phí cho VN**: P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới.
-- Cổ tức là số xấp xỉ từ "cổ tức đã trả" trong lưu chuyển tiền tệ; số cổ phiếu ước tính bằng vốn góp / 10.000.
+- Số cổ phiếu đang lưu hành, cổ tức, ROE và ROA lấy từ chỉ số VNDirect tính sẵn (endpoint `/ratios`, tải hàng loạt, bảng `ratios` trong CSDL), nên khớp app VNDirect kể cả khi công ty vừa phát hành cổ phiếu thưởng mà BCTC chưa phản ánh. Vốn hóa, P/E, P/B, EPS tính lại từ số cổ phiếu này. Mã chưa có chỉ số VNDirect thì ước: số cổ phiếu = vốn góp / 10.000, cổ tức từ "cổ tức đã trả" trong lưu chuyển tiền tệ.
+- Khác biệt còn lại so với app VNDirect: VNDirect hiển thị EPS 4 quý theo số cổ phiếu cũ (chưa điều chỉnh), còn app này dùng số cổ phiếu hiện tại để EPS khớp P/E.
 - Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
 
 ## OneDrive

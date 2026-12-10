@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS alerts(
   kind TEXT, message TEXT, created TEXT, UNIQUE(date, symbol, kind));
 CREATE TABLE IF NOT EXISTS job_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, job TEXT, status TEXT, message TEXT);
+CREATE TABLE IF NOT EXISTS ratios(
+  symbol TEXT, key TEXT, value REAL, date TEXT, PRIMARY KEY(symbol, key));
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE INDEX IF NOT EXISTS ix_prices_sym ON prices(symbol, date);
 CREATE INDEX IF NOT EXISTS ix_prices_date ON prices(date);
@@ -151,3 +153,20 @@ def backup(db, dest_dir, keep=None):
         except OSError:
             pass
     return path
+
+
+def upsert_ratios(db, data, commit=True):
+    """data: {mã: {khóa: (ngày, giá trị)}} → bảng ratios (chỉ số do VNDirect tính sẵn)."""
+    n = 0
+    for sym, d in data.items():
+        for k, (day, v) in d.items():
+            db.execute("INSERT INTO ratios(symbol,key,value,date) VALUES(?,?,?,?) "
+                       "ON CONFLICT(symbol,key) DO UPDATE SET value=excluded.value, date=excluded.date", (sym, k, v, day))
+            n += 1
+    if commit:
+        db.commit()
+    return n
+
+
+def load_ratios(db, symbol):
+    return {r["key"]: r["value"] for r in db.execute("SELECT key, value FROM ratios WHERE symbol=?", (symbol,)).fetchall()}
