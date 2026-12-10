@@ -89,6 +89,12 @@ class ParseTest(unittest.TestCase):
         self.assertTrue(any(f["k"] == "warn" and "Phải thu" in f["t"] for f in fl))
         self.assertTrue(any(f["k"] == "ok" and "sự kiện" in f["t"] for f in fl))
 
+    def test_xdcb_flag(self):
+        t = "9. Chi phí xây dựng cơ bản dở dang\nDự án A 11.146.015.655.446 6.300.922.611.218\nDự án B 2.269.716.000.000 2.140.200.000.000\n"
+        tp = notes.parse_notes(t)
+        fl = notes.flags(tp, t)
+        self.assertTrue(any("dự án lớn nhất Dự án A 11.1 nghìn tỷ, +77%" in f["t"] for f in fl))
+
     def test_unit_thousand(self):
         t = "Đơn vị tính: nghìn đồng\n3. Hàng tồn kho\nHàng hóa 1.000.000 2.000.000\nThành phẩm 3.000.000 1.000.000\nCộng 4.000.000 3.000.000\n"
         inv = {x["k"]: x for x in notes.parse_notes(t)}["inv"]

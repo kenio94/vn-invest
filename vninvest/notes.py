@@ -234,6 +234,13 @@ def flags(topics, text):
             fl.append(dict(k="warn", t=s))
         else:
             fl.append(dict(k="info", t=s))
+    xd = by.get("xdcb")
+    if xd and len(xd.get("rows", [])) >= 2:
+        rows = [r for r in xd["rows"] if not r["l"].startswith(("Cộng", "Các khoản khác"))]
+        if rows:
+            big = max(rows, key=lambda r: r["c"])
+            ch = f", {(big['c'] / big['p'] - 1) * 100:+.0f}% so với đầu năm" if big["p"] > 0 else ""
+            fl.append(dict(k="info", t=f"XDCB dở dang: dự án lớn nhất {big['l']} {_fmt(big['c'])}{ch}. Đây là vốn đã bỏ ra nhưng chưa sinh doanh thu, cần theo dõi tiến độ."))
     ev = by.get("event")
     if ev:
         n = norm(ev.get("text", ""))
