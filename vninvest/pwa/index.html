@@ -74,6 +74,9 @@ details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 .fc.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
 .fc b{display:block;font-size:15px}.fc small{display:block;color:var(--mu);font-size:12px;line-height:1.3;margin-top:2px}
 .fc .n{font-size:22px;font-weight:800;color:var(--up);line-height:1.1;margin-top:4px}.fc .n span{font-size:12px;font-weight:600;color:var(--mu)}
+.selc{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid var(--bd);border-radius:10px;padding:6px 8px 6px 10px;margin-top:6px;font-size:14px}
+.selc .x{border:0;background:none;color:var(--dn);font-size:16px;padding:4px 8px}
+.cp{width:62px;padding:3px 6px;margin:0 2px;font:inherit;font-size:14px;border:1px solid var(--bd);border-radius:6px;background:var(--bg);color:var(--tx)}
 .rc{display:inline-block;font-size:11.5px;padding:1px 7px;border-radius:9px;margin:3px 4px 0 0;background:var(--bg);white-space:nowrap}
 .rc.ok{background:var(--ups);color:var(--up)}.rc.no{background:var(--dns);color:var(--dn)}.rc.na{color:var(--mu)}
 .hit{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;padding:9px 0;border-top:1px solid var(--bd);cursor:pointer}
@@ -526,6 +529,18 @@ const TECH = [
     {t: "brk", l: "Phá đỉnh nền 40 phiên", k: m => m.ti.vol_ratio, asc: false},
     {t: "pb", l: "Nhịp chỉnh về MA50", k: m => m.ti.liq20, asc: false},
     {t: "rs", l: "Mạnh hơn VN-Index (xu hướng tăng)", k: m => m.ti.rs_63d, asc: false}]},
+  {g: "pa", name: "Price Action", info: "Đọc trực tiếp nến và cấu trúc giá, không dùng chỉ báo: mẫu nến đảo chiều có bối cảnh, vượt đỉnh/bật hỗ trợ 20 phiên, gap, và cấu trúc đỉnh đáy.", subs: [
+    {t: "pa_engulf", l: "Nến nhấn chìm tăng", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_hammer", l: "Búa / pin bar tăng gần đáy", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_marubozu", l: "Nến xanh thân dài", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_brk20", l: "Vượt đỉnh 20 phiên", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_support", l: "Bật từ hỗ trợ 20 phiên", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_hhhl", l: "Đỉnh đáy cao dần", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_gap", l: "Gap tăng giữ vững", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_inside", l: "Inside bar (nén giá)", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_engulf_dn", l: "Nhấn chìm giảm (cảnh báo)", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_shoot", l: "Sao băng gần đỉnh (cảnh báo)", k: m => m.ti.vol_ratio, asc: false},
+    {t: "pa_lhll", l: "Đỉnh đáy thấp dần (cảnh báo)", k: m => m.ti.vol_ratio, asc: true}]},
 ];
 const TAGLBL = {};
 TECH.forEach(g => g.subs.forEach(s => TAGLBL[s.t] = g.name + ": " + s.l));
@@ -549,6 +564,11 @@ function taRows(m) {
   add("vol", "Thanh khoản TB20", m.lq ? "Đủ (≥ 15 tỷ/phiên)" : "Thấp (< 15 tỷ)", !!m.lq, "Đạt: giá trị giao dịch trung bình 20 phiên từ 15 tỷ đồng.");
   add("px", "Cách đỉnh 52 tuần", pc(t.h52_gap, true), t.h52_gap >= -0.10, "Đạt: giá cách đỉnh 52 tuần không quá 10%.");
   if (t.rs_63d !== undefined) add("px", "Sức mạnh so với VN-Index (3 tháng)", pc(t.rs_63d, true), t.rs_63d > 0, "Đạt: cổ phiếu tăng tốt hơn VN-Index trong 63 phiên.");
+  const PAB = {pa_engulf: "nhấn chìm tăng", pa_hammer: "búa/pin bar", pa_marubozu: "thân dài", pa_support: "bật hỗ trợ", pa_gap: "gap tăng"}, PAD = {pa_engulf_dn: "nhấn chìm giảm", pa_shoot: "sao băng"};
+  const bull = Object.keys(PAB).filter(k => tags.includes(k)), bear = Object.keys(PAD).filter(k => tags.includes(k));
+  if (t.pa_body !== undefined) add("pa", "Mẫu nến phiên cuối", bull.length || bear.length ? bull.map(k => PAB[k]).concat(bear.map(k => PAD[k])).join(", ") : "không có mẫu", bear.length ? false : bull.length ? true : null, "Xanh: có mẫu nến tăng (nhấn chìm, búa, thân dài, bật hỗ trợ, gap). Đỏ: có mẫu giảm (nhấn chìm giảm, sao băng). Xám: không có mẫu rõ.");
+  if (t.swing_high !== undefined) add("pa", "Cấu trúc đỉnh đáy", tags.includes("pa_hhhl") ? "cao dần" : tags.includes("pa_lhll") ? "thấp dần" : "đi ngang", tags.includes("pa_hhhl") ? true : tags.includes("pa_lhll") ? false : null, "Xanh: đỉnh sau cao hơn và đáy sau cao hơn (xu hướng tăng). Đỏ: đỉnh và đáy thấp dần. Dùng các đỉnh đáy xoay trong 70 phiên.");
+  if (t.pa_body !== undefined) add("pa", "Vượt đỉnh 20 phiên", tags.includes("pa_brk20") ? "Có" : "Không", tags.includes("pa_brk20") ? true : null, "Xanh: giá đóng cửa vượt đỉnh cao nhất 20 phiên trước (breakout theo price action).");
   return r;
 }
 const OKC = x => x === true ? "ok" : x === false ? "no" : "na";
@@ -659,8 +679,92 @@ const FILTERS = [
        const t = m.tg || [], ok = t.includes("brk") || t.includes("pb") || t.includes("h52"); return {ok, v: t.includes("brk") ? "phá nền" : t.includes("pb") ? "chỉnh MA50" : t.includes("h52") ? "sát đỉnh" : "không"}; }},
      {s: "7 FA", l: "Điểm 7 chỉ tiêu cơ bản của app ≥ 57% (Theo dõi trở lên)", f: m => chk(m.fa, x => x >= 0.57, x => pc(x))}]},
 ];
+/* ---------- bộ lọc tự chọn: ghép các tiêu chí TA, Price Action và FA ---------- */
+const tg = tag => m => { const ok = (m.tg || []).includes(tag); return {ok, v: ok ? "có" : "không"}; };
+const ge = (key, scale, fmt) => (m, f, p) => chk(f[key], x => x >= p[0] / scale, fmt || (x => pc(x)));
+const le = (key, fmt, pos) => (m, f, p) => chk(f[key], x => (!pos || x > 0) && x <= p[0], fmt || d2);
+const CRIT = [
+  {g: "RSI", id: "rsi", s: "RSI", l: "RSI(14) từ {0} đến {1}", p: [50, 70], f: (m, f, p) => chk(m.ti.rsi, x => x >= p[0] && x <= p[1], n0)},
+  {g: "RSI", id: "rsi_os", s: "RSI", l: "RSI(14) ≤ {0} (quá bán)", p: [30], f: (m, f, p) => chk(m.ti.rsi, x => x <= p[0], n0)},
+  {g: "RSI", id: "rsi_up30", s: "RSI", l: "Vừa thoát quá bán (RSI cắt lên 30)", f: tg("rsi_up30")},
+  {g: "MACD", id: "macd_up", s: "MACD", l: "MACD vừa cắt lên tín hiệu (≤ 3 phiên)", f: tg("macd_up")},
+  {g: "MACD", id: "macd_pos", s: "MACD", l: "MACD > 0 và động lượng tăng", f: tg("macd_pos")},
+  {g: "EMA", id: "ema_px", s: "Giá/EMA20", l: "Giá trên EMA20", f: m => m.ti.ema20 ? chk(m.c / m.ti.ema20 - 1, x => x > 0, x => pc(x, true)) : {ok: null, v: "–"}},
+  {g: "EMA", id: "ema_sl", s: "EMA20 dốc", l: "EMA20 dốc lên so với 5 phiên trước", f: m => chk(m.ti.ema20_slope, x => x > 0, x => pc(x, true))},
+  {g: "EMA", id: "ema_al", s: "EMA xếp", l: "Giá > EMA20 > EMA50", f: tg("ema_align")},
+  {g: "EMA", id: "ema_up", s: "Cắt EMA20", l: "Giá vừa cắt lên EMA20", f: tg("ema20_up")},
+  {g: "MA", id: "ma50", s: "MA50", l: "Giá trên MA50", f: m => m.ti.ma50 ? chk(m.c / m.ti.ma50 - 1, x => x > 0, x => pc(x, true)) : {ok: null, v: "–"}},
+  {g: "MA", id: "ma200", s: "MA200", l: "Giá trên MA200", f: m => m.ti.ma200 ? chk(m.c / m.ti.ma200 - 1, x => x > 0, x => pc(x, true)) : {ok: null, v: "–"}},
+  {g: "MA", id: "ma_al", s: "MA xếp", l: "Giá > MA20 > MA50 > MA200", f: tg("ma_align")},
+  {g: "MA", id: "gc", s: "Golden", l: "Golden cross MA50/200 (10 phiên)", f: tg("gc")},
+  {g: "Khối lượng", id: "vol", s: "KL", l: "Khối lượng ≥ {0} lần TB20", p: [1.5], f: (m, f, p) => chk(m.ti.vol_ratio, x => x >= p[0], xx)},
+  {g: "Khối lượng", id: "liq", s: "Thanh khoản", l: "Thanh khoản ≥ 15 tỷ/phiên", f: m => ({ok: !!m.lq, v: m.lq ? "đủ" : "thấp"})},
+  {g: "Giá và nền", id: "h52", s: "Đỉnh 52T", l: "Cách đỉnh 52 tuần không quá {0}%", p: [10], f: (m, f, p) => chk(m.ti.h52_gap, x => x >= -p[0] / 100, x => pc(x, true))},
+  {g: "Giá và nền", id: "brk", s: "Phá nền", l: "Phá đỉnh nền giá 40 phiên", f: tg("brk")},
+  {g: "Giá và nền", id: "pb", s: "Chỉnh MA50", l: "Nhịp chỉnh về MA50 trong xu hướng tăng", f: tg("pb")},
+  {g: "Giá và nền", id: "rs", s: "RS", l: "Tăng hơn VN-Index ≥ {0} điểm % (63 phiên)", p: [0], f: (m, f, p) => chk(m.ti.rs_63d, x => x >= p[0] / 100, x => pc(x, true))},
+  {g: "Price Action", id: "pa_engulf", s: "Nhấn chìm", l: "Nến nhấn chìm tăng sau nhịp chỉnh", f: tg("pa_engulf")},
+  {g: "Price Action", id: "pa_hammer", s: "Búa", l: "Nến búa / pin bar tăng gần đáy 20 phiên", f: tg("pa_hammer")},
+  {g: "Price Action", id: "pa_marubozu", s: "Thân dài", l: "Nến xanh thân dài (≥ 75% biên độ)", f: tg("pa_marubozu")},
+  {g: "Price Action", id: "pa_brk20", s: "Vượt 20P", l: "Đóng cửa vượt đỉnh 20 phiên", f: tg("pa_brk20")},
+  {g: "Price Action", id: "pa_support", s: "Bật hỗ trợ", l: "Bật lên từ hỗ trợ 20 phiên (có râu dưới)", f: tg("pa_support")},
+  {g: "Price Action", id: "pa_hhhl", s: "Đỉnh đáy ↑", l: "Cấu trúc đỉnh sau cao hơn, đáy sau cao hơn", f: tg("pa_hhhl")},
+  {g: "Price Action", id: "pa_gap", s: "Gap tăng", l: "Gap tăng và giữ trên đỉnh nến trước", f: tg("pa_gap")},
+  {g: "Price Action", id: "pa_inside", s: "Inside bar", l: "Nến nằm trong nến trước (nén giá)", f: tg("pa_inside")},
+  {g: "Price Action", id: "pa_engulf_dn", s: "Nhấn chìm ↓", l: "Nến nhấn chìm giảm (cảnh báo)", f: tg("pa_engulf_dn")},
+  {g: "Price Action", id: "pa_shoot", s: "Sao băng", l: "Sao băng / pin bar giảm gần đỉnh (cảnh báo)", f: tg("pa_shoot")},
+  {g: "Price Action", id: "pa_lhll", s: "Đỉnh đáy ↓", l: "Đỉnh và đáy thấp dần (cảnh báo)", f: tg("pa_lhll")},
+  {g: "FA: định giá", id: "pe", s: "P/E", l: "P/E từ 0 đến {0}", p: [15], f: le("pe", n1, true)},
+  {g: "FA: định giá", id: "pbv", s: "P/B", l: "P/B ≤ {0}", p: [2], f: le("pb", d2, true)},
+  {g: "FA: định giá", id: "peg", s: "PEG", l: "PEG từ 0 đến {0}", p: [1], f: le("peg", d2, true)},
+  {g: "FA: định giá", id: "dy", s: "Cổ tức", l: "Tỷ suất cổ tức ≥ {0}%", p: [3], f: ge("div_yield", 100)},
+  {g: "FA: tăng trưởng", id: "eps", s: "EPS 12T", l: "EPS 12 tháng tăng ≥ {0}%", p: [15], f: ge("eps_yoy", 100, x => pc(x, true))},
+  {g: "FA: tăng trưởng", id: "epsq", s: "EPS quý", l: "EPS quý tăng ≥ {0}% so với cùng kỳ", p: [20], f: ge("eps_qyoy", 100, x => pc(x, true))},
+  {g: "FA: tăng trưởng", id: "rev", s: "DT 12T", l: "Doanh thu 12 tháng tăng ≥ {0}%", p: [10], f: ge("rev_yoy", 100, x => pc(x, true))},
+  {g: "FA: tăng trưởng", id: "np3", s: "LN 3 năm", l: "Lợi nhuận tăng bình quân 3 năm ≥ {0}%/năm", p: [10], f: ge("np_cagr3", 100, x => pc(x, true))},
+  {g: "FA: sinh lời", id: "roe", s: "ROE", l: "ROE ≥ {0}%", p: [15], f: ge("roe", 100)},
+  {g: "FA: sinh lời", id: "roa", s: "ROA", l: "ROA ≥ {0}%", p: [7], f: ge("roa", 100)},
+  {g: "FA: sinh lời", id: "gm", s: "Biên gộp", l: "Biên lợi nhuận gộp ≥ {0}%", p: [20], f: ge("gm", 100)},
+  {g: "FA: sinh lời", id: "nm", s: "Biên ròng", l: "Biên lợi nhuận ròng ≥ {0}%", p: [8], f: ge("nm", 100)},
+  {g: "FA: sức khỏe", id: "de", s: "Nợ/VCSH", l: "Nợ vay / vốn chủ ≤ {0}", p: [0.5], f: le("debt_eq")},
+  {g: "FA: sức khỏe", id: "nde", s: "Nợ ròng", l: "Nợ vay ròng / vốn chủ ≤ {0}", p: [0.3], f: le("net_debt_eq")},
+  {g: "FA: sức khỏe", id: "cr", s: "Thanh toán", l: "Thanh toán hiện hành ≥ {0}", p: [1.5], f: (m, f, p) => chk(f.current_ratio, x => x >= p[0], d2)},
+  {g: "FA: sức khỏe", id: "icr", s: "Trả lãi", l: "Khả năng trả lãi (ICR) ≥ {0}, hoặc gần như không vay", p: [5], f: (m, f, p) => noDebtOrIcr(f, p[0])},
+  {g: "FA: sức khỏe", id: "fcf", s: "FCF", l: "Dòng tiền tự do dương", f: (m, f) => chk(f.pfcf, x => x > 0, n1)},
+  {g: "FA: sức khỏe", id: "mc", s: "Vốn hóa", l: "Vốn hóa ≥ {0} nghìn tỷ", p: [5], f: (m, f, p) => chk(f.mcap, x => x >= p[0] * 1e12, x => n1(x / 1e12) + " nghìn tỷ")},
+  {g: "FA: điểm", id: "fa", s: "7 FA", l: "Điểm 7 chỉ tiêu cơ bản của app ≥ {0}%", p: [57], f: (m, f, p) => chk(m.fa, x => x >= p[0] / 100, x => pc(x))},
+];
+const CKEY = "vninvest.custom.v1";
+let CF = (() => { try { const s = JSON.parse(localStorage.getItem(CKEY)); if (s && Array.isArray(s.sel)) return s; } catch (e) {} return {sel: []}; })();
+function saveCF() { try { localStorage.setItem(CKEY, JSON.stringify(CF)); } catch (e) {} }
+const critLabel = (c, p, inputs) => c.l.replace(/\{(\d)\}/g, (_, i) => inputs
+  ? `<input type="number" inputmode="decimal" step="any" class="cp" data-cp="${c.id}" data-pi="${i}" value="${p[i]}">` : p[i]);
+function customFilter() {
+  const rules = CF.sel.map(x => {
+    const c = CRIT.find(k => k.id === x.id);
+    return c ? {s: c.s, l: critLabel(c, x.p || c.p || [], false), f: (m, f) => c.f(m, f, x.p || c.p || [])} : null;
+  }).filter(Boolean);
+  return {id: "custom", name: "Tự chọn", sub: rules.length ? rules.length + " tiêu chí bạn đã chọn" : "Ghép TA, Price Action, FA bạn muốn", custom: true,
+    about: "Bộ lọc của riêng bạn: chạm vào tiêu chí bên dưới để thêm vào, sửa số ngưỡng trong ô, chạm ✕ để bỏ. Lựa chọn được nhớ trên máy này.", rules};
+}
+function builderHtml() {
+  const used = new Set(CF.sel.map(x => x.id));
+  let h = `<div class="card"><b>Bộ lọc của bạn (${CF.sel.length})</b>`;
+  h += CF.sel.length ? CF.sel.map(x => {
+    const c = CRIT.find(k => k.id === x.id);
+    return c ? `<div class="selc"><span>${critLabel(c, x.p || c.p || [], true)}</span><button class="x" data-crm="${c.id}" aria-label="Bỏ tiêu chí">✕</button></div>` : "";
+  }).join("") + `<div style="margin-top:8px"><button class="btn sec sm" id="cclr">Xóa hết</button></div>`
+    : `<div class="sm mu" style="margin-top:6px">Chưa có tiêu chí. Chạm các thẻ bên dưới để thêm.</div>`;
+  h += `</div><div class="card"><b>Thêm tiêu chí</b>`;
+  [...new Set(CRIT.map(c => c.g))].forEach(g => {
+    h += `<div class="sm mu" style="margin:10px 0 2px">${esc(g)}</div><div class="sub" style="margin:0">` + CRIT.filter(c => c.g === g).map(c =>
+      `<button class="chip${used.has(c.id) ? " on" : ""}" data-cadd="${c.id}" style="font-size:12.5px;padding:5px 10px">${esc(c.l.replace(/\{(\d)\}/g, (_, i) => (c.p || [])[i]))}</button>`).join("") + `</div>`;
+  });
+  return h + `</div>`;
+}
 function runFilter(flt) {
   const out = [];
+  if (!flt.rules.length) return out;
   for (const [sym, m] of Object.entries(M.s)) {
     if (!m.ti || m.tg === undefined || (tliq && !m.lq)) continue;
     const f = FO(sym) || {};
@@ -671,19 +775,20 @@ function runFilter(flt) {
 }
 function vFilter() {
   const f = D.funnel || {};
-  const all = FILTERS.map(x => ({x, rs: runFilter(x)}));
+  const all = [...FILTERS, customFilter()].map(x => ({x, rs: runFilter(x)}));
   const cur = all.find(a => a.x.id === fsel) || all[all.length - 1];
   let h = `<div class="mkt ${f.market_ok === false ? "bad" : "ok"}">${esc(D.market || "")}${f.market_ok === false ? " — thị trường chung xấu: thận trọng khi mở vị thế mới." : ""}</div>`;
   h += `<div class="fcards">${all.map(({x, rs}) => {
     const n = rs.filter(r => r.miss === 0).length, n1_ = rs.filter(r => r.miss === 1).length;
-    return `<button class="fc${x.id === cur.x.id ? " on" : ""}" data-fl="${x.id}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small><div class="n">${n}<span> mã đạt · ${n1_} thiếu 1</span></div></button>`;
+    return `<button class="fc${x.id === cur.x.id ? " on" : ""}" data-fl="${x.id}"><b>${esc(x.name)}</b><small>${esc(x.sub)}</small>${x.custom && !x.rules.length ? '<div class="n" style="font-size:14px">Chọn tiêu chí</div>' : `<div class="n">${n}<span> mã đạt · ${n1_} thiếu 1</span></div>`}</button>`;
   }).join("")}</div>`;
   const rows = cur.rs.filter(r => r.miss <= ftol)
     .sort((a, b) => a.miss - b.miss || (b.m.fa ?? 0) - (a.m.fa ?? 0) || (b.m.ti.rs_63d ?? -9) - (a.m.ti.rs_63d ?? -9));
-  h += `<div class="sm mu">${esc(cur.x.about)}</div>
-    <details style="margin:6px 0"><summary>Tiêu chí của ${esc(cur.x.name)} (${cur.x.rules.length})</summary>${cur.x.rules.map(r => `<div class="sm" style="padding:2px 0">• ${esc(r.l)}</div>`).join("")}</details>
+  h += `<div class="sm mu">${esc(cur.x.about)}</div>${cur.x.custom ? builderHtml() : ""}
+    ${cur.x.custom ? "" : `<details style="margin:6px 0"><summary>Tiêu chí của ${esc(cur.x.name)} (${cur.x.rules.length})</summary>${cur.x.rules.map(r => `<div class="sm" style="padding:2px 0">• ${esc(r.l)}</div>`).join("")}</details>`}
     <label style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><input type="checkbox" id="tliq" ${tliq ? "checked" : ""} style="width:auto"> Chỉ mã đủ thanh khoản (≥ 15 tỷ/phiên)</label>
     <div class="sub" style="margin:4px 0 8px"><span class="sm mu" style="align-self:center">Hiện mã:</span>${[[0, "Đạt đủ"], [1, "Thiếu ≤ 1"], [2, "Thiếu ≤ 2"]].map(([k, l]) => `<button class="chip${ftol === k ? " on" : ""}" data-ft="${k}">${l}</button>`).join("")}</div>`;
+  if (cur.x.custom && !cur.x.rules.length) return h + `<div class="note">Chọn ít nhất một tiêu chí để xem danh sách mã.</div>`;
   h += `<div class="card"><b>${rows.length} mã</b> <span class="mu sm">· ${esc(cur.x.name)} · xét ${n0(cur.rs.length)} mã có đủ dữ liệu${ftol ? " · mã thiếu tiêu chí xếp sau" : ""}</span>`;
   h += rows.length ? rows.slice(0, fmax).map(r => `<div class="hit" data-sym="${esc(r.sym)}"><div><b>${esc(r.sym)}</b> <span class="pill">${esc(r.m.ex)}</span>
       ${r.miss ? `<span class="pill" style="color:var(--wn)">thiếu ${r.miss}</span>` : ""}
@@ -752,6 +857,17 @@ function bind() {
   document.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { tsel.t = b.dataset.ts; tmax = 40; render(); });
   const tl = $("#tliq"); if (tl) tl.onchange = () => { tliq = tl.checked; fmax = 40; render(); };
   document.querySelectorAll("[data-fl]").forEach(b => b.onclick = () => { fsel = b.dataset.fl; fmax = 40; render(); });
+  document.querySelectorAll("[data-cadd]").forEach(b => b.onclick = () => {
+    const id = b.dataset.cadd, i = CF.sel.findIndex(x => x.id === id);
+    if (i >= 0) CF.sel.splice(i, 1); else CF.sel.push({id, p: [...(CRIT.find(c => c.id === id).p || [])]});
+    saveCF(); fmax = 40; render();
+  });
+  document.querySelectorAll("[data-crm]").forEach(b => b.onclick = () => { CF.sel = CF.sel.filter(x => x.id !== b.dataset.crm); saveCF(); render(); });
+  const cc = $("#cclr"); if (cc) cc.onclick = () => { CF.sel = []; saveCF(); render(); };
+  document.querySelectorAll("input[data-cp]").forEach(inp => inp.onchange = () => {
+    const x = CF.sel.find(k => k.id === inp.dataset.cp), v = parseFloat(String(inp.value).replace(",", "."));
+    if (x && isFinite(v)) { x.p[+inp.dataset.pi] = v; saveCF(); render(); }
+  });
   document.querySelectorAll("[data-ft]").forEach(b => b.onclick = () => { ftol = +b.dataset.ft; fmax = 40; render(); });
   const fm = $("#fmore"); if (fm) fm.onclick = () => { fmax += 60; render(); };
   const tm = $("#tmore"); if (tm) tm.onclick = () => { tmax += 60; render(); };

@@ -104,6 +104,10 @@ Năm thẻ, bấm vào thẻ để xem danh sách mã đạt đủ tiêu chí (c
 - **Hao** (bộ lọc của bạn): RSI 50–70, giá trên MA50 và MA200, giá trên EMA20 đang dốc lên, khối lượng ≥ 1,2x, giá nền (phá nền / chỉnh về MA50 / sát đỉnh 52 tuần), điểm 7 FA ≥ 57%.
 Ngưỡng là cách quy đổi phổ biến sang thị trường Việt Nam, không phải công thức chính thức của các nhà đầu tư này. Sửa ngưỡng ở mảng `FILTERS` trong `pwa/index.html`.
 
+### Thẻ "Tự chọn" và Price Action
+- Thẻ **Tự chọn** cho bạn ghép tiêu chí tùy ý: chạm một tiêu chí để thêm, sửa số ngưỡng ngay trong ô, chạm ✕ để bỏ. Có RSI, MACD, EMA, MA, khối lượng, giá và nền, Price Action và 20 tiêu chí FA (định giá, tăng trưởng, sinh lời, sức khỏe, điểm 7 FA). Lựa chọn được lưu trên máy (localStorage), không lưu trên máy chủ.
+- **Price Action** (cũng có thành nhóm riêng ở tab Kỹ thuật): nến nhấn chìm tăng/giảm (cần bối cảnh nhịp chỉnh/nhịp tăng trước đó), búa và sao băng (pin bar gần đáy/đỉnh 20 phiên), nến xanh thân dài, gap tăng giữ vững, inside bar, vượt đỉnh 20 phiên, bật từ hỗ trợ 20 phiên, cấu trúc đỉnh đáy xoay (cao dần/thấp dần). Tính trên giá điều chỉnh.
+
 ## Phân tích BCTC chi tiết và thuyết minh (trên PWA)
 
 Nút **Phân tích BCTC chi tiết** nằm ở trang chi tiết mã (ô Tìm mã) và ở thẻ khuyến nghị mua.

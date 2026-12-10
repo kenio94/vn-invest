@@ -202,3 +202,77 @@ class Fundamentals(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def bar(o, h, l, c, i):
+    return dict(date=f"x{i:04d}", open=o, high=h, low=l, close=c, adj=1.0, volume=1000, value=1000 * c, ref=o, ceil=None, floor=None)
+
+
+class PriceAction(unittest.TestCase):
+    def falling(self):
+        return mk([140 - 0.5 * i for i in range(70)])
+
+    def rising(self):
+        return mk([100 + 0.5 * i for i in range(70)])
+
+    def test_bullish_engulfing_after_pullback(self):
+        b = self.falling()
+        last = b[-1]["close"]
+        b.append(bar(last, last + 0.2, last - 1.7, last - 1.5, 90))
+        b.append(bar(last - 1.7, last + 1.4, last - 1.8, last + 1.2, 91))
+        self.assertIn("pa_engulf", ta.indicators(b)["tags"])
+
+    def test_engulfing_needs_context(self):
+        b = self.rising()
+        last = b[-1]["close"]
+        b.append(bar(last, last + 0.2, last - 1.7, last - 1.5, 90))
+        b.append(bar(last - 1.7, last + 1.4, last - 1.8, last + 1.2, 91))
+        self.assertNotIn("pa_engulf", ta.indicators(b)["tags"])      # nến trước nằm trên MA10: không phải nhịp chỉnh xuống
+
+    def test_hammer_near_20d_low_and_shooting_star_near_high(self):
+        b = self.falling()
+        last = b[-1]["close"]
+        b.append(bar(last - 0.2, last - 0.1, last - 2.8, last + 0.4, 92))
+        r = ta.indicators(b)
+        self.assertIn("pa_hammer", r["tags"])
+        self.assertGreater(r["ti"]["pa_lwick"], 0.6)
+        b = self.rising()
+        last = b[-1]["close"]
+        b.append(bar(last + 0.2, last + 2.9, last + 0.1, last - 0.2, 93))
+        self.assertIn("pa_shoot", ta.indicators(b)["tags"])
+
+    def test_breakout_gap_and_marubozu(self):
+        flat = mk([100.0 + (0.3 if i % 2 else -0.3) for i in range(70)])
+        b = flat + [bar(100.0, 104.1, 99.95, 104.0, 94)]
+        t = ta.indicators(b)["tags"]
+        self.assertIn("pa_brk20", t)
+        self.assertIn("pa_marubozu", t)
+        b = flat + [bar(102.0, 103.5, 101.8, 103.2, 95)]
+        self.assertIn("pa_gap", ta.indicators(b)["tags"])
+
+    def test_support_bounce_and_inside_bar(self):
+        flat = mk([100.0 + (0.4 if i % 2 else -0.4) for i in range(70)])
+        low = min(x["low"] for x in flat[-21:])
+        b = flat + [bar(low + 0.2, low + 0.7, low - 0.2, low + 0.5, 96)]
+        self.assertIn("pa_support", ta.indicators(b)["tags"])
+        wide = bar(99.0, 102.5, 97.5, 101.0, 97)
+        inside = bar(100.0, 101.5, 98.5, 100.6, 98)
+        self.assertIn("pa_inside", ta.indicators(flat + [wide, inside])["tags"])
+
+    def test_swing_structure(self):
+        def zig(sign):
+            v, px = [], 100.0
+            for leg in range(6):
+                for _ in range(8):
+                    px += sign * 1.0
+                    v.append(px)
+                for _ in range(5):
+                    px -= sign * 0.8
+                    v.append(px)
+            return v
+        up = ta.indicators(mk(zig(1) + [zig(1)[-1]] * 3))
+        self.assertIn("pa_hhhl", up["tags"])
+        self.assertGreater(up["ti"]["swing_high"], up["ti"]["swing_low"])
+        dn = ta.indicators(mk(zig(-1) + [zig(-1)[-1]] * 3))
+        self.assertIn("pa_lhll", dn["tags"])
+        self.assertNotIn("pa_hhhl", dn["tags"])

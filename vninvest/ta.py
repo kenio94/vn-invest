@@ -160,7 +160,75 @@ def _crossed_dn(a, b, look=3):
 # nhãn hiển thị phía giao diện nằm trong pwa/index.html; ở đây chỉ cần mã nhãn ổn định
 TAGS = ["rsi_os", "rsi_up30", "rsi_str", "rsi_ob", "macd_up", "macd_pos", "macd_dn", "ema20_up", "ema20_hold", "ema20_dn",
         "ema_align", "ma_align", "gc", "px_ma50up",
-        "dc", "v2", "v15", "h52", "brk", "pb", "rs"]
+        "dc", "pa_engulf", "pa_hammer", "pa_marubozu", "pa_brk20", "pa_support", "pa_hhhl", "pa_gap", "pa_inside",
+        "pa_engulf_dn", "pa_shoot", "pa_lhll", "v2", "v15", "h52", "brk", "pb", "rs"]
+
+
+def swing_points(h, l, k=3, look=70):
+    """Đỉnh/đáy xoay (swing) xác nhận bằng k nến mỗi bên, trong `look` phiên gần nhất. Trả về (đỉnh, đáy) mới → cũ."""
+    n = len(h)
+    hs, ls = [], []
+    for i in range(max(k, n - look), n - k):
+        if h[i] == max(h[i - k:i + k + 1]) and h[i] > max(h[i - k:i]):
+            hs.append((i, h[i]))
+        if l[i] == min(l[i - k:i + k + 1]) and l[i] < min(l[i - k:i]):
+            ls.append((i, l[i]))
+    return hs[::-1], ls[::-1]
+
+
+def price_action(o, h, l, c, ti):
+    """Nhận diện price action ở phiên cuối. Ghi chỉ số vào ti, trả về danh sách tag.
+    Mẫu nến đảo chiều chỉ tính khi có bối cảnh (đang chỉnh xuống / ở gần đáy hoặc đỉnh 20 phiên)."""
+    n = len(c)
+    tags = []
+    if n < 30:
+        return tags
+    t, p = -1, -2
+    rng = h[t] - l[t]
+    body = abs(c[t] - o[t])
+    up = h[t] - max(o[t], c[t])
+    lo = min(o[t], c[t]) - l[t]
+    if rng <= 0:
+        return tags
+    ti["pa_body"] = body / rng
+    ti["pa_lwick"] = lo / rng
+    ti["pa_uwick"] = up / rng
+    green, red = c[t] > o[t], c[t] < o[t]
+    pbody = abs(c[p] - o[p])
+    sma10_prev = sum(c[-11:-1]) / 10
+    low20, high20 = min(l[-21:-1]), max(h[-21:-1])
+    pullback = c[p] < sma10_prev                      # nến trước nằm dưới MA10: đang chỉnh xuống
+    rally = c[p] > sma10_prev
+    atr_avg = sum(h[i] - l[i] for i in range(n - 15, n - 1)) / 14
+
+    if green and c[p] < o[p] and o[t] <= c[p] and c[t] >= o[p] and body > pbody and pullback:
+        tags.append("pa_engulf")                      # nhấn chìm tăng sau nhịp chỉnh
+    if red and c[p] > o[p] and o[t] >= c[p] and c[t] <= o[p] and body > pbody and rally:
+        tags.append("pa_engulf_dn")                   # nhấn chìm giảm sau nhịp tăng
+    if body > 0 and lo >= 2 * body and up <= max(body * 0.5, rng * 0.1) and (c[t] - l[t]) / rng >= 0.6 and l[t] <= low20 * 1.03:
+        tags.append("pa_hammer")                      # búa / pin bar tăng gần đáy 20 phiên
+    if body > 0 and up >= 2 * body and lo <= max(body * 0.5, rng * 0.1) and (h[t] - c[t]) / rng >= 0.6 and h[t] >= high20 * 0.97:
+        tags.append("pa_shoot")                       # sao băng / pin bar giảm gần đỉnh 20 phiên
+    if green and body / rng >= 0.75 and atr_avg and rng >= 1.2 * atr_avg:
+        tags.append("pa_marubozu")                    # nến xanh thân dài, gần như không bóng
+    if c[t] > high20:
+        tags.append("pa_brk20")                       # đóng cửa vượt đỉnh 20 phiên trước
+    if l[t] <= low20 * 1.01 and green and lo >= body and c[t] > low20:
+        tags.append("pa_support")                     # chạm hỗ trợ 20 phiên rồi bật lên, có râu dưới
+    if green and o[t] > h[p] and c[t] > h[p]:
+        tags.append("pa_gap")                         # gap tăng và đóng cửa giữ trên đỉnh nến trước
+    if h[t] <= h[p] and l[t] >= l[p] and (h[p] - l[p]) >= atr_avg:
+        tags.append("pa_inside")                      # nến nằm trong nến trước (nén giá)
+    hs, ls = swing_points(h, l)
+    if len(hs) >= 2 and len(ls) >= 2:
+        ti["swing_high"], ti["swing_low"] = hs[0][1], ls[0][1]
+        if hs[0][1] > hs[1][1] and ls[0][1] > ls[1][1]:
+            tags.append("pa_hhhl")                    # đỉnh sau cao hơn, đáy sau cao hơn
+        elif hs[0][1] < hs[1][1] and ls[0][1] < ls[1][1]:
+            tags.append("pa_lhll")                    # đỉnh và đáy thấp dần
+    elif hs and ls:
+        ti["swing_high"], ti["swing_low"] = hs[0][1], ls[0][1]
+    return tags
 
 
 def indicators(raw_bars, index_bars=None):
@@ -169,6 +237,7 @@ def indicators(raw_bars, index_bars=None):
     if len(bars) < MIN_IND_BARS:
         return None
     c = [b["close"] for b in bars]
+    o = [b["open"] for b in bars]
     h = [b["high"] for b in bars]
     l = [b["low"] for b in bars]
     v = [b["volume"] for b in bars]
@@ -233,6 +302,9 @@ def indicators(raw_bars, index_bars=None):
             tags.append("dc")
     if ma50 and c[-2] <= sma(c, 50, n - 1) and px > ma50:
         tags.append("px_ma50up")                          # giá vừa cắt lên MA50
+
+    # Price action: mẫu nến và cấu trúc đỉnh đáy (giá điều chỉnh)
+    tags += price_action(o, h, l, c, ti)
 
     # khối lượng
     vavg = sma(v, 20, n - 1)
