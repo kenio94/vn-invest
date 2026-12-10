@@ -109,3 +109,6 @@ TA = dict(
     rs_days=63, min_value_avg20=15e9,   # thanh khoản tối thiểu ~15 tỷ đồng/phiên
     pullback_band=0.03,
 )
+
+# Số mã tối đa đọc thuyết minh BCTC (OCR) mỗi lần chạy: OCR chậm, kết quả được lưu nên các lần sau chỉ làm mã mới.
+NOTES_PER_RUN = int(os.environ.get("VNI_NOTES_PER_RUN", "8"))

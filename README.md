@@ -94,6 +94,17 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 - Khác biệt còn lại so với app VNDirect: VNDirect hiển thị EPS 4 quý theo số cổ phiếu cũ (chưa điều chỉnh), còn app này dùng số cổ phiếu hiện tại để EPS khớp P/E.
 - Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
 
+## Phân tích BCTC chi tiết và thuyết minh (trên PWA)
+
+Nút **Phân tích BCTC chi tiết** nằm ở trang chi tiết mã (ô Tìm mã) và ở thẻ khuyến nghị mua.
+- **Phân tích bằng quy tắc** từ BCTC quý đã lưu (12 quý): tăng trưởng doanh thu/lợi nhuận, biên gộp và biên ròng, chất lượng lợi nhuận (dòng tiền kinh doanh / lợi nhuận), phải thu và hàng tồn kho tăng nhanh hơn doanh thu, nợ vay, khả năng trả lãi, thanh toán hiện hành. Ngân hàng, chứng khoán, bảo hiểm chỉ có bản rút gọn. Đây là quy tắc cố định, không phải khuyến nghị.
+- **Thuyết minh BCTC**: chỉ có trong file BCTC (PDF) mà doanh nghiệp công bố, không có API cấu trúc nào miễn phí. App tải file từ kho tĩnh của Vietstock
+  `static2.vietstock.vn/data/{HOSE|HNX|UPCOM}/{năm}/BCTC/VN/QUY {q}/{MÃ}_Baocaotaichinh_Q{q}_{năm}_{Hopnhat|Congtyme}.pdf`,
+  dùng lớp chữ của PDF nếu tốt, nếu hỏng hoặc là ảnh scan thì OCR (poppler + tesseract tiếng Việt, 300 dpi, mô hình `tessdata_best`).
+  Sau đó tìm các mục phải thu, hàng tồn kho, chi phí XDCB dở dang, vay ngắn/dài hạn, phải trả, dự phòng, bên liên quan, sự kiện sau ngày kết thúc kỳ; so với đầu năm và đối chiếu tổng.
+- Giới hạn: số OCR có thể sai (dòng có số hỏng bị loại thay vì đoán; không khớp tổng thì không phát cảnh báo), một số mã không có file ở kho Vietstock, tóm tắt là trích xuất theo quy tắc chứ không phải mô hình ngôn ngữ.
+- Tự chạy: mỗi lần chạy hằng ngày đọc tối đa 8 mã khuyến nghị mới (`VNI_NOTES_PER_RUN`), kết quả lưu trong CSDL nên lần sau bỏ qua. Đọc ngay một mã: Actions → *Cập nhật dữ liệu…* → Run workflow → ô `symbols` (VD `HPG POW`), hoặc `python -m vninvest.cli notes HPG --force` trên máy có tesseract và poppler.
+
 ## OneDrive
 
 - **CSDL SQLite để cục bộ** (`data\vninvest.db`). Đặt trực tiếp trong thư mục OneDrive dễ gây khóa/hỏng file khi OneDrive đồng bộ lúc đang ghi.

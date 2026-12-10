@@ -335,6 +335,8 @@ def job_daily(db, prov=None, mode="eod"):
         notes.append(f"chỉ số VNDirect: {n_ratio} giá trị")
     funnel, e = screen.run(db, fin_loader=lambda d, s: fetch_fin(d, prov, s), mode=mode)
     errs += e
+    if prov.name != "mock":                      # dữ liệu mẫu có mã giả, không có file BCTC thật
+        notes.append(sync_notes(db))
     notes.append(f"phễu: {funnel['universe']}→{funnel['liquid']} thanh khoản→{funnel['ta_pass']} đạt TA→"
                  f"{funnel['fa_pass']} đạt FA→{funnel['buy']} mua")
     last = db.execute("SELECT MAX(date) d FROM prices WHERE symbol<>?", (config.INDEX_SYMBOL,)).fetchone()["d"]
@@ -344,6 +346,22 @@ def job_daily(db, prov=None, mode="eod"):
     status = "ok" if funnel["with_data"] and not errs else "warn" if funnel["with_data"] else "error"
     dbm.log_job(db, mode, status, "; ".join(notes) + (" | LỖI: " + "; ".join(errs[:6]) if errs else "") + prov.note)
     return status
+
+
+def sync_notes(db, symbols=None, force=False, limit=None):
+    """Đọc thuyết minh BCTC (PDF → OCR) cho mã khuyến nghị; bỏ qua nếu máy không có tesseract/poppler."""
+    import shutil
+    from . import notes as nt
+    if config.NOTES_PER_RUN <= 0:
+        return "thuyết minh: tắt (VNI_NOTES_PER_RUN=0)"
+    if not (shutil.which("tesseract") and shutil.which("pdftoppm")):
+        return "thuyết minh: bỏ qua (máy chưa có tesseract/poppler)"
+    syms = symbols or nt.funnel_symbols(db)
+    try:
+        n, errs = nt.run(db, syms, limit=limit or config.NOTES_PER_RUN, force=force)
+    except Exception as e:  # noqa: BLE001
+        return f"thuyết minh lỗi: {e}"
+    return f"thuyết minh: đọc mới {n}/{len(syms)} mã" + (f" (lỗi: {'; '.join(errs[:3])})" if errs else "")
 
 
 def job_morning(db, prov=None):

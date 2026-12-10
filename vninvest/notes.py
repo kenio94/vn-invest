@@ -306,19 +306,46 @@ def text_quality(text):
     return sum(1 for w in GOOD_WORDS if w in n) if len(n) > 1500 else 0
 
 
-def ocr(pdf, max_pages=MAX_PAGES, workers=None, dpi=150):
-    """OCR toàn bộ PDF bằng poppler + tesseract tiếng Việt. Trả về (văn bản, số trang)."""
+BEST_URL = "https://github.com/tesseract-ocr/tessdata_best/raw/main/vie.traineddata"
+
+
+def best_tessdata(cache_dir=None):
+    """Mô hình tiếng Việt 'tessdata_best' (chính xác hơn bản mặc định của apt: số hợp lệ 69% → 89%).
+    Tải một lần (~12 MB) từ GitHub; không tải được thì dùng mô hình sẵn có của hệ thống."""
+    if os.environ.get("VNI_TESSDATA_BEST", "1") == "0":
+        return None
+    d = cache_dir or os.path.join(tempfile.gettempdir(), "vni_tessdata_best")
+    f = os.path.join(d, "vie.traineddata")
+    if os.path.exists(f) and os.path.getsize(f) > 5_000_000:
+        return d
+    try:
+        os.makedirs(d, exist_ok=True)
+        r = requests.get(BEST_URL, timeout=120)
+        if r.status_code == 200 and len(r.content) > 5_000_000:
+            with open(f, "wb") as fh:
+                fh.write(r.content)
+            return d
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
+def ocr(pdf, max_pages=MAX_PAGES, workers=None, dpi=300):
+    """OCR toàn bộ PDF bằng poppler + tesseract tiếng Việt, 300 dpi (150 dpi sai nhiều chữ số).
+    Trả về (văn bản, số trang)."""
     d = tempfile.mkdtemp(prefix="vni_ocr_")
+    tess = best_tessdata()
     try:
         subprocess.run(["pdftoppm", "-r", str(dpi), "-gray", "-l", str(max_pages), "-png", pdf, os.path.join(d, "p")],
-                       check=True, capture_output=True, timeout=600)
+                       check=True, capture_output=True, timeout=900)
         pages = sorted(f for f in os.listdir(d) if f.endswith(".png"))
         env = dict(os.environ, OMP_THREAD_LIMIT="1")
 
         def one(f):
-            r = subprocess.run(["tesseract", os.path.join(d, f), "-", "-l", "vie", "--psm", "6"],
-                               capture_output=True, text=True, env=env, timeout=180)
-            return r.stdout
+            cmd = ["tesseract", os.path.join(d, f), "-", "-l", "vie", "--psm", "6", "-c", "preserve_interword_spaces=1"]
+            if tess:
+                cmd += ["--tessdata-dir", tess]
+            return subprocess.run(cmd, capture_output=True, text=True, env=env, timeout=240).stdout
 
         with ThreadPoolExecutor(workers or min(4, os.cpu_count() or 2)) as ex:
             txt = list(ex.map(one, pages))

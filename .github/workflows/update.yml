@@ -9,6 +9,9 @@ on:
       mode:
         description: "morning hoặc eod"
         default: "eod"
+      symbols:
+        description: "Mã cần đọc thuyết minh BCTC ngay (cách nhau bằng dấu cách), ví dụ: HPG POW VCB"
+        default: ""
 
 permissions:
   contents: read
@@ -23,7 +26,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -33,6 +36,9 @@ jobs:
           cache: pip
 
       - run: pip install -r requirements.txt
+
+      - name: Cài OCR tiếng Việt (đọc thuyết minh BCTC từ file PDF scan)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
 
       - name: Khôi phục CSDL (giá + BCTC đã lưu từ các lần chạy trước)
         uses: actions/cache/restore@v4
@@ -55,6 +61,13 @@ jobs:
         run: |
           python -m vninvest.cli run ${{ steps.mode.outputs.mode }}
           python -m vninvest.cli fin-status | head -3
+
+      - name: Đọc thuyết minh BCTC theo yêu cầu (workflow_dispatch, ô "symbols")
+        if: ${{ github.event.inputs.symbols != '' }}
+        env:
+          PYTHONUTF8: "1"
+          SYMS: ${{ github.event.inputs.symbols }}
+        run: python -m vninvest.cli notes --force $SYMS
 
       - name: Gộp file nhật ký SQLite trước khi lưu
         run: python -c "import sqlite3;c=sqlite3.connect('data/vninvest.db');c.execute('PRAGMA wal_checkpoint(TRUNCATE)');c.close()"

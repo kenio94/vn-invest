@@ -168,6 +168,10 @@ def cmd_fin_status(db, a):
         print(f"  {x['symbol']} {x['period']} {x['key']} = {x['value']:,.0f}")
 
 
+def cmd_notes(db, a):
+    print(jobs.sync_notes(db, [x.upper() for x in a.symbols], force=a.force, limit=max(len(a.symbols), 1)))
+
+
 def cmd_run(db, a):
     print(a.job, "->", jobs.JOBS[a.job](db))
 
@@ -196,6 +200,7 @@ def main(argv=None):
     sp.add_parser("info").set_defaults(fn=cmd_info)
     sp.add_parser("report").set_defaults(fn=cmd_report)
     sp.add_parser("backup").set_defaults(fn=cmd_backup)
+    p = sp.add_parser("notes"); p.add_argument("symbols", nargs="+"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_notes)
     p = sp.add_parser("run"); p.add_argument("job", choices=list(jobs.JOBS)); p.set_defaults(fn=cmd_run)
     sp.add_parser("schedule").set_defaults(fn=lambda db, a: scheduler.run_forever(db))
     p = sp.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8000)

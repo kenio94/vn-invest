@@ -453,9 +453,9 @@ function notesPanel(sym, nt) {
   const links = `<div class="sm" style="margin-top:6px">${nt && nt.url ? `<a href="${esc(nt.url.replace(/ /g, "%20"))}" target="_blank" rel="noopener">Mở BCTC gốc (PDF, có thuyết minh)</a>` : guess ? `<a href="${esc(guess)}" target="_blank" rel="noopener">Thử mở BCTC gốc hợp nhất quý ${esc(per)} (PDF, có thể không có sẵn)</a>` : ""}${m ? ` · <a href="https://cafef.vn/du-lieu/hose/${sym.toLowerCase()}.chn" target="_blank" rel="noopener">CafeF</a> · <a href="https://finance.vietstock.vn/${sym}/tai-chinh.htm" target="_blank" rel="noopener">Vietstock</a>` : ""}</div>`;
   if (!nt) return `<h3 style="margin:14px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase">Thuyết minh BCTC</h3>
     <div class="sm mu">Chưa có tóm tắt thuyết minh cho mã này. Thuyết minh chỉ có trong file BCTC (PDF), nên app đọc file đó bằng OCR cho các mã trong danh sách khuyến nghị mỗi ngày.</div>${links}`;
-  let h = `<h3 style="margin:14px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase">Thuyết minh BCTC · quý ${esc(nt.period || per)}</h3>
+  let h = `<h3 style="margin:14px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase">Thuyết minh BCTC · ${esc((nt.period || per).replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))}</h3>
     <small class="mu">Đọc tự động từ file PDF (${nt.method === "ocr" ? "nhận dạng chữ OCR" : "văn bản trong file"}, ${n0(nt.pages)} trang), cập nhật ${esc(nt.fetched || "")}. Số liệu OCR có thể sai vài chữ số: đối chiếu với file gốc trước khi dùng.</small>`;
-  (nt.flags || []).forEach(f => { h += `<div class="fd ${f.k}"><span class="mk ${f.k === "bad" ? "no" : f.k === "ok" ? "ok" : "na"}">${f.k === "bad" ? "✗" : f.k === "ok" ? "✓" : "!"}</span><span>${esc(f.t)}</span></div>`; });
+  (nt.flags || []).forEach(f => { h += `<div class="fd ${f.k}"><span class="mk ${f.k === "bad" ? "no" : f.k === "ok" ? "ok" : "na"}">${f.k === "bad" ? "✗" : f.k === "ok" ? "✓" : f.k === "info" ? "•" : "!"}</span><span>${esc(f.t)}</span></div>`; });
   (nt.topics || []).forEach(t => {
     h += `<div class="hd"><b>${esc(t.title)}</b></div>`;
     if ((t.rows || []).length) {
