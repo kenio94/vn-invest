@@ -31,14 +31,15 @@ def show(name, url, params):
 
 def main():
     sym = (sys.argv[1] if len(sys.argv) > 1 else "GMD").upper()
-    show("A ratios/latest where=code", f"{BASE}/ratios/latest", {"order": "reportDate", "where": f"code:{sym}", "filter": f"ratioCode:{RC}"})
-    show("B ratios/latest q=", f"{BASE}/ratios/latest", {"q": f"code:{sym}~ratioCode:{RC}", "size": 50})
-    show("C ratios q=", f"{BASE}/ratios", {"q": f"code:{sym}~ratioCode:OUTSTANDING_SHARES,MARKETCAP,DIVIDEND_YIELD", "size": 10, "sort": "reportDate:desc"})
-    show("D ratios/latest không mã (hàng loạt) OUTSTANDING_SHARES", f"{BASE}/ratios/latest",
-         {"filter": "ratioCode:OUTSTANDING_SHARES", "order": "reportDate", "size": 3000})
-    show("E ratios q= hàng loạt OUTSTANDING_SHARES", f"{BASE}/ratios/latest", {"q": "ratioCode:OUTSTANDING_SHARES", "size": 3000})
-    show("F ratio_snapshot", f"{BASE}/ratios/snapshot", {"q": f"code:{sym}", "size": 5})
-
+    show("G /ratios OUTSTANDING_SHARES theo ngày 2026-12-31 (hàng loạt)", f"{BASE}/ratios", {"q": "ratioCode:OUTSTANDING_SHARES~reportDate:2026-12-31", "size": 5})
+    show("H /ratios nhiều chỉ số theo ngày 2026-12-09", f"{BASE}/ratios", {"q": "ratioCode:MARKETCAP,DIVIDEND_YIELD,PRICE_TO_EARNINGS,PRICE_TO_BOOK,BVPS_CR~reportDate:2026-12-09", "size": 5})
+    show("I /ratios/latest where=code nhiều mã", f"{BASE}/ratios/latest", {"order": "reportDate", "where": "code:GMD,FPT,HPG", "filter": "ratioCode:OUTSTANDING_SHARES,DIVIDEND_YIELD,ROAE_TR_AVG5Q"})
+    show("J /ratios ROAE theo quý 2026-09-30 (hàng loạt)", f"{BASE}/ratios", {"q": "ratioCode:ROAE_TR_AVG5Q,ROAA_TR_AVG5Q,EPS_TR~reportDate:2026-09-30", "size": 5})
+    show("K /ratios ngày mới nhất gte", f"{BASE}/ratios", {"q": "ratioCode:OUTSTANDING_SHARES~reportDate:gte:2026-12-01", "size": 5})
+    for name, q in (("L", "ratioCode:OUTSTANDING_SHARES~reportDate:2026-12-31"), ("M", "ratioCode:DIVIDEND_YIELD~reportDate:2026-12-09")):
+        r = requests.get(f"{BASE}/ratios", params={"q": q, "size": 2000, "page": 2}, headers=H, timeout=60)
+        js = r.json()
+        print(f"== {name} trang 2 size 2000: HTTP {r.status_code} · {len(js.get('data', []))} dòng · tổng={js.get('totalElements')} · trang={js.get('totalPages')}")
 
 if __name__ == "__main__":
     main()
