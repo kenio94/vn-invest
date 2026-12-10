@@ -198,7 +198,8 @@ def _crossed_dn(a, b, look=3):
 
 
 # nhãn hiển thị phía giao diện nằm trong pwa/index.html; ở đây chỉ cần mã nhãn ổn định
-TAGS = ["rsi_os", "rsi_up30", "rsi_str", "rsi_ob", "macd_up", "macd_pos", "macd_dn", "ma_align", "gc", "px_ma50up",
+TAGS = ["rsi_os", "rsi_up30", "rsi_str", "rsi_ob", "macd_up", "macd_pos", "macd_dn", "ema20_up", "ema20_hold", "ema20_dn",
+        "ema_align", "ma_align", "gc", "px_ma50up",
         "dc", "bb_up", "bb_lo", "bb_sq", "st_os", "st_ob", "adx", "v2", "v15", "h52", "brk", "pb", "rs"]
 
 
@@ -240,6 +241,23 @@ def indicators(raw_bars, index_bars=None):
         hist_p = macd[-2] - sig[-2] if macd[-2] is not None and sig[-2] is not None else None
         if macd[-1] > 0 and ti["macd_hist"] > 0 and hist_p is not None and ti["macd_hist"] > hist_p:
             tags.append("macd_pos")                       # MACD trên 0 và động lượng đang tăng
+
+    # EMA20 (hệ số 2/(20+1), khởi tạo bằng SMA 20 như TradingView/thư viện `ta`)
+    e20 = ema_series(c, 20)
+    e50 = ema_series(c, 50)
+    if e20[-1] is not None:
+        ti["ema20"] = e20[-1]
+        ti["ema20_slope"] = e20[-1] / e20[-6] - 1 if e20[-6] else None   # độ dốc 5 phiên
+        if e20[-2] is not None and c[-2] <= e20[-2] and px > e20[-1]:
+            tags.append("ema20_up")                       # giá vừa cắt lên EMA20
+        elif px > e20[-1] and (ti["ema20_slope"] or 0) > 0 and all(c[-i] >= (e20[-i] or 0) * 0.99 for i in range(1, 4)):
+            tags.append("ema20_hold")                     # giá giữ trên EMA20 đang dốc lên
+        if e20[-2] is not None and c[-2] >= e20[-2] and px < e20[-1]:
+            tags.append("ema20_dn")                       # giá vừa thủng EMA20
+        if e50[-1] is not None:
+            ti["ema50"] = e50[-1]
+            if px > e20[-1] > e50[-1]:
+                tags.append("ema_align")                  # giá > EMA20 > EMA50
 
     # đường trung bình
     ma20, ma50, ma200 = sma(c, 20), sma(c, 50), sma(c, 200)

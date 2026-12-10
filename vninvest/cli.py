@@ -150,7 +150,7 @@ def cmd_export_site(db, a):
     """Xuất trang web tĩnh (PWA) cho điện thoại / GitHub Pages."""
     from . import static_site
     r = static_site.export(db, a.out)
-    print(f"Đã xuất {r['outdir']}: {r['stocks']} mã, {r['buy']} khuyến nghị mua, {r['watch']} mã đạt TA; kích thước {r['sizes']}")
+    print(f"Đã xuất {r['outdir']}: {r['stocks']} mã, {r['buy']} khuyến nghị mua, {r['watch']} mã đạt TA; kích thước {r['sizes']}; {r['bctc']} tệp BCTC, {r['notes']} tệp thuyết minh")
 
 
 def cmd_fin_status(db, a):

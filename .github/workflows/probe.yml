@@ -9,7 +9,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests
+      - run: pip install requests numpy
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
-      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 40 > ocr_hpg.txt; cat ocr_hpg.txt
-      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/POW_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 45 > ocr_pow.txt; cat ocr_pow.txt
+      - run: python -m vninvest.probe_ocr2 "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 17 36 > ocr_cmp.txt 2>&1; cat ocr_cmp.txt | grep -v "^=====FULL" | head -400

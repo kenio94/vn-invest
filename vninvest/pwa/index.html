@@ -78,6 +78,12 @@ details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 .fr .no{color:var(--dn)}.fr .ok{color:var(--up)}.fr .na{color:var(--mu)}
 .mk{display:inline-block;width:1.3em;font-weight:800}.mk.ok{color:var(--up)}.mk.no{color:var(--dn)}.mk.na{color:var(--mu)}
 .hd{display:flex;justify-content:space-between;align-items:baseline;margin:10px 0 2px}.hd b{font-size:13.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}
+.bcb{display:block;width:100%;margin:10px 0 0;text-align:center}
+.fd{display:flex;gap:8px;padding:7px 0;border-top:1px solid var(--bd);font-size:14px}.fd:first-child{border-top:0}
+.fd .mk{flex:none}.fd.warn .mk{color:var(--wn)}.fd.info .mk{color:var(--in)}
+table.bt{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}table.bt th,table.bt td{padding:5px 7px;text-align:right;border-top:1px solid var(--bd)}
+table.bt th:first-child,table.bt td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}table.bt th{color:var(--mu);font-weight:600}
+.tws{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .note{background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--mu);font-size:12.5px;margin-top:8px}
 footer{color:var(--mu);font-size:12.5px;margin:22px 0}
 </style>
@@ -193,6 +199,7 @@ function buyCard(it, buy) {
     <small class="mu">${esc(it.name)}</small>
     <div><small>Thay đổi <span class="${cls(it.change_pct)}">${pc(it.change_pct, 1)}</span> · KL ${n1(it.vol_ratio)}x TB20 · RS 3 tháng <span class="${it.rs_63d > 0 ? "up" : "dn"}">${pc(it.rs_63d, 1)}</span> · GTGD TB20 ${money(it.value_avg20 || 0)}</small></div>
     ${lv}${buy && (it.ratios || []).length ? `<details><summary>Chi tiết 7 chỉ tiêu FA</summary>${ratios(it)}</details>` : ""}
+    <button class="btn sec sm" data-bctc="${esc(it.symbol)}" style="margin-top:8px">Phân tích BCTC chi tiết</button>
     <details><summary>Chỉ báo kỹ thuật (xanh đạt, đỏ không đạt)</summary>${taPanel(it.symbol)}</details>
     <details><summary>Chỉ số cơ bản mở rộng</summary>${fundPanel(it.symbol)}</details>
     <div class="why sm">${(it.reasons || []).slice(0, buy ? 3 : 1).map(x => `<div>${esc(x)}</div>`).join("")}
@@ -277,7 +284,8 @@ function findOne(sym) {
       : `<div class="sm mu" style="margin-top:8px">Mã này thanh khoản thấp hoặc chưa đủ ~225 phiên lịch sử nên không được chấm xu hướng/FA đầy đủ.</div>`}
     ${m.ti ? taPanel(sym) + `<div class="sub" style="margin-top:8px">${tags.length ? tags.map(t => `<span class="tag wait">${esc(t)}</span>`).join("") : '<span class="mu sm">Chưa đạt điều kiện tín hiệu nào trong bộ lọc.</span>'}</div>` : ""}
     </article>
-    <article class="card"><b>Chỉ số cơ bản mở rộng</b>${fundPanel(sym)}</article>`;
+    <article class="card"><b>Chỉ số cơ bản mở rộng</b>${fundPanel(sym)}</article>
+    <article class="card"><button class="btn bcb" data-bctc="${esc(sym)}">${bopen === sym ? "Ẩn phân tích BCTC" : "Phân tích BCTC chi tiết"}</button><div id="bc">${bopen === sym ? "" : ""}</div></article>`;
 }
 
 /* ---------- chỉ số cơ bản mở rộng ---------- */
@@ -341,6 +349,146 @@ function fundPanel(sym) {
   return h + `<div class="note">Chưa có nguồn miễn phí cho VN: ${NOSRC}.</div></div>`;
 }
 
+/* ---------- phân tích BCTC từng mã ---------- */
+let BC = {}, bopen = "";
+const FIN3 = ["bank", "sec", "ins"];
+function bctcAnalysis(b) {
+  const L = b.p.length - 1, K = b.k, F = [];
+  const v = (k, i) => (K[k] ? K[k][i] : null);
+  const ttm = (k, i) => { if (!K[k] || i < 3) return null; let t = 0; for (let j = i - 3; j <= i; j++) { if (K[k][j] == null) return null; t += K[k][j]; } return t; };
+  const g = (a, c) => (a == null || c == null || c === 0) ? null : (c > 0 ? a / c - 1 : null);
+  const add = (k, t) => F.push({k, t});
+  const fin = FIN3.includes(b.sector);
+  const lbl = i => b.p[i].replace(/^(\d{4})Q(\d)$/, "Q$2/$1");
+  const rev = ttm("revenue", L), rev1 = ttm("revenue", L - 4), np = ttm("net_profit_parent", L), np1 = ttm("net_profit_parent", L - 4);
+  // doanh thu
+  if (!fin && rev != null) {
+    const gr = g(rev, rev1), q = g(v("revenue", L), v("revenue", L - 4));
+    const k = gr == null ? "info" : gr >= 0.1 ? "ok" : gr >= 0 ? "info" : "bad";
+    add(k, `Doanh thu 12 tháng ${money(rev * 1e9)}${gr != null ? `, ${gr >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(gr))} so với 12 tháng trước` : ""}${q != null ? `; ${lbl(L)} ${q >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(q))} so với cùng kỳ` : ""}.`);
+  }
+  // lợi nhuận
+  if (np != null) {
+    const gr = np1 != null && np1 > 0 ? np / np1 - 1 : null, q = v("net_profit_parent", L), q1 = v("net_profit_parent", L - 4);
+    const qg = q1 != null && q1 > 0 ? q / q1 - 1 : null;
+    let k = np < 0 ? "bad" : gr == null ? "info" : gr >= 0.15 ? "ok" : gr >= -0.1 ? "info" : "bad";
+    add(k, `Lợi nhuận sau thuế công ty mẹ 12 tháng ${money(np * 1e9)}${gr != null ? `, ${gr >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(gr))} so với 12 tháng trước` : ""}${qg != null ? `; ${lbl(L)} ${qg >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(qg))} so với cùng kỳ` : ""}.`);
+    if (q != null && q < 0) add("bad", `${lbl(L)} lỗ ${money(-q * 1e9)}.`);
+    const neg = [0, 1, 2, 3].filter(i => v("net_profit_parent", L - i) != null && v("net_profit_parent", L - i) < 0).length;
+    if (neg >= 2) add("bad", `${neg}/4 quý gần nhất báo lỗ.`);
+  }
+  // biên lợi nhuận
+  if (!fin && rev && rev > 0) {
+    const gp = ttm("gross_profit", L), gp1 = ttm("gross_profit", L - 4);
+    if (gp != null && gp1 != null && rev1) {
+      const m0 = gp / rev, m1 = gp1 / rev1, d = (m0 - m1) * 100;
+      add(d >= 1 ? "ok" : d <= -2 ? "bad" : "info", `Biên lợi nhuận gộp ${pc(m0)} (${d >= 0 ? "+" : ""}${n1(d)} điểm % so với 12 tháng trước).`);
+    }
+    if (np != null && np1 != null && rev1) {
+      const m0 = np / rev, m1 = np1 / rev1, d = (m0 - m1) * 100;
+      add(d >= 1 ? "ok" : d <= -2 ? "bad" : "info", `Biên lợi nhuận ròng ${pc(m0)} (${d >= 0 ? "+" : ""}${n1(d)} điểm %).`);
+    }
+  }
+  // chất lượng lợi nhuận: dòng tiền kinh doanh
+  const cfo = ttm("cfo", L);
+  if (!fin && cfo != null && np != null && np > 0) {
+    const r = cfo / np;
+    add(r >= 0.8 ? "ok" : r >= 0.3 ? "warn" : "bad", `Dòng tiền kinh doanh 12 tháng ${money(cfo * 1e9)}, bằng ${n1(r)} lần lợi nhuận${r >= 0.8 ? ": lợi nhuận có tiền thật hỗ trợ" : r >= 0.3 ? ": lợi nhuận chưa chuyển hết thành tiền" : cfo < 0 ? ": dòng tiền âm dù lãi, cần xem phải thu và hàng tồn kho" : ": lợi nhuận chuyển thành tiền rất thấp"}.`);
+    const cap = ttm("capex", L);
+    if (cap != null) { const fcf = cfo + cap; add(fcf > 0 ? "ok" : "warn", `Dòng tiền tự do (kinh doanh trừ mua sắm tài sản cố định) ${fcf >= 0 ? "dương" : "âm"} ${money(Math.abs(fcf) * 1e9)}.`); }
+  }
+  // phải thu và hàng tồn kho so với doanh thu
+  if (!fin) {
+    const rg = g(rev, rev1);
+    [["receivables", "Phải thu"], ["inventory", "Hàng tồn kho"]].forEach(([k, name]) => {
+      const a = v(k, L), a1 = v(k, L - 4), gk = g(a, a1);
+      if (gk != null && rg != null) {
+        const gap = gk - rg;
+        add(gap > 0.25 ? "bad" : gap > 0.1 ? "warn" : "ok", `${name} ${money(a * 1e9)}, ${gk >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(gk))} so với cùng kỳ ${gap > 0.1 ? `(nhanh hơn doanh thu ${n0(gap * 100)} điểm %: xem kỹ chất lượng)` : "(không nhanh hơn doanh thu)"}.`);
+      }
+    });
+  }
+  // đòn bẩy và thanh khoản
+  const eq = v("equity_total", L), eq1 = v("equity_total", L - 4);
+  if (!fin) {
+    const debt = (v("st_debt", L) || 0) + (v("lt_debt", L) || 0), debt1 = (v("st_debt", L - 4) || 0) + (v("lt_debt", L - 4) || 0);
+    if (eq && (K.st_debt || K.lt_debt)) {
+      const de = debt / eq, de1 = eq1 ? debt1 / eq1 : null, cashAll = (v("cash", L) || 0) + (v("st_invest", L) || 0);
+      add(de <= 0.5 ? "ok" : de <= 1.2 ? "warn" : "bad", `Nợ vay ${money(debt * 1e9)} = ${n1(de)} lần vốn chủ${de1 != null ? ` (cùng kỳ ${n1(de1)})` : ""}; ${cashAll >= debt ? "tiền và đầu tư ngắn hạn lớn hơn nợ vay (nợ vay ròng âm)" : `nợ vay ròng ${money((debt - cashAll) * 1e9)}`}.`);
+    }
+    const pre = ttm("pretax_profit", L), ie = ttm("interest_expense", L);
+    if (pre != null && ie != null && ie > 0) { const icr = (pre + ie) / ie; add(icr >= 4 ? "ok" : icr >= 2 ? "warn" : "bad", `Khả năng trả lãi vay ${n1(icr)} lần${icr < 2 ? ": thấp, lãi vay ăn mòn lợi nhuận" : ""}.`); }
+    const ca = v("current_assets", L), cl = v("current_liab", L);
+    if (ca != null && cl) { const cr = ca / cl; add(cr >= 1.5 ? "ok" : cr >= 1 ? "warn" : "bad", `Thanh toán hiện hành ${n1(cr)} lần${cr < 1 ? ": tài sản ngắn hạn không đủ trả nợ ngắn hạn" : ""}.`); }
+  } else if (eq && v("total_assets", L)) {
+    const lev = v("total_assets", L) / eq;
+    add("info", `Tài sản ${money(v("total_assets", L) * 1e9)}, vốn chủ ${money(eq * 1e9)} (đòn bẩy ${n1(lev)} lần). Với ${b.sector === "bank" ? "ngân hàng" : b.sector === "sec" ? "công ty chứng khoán" : "công ty bảo hiểm"}, BCTC có cấu trúc riêng (nợ xấu, dư nợ, cho vay ký quỹ...), app chưa đọc các khoản mục đó.`);
+  }
+  // tăng trưởng quy mô
+  const ge = g(eq, eq1), ga = g(v("total_assets", L), v("total_assets", L - 4));
+  if (ge != null && ga != null) add("info", `Vốn chủ ${ge >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(ge))}, tổng tài sản ${ga >= 0 ? "tăng" : "giảm"} ${pc(Math.abs(ga))} so với cùng kỳ.`);
+  const dv = ttm("div_paid", L);
+  if (dv != null && np > 0) add("info", `Cổ tức tiền mặt đã chi 12 tháng ${money(Math.abs(dv) * 1e9)} (gồm cả phần trả cổ đông thiểu số).`);
+  return F;
+}
+const BCROWS = [["revenue", "Doanh thu", "tỷ"], ["gross_profit", "Lợi nhuận gộp", "tỷ"], ["net_profit_parent", "LNST công ty mẹ", "tỷ"], ["cfo", "Dòng tiền kinh doanh", "tỷ"],
+  ["receivables", "Phải thu ngắn hạn", "tỷ"], ["inventory", "Hàng tồn kho", "tỷ"], ["cash", "Tiền", "tỷ"], ["equity_total", "Vốn chủ (gồm thiểu số)", "tỷ"], ["total_assets", "Tổng tài sản", "tỷ"], ["eps_reported", "EPS quý (đ)", "đ"]];
+function bctcTable(b) {
+  const idx = b.p.slice(-8).map((p, i, a) => b.p.length - a.length + i);
+  let h = `<div class="tws"><table class="bt"><tr><th>Quý (tỷ đồng)</th>${idx.map(i => `<th>${esc(b.p[i].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))}</th>`).join("")}</tr>`;
+  BCROWS.forEach(([k, name, unit]) => {
+    if (!b.k[k]) return;
+    h += `<tr><td>${name}</td>${idx.map(i => { const x = b.k[k][i]; return `<td class="${x != null && x < 0 && k !== "capex" ? "dn" : ""}">${x == null ? "–" : n0(x)}</td>`; }).join("")}</tr>`;
+  });
+  const rv = b.k.revenue, gp = b.k.gross_profit, np = b.k.net_profit_parent;
+  if (rv && gp) h += `<tr><td>Biên gộp</td>${idx.map(i => `<td>${rv[i] && gp[i] != null ? pc(gp[i] / rv[i]) : "–"}</td>`).join("")}</tr>`;
+  if (rv && np) h += `<tr><td>Biên ròng</td>${idx.map(i => `<td>${rv[i] && np[i] != null ? pc(np[i] / rv[i]) : "–"}</td>`).join("")}</tr>`;
+  return h + "</table></div>";
+}
+function notesPanel(sym, nt) {
+  const m = M.s[sym], e = F && F.s && F.s[sym];
+  const per = e ? e.p : "";
+  const mt = /^(\d{4})Q(\d)$/.exec(per);
+  const guess = mt && m ? `https://static2.vietstock.vn/data/${m.ex}/${mt[1]}/BCTC/VN/QUY ${mt[2]}/${sym}_Baocaotaichinh_Q${mt[2]}_${mt[1]}_Hopnhat.pdf`.replace(/ /g, "%20") : "";
+  const links = `<div class="sm" style="margin-top:6px">${nt && nt.url ? `<a href="${esc(nt.url.replace(/ /g, "%20"))}" target="_blank" rel="noopener">Mở BCTC gốc (PDF, có thuyết minh)</a>` : guess ? `<a href="${esc(guess)}" target="_blank" rel="noopener">Thử mở BCTC gốc hợp nhất quý ${esc(per)} (PDF, có thể không có sẵn)</a>` : ""}${m ? ` · <a href="https://cafef.vn/du-lieu/hose/${sym.toLowerCase()}.chn" target="_blank" rel="noopener">CafeF</a> · <a href="https://finance.vietstock.vn/${sym}/tai-chinh.htm" target="_blank" rel="noopener">Vietstock</a>` : ""}</div>`;
+  if (!nt) return `<h3 style="margin:14px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase">Thuyết minh BCTC</h3>
+    <div class="sm mu">Chưa có tóm tắt thuyết minh cho mã này. Thuyết minh chỉ có trong file BCTC (PDF), nên app đọc file đó bằng OCR cho các mã trong danh sách khuyến nghị mỗi ngày.</div>${links}`;
+  let h = `<h3 style="margin:14px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase">Thuyết minh BCTC · quý ${esc(nt.period || per)}</h3>
+    <small class="mu">Đọc tự động từ file PDF (${nt.method === "ocr" ? "nhận dạng chữ OCR" : "văn bản trong file"}, ${n0(nt.pages)} trang), cập nhật ${esc(nt.fetched || "")}. Số liệu OCR có thể sai vài chữ số: đối chiếu với file gốc trước khi dùng.</small>`;
+  (nt.flags || []).forEach(f => { h += `<div class="fd ${f.k}"><span class="mk ${f.k === "bad" ? "no" : f.k === "ok" ? "ok" : "na"}">${f.k === "bad" ? "✗" : f.k === "ok" ? "✓" : "!"}</span><span>${esc(f.t)}</span></div>`; });
+  (nt.topics || []).forEach(t => {
+    h += `<div class="hd"><b>${esc(t.title)}</b></div>`;
+    if ((t.rows || []).length) {
+      h += `<div class="tws"><table class="bt"><tr><th>Khoản mục (tỷ đồng)</th><th>Cuối kỳ</th><th>Đầu năm</th><th>Thay đổi</th></tr>${t.rows.map(r => {
+        const ch = r.p ? r.c / r.p - 1 : null;
+        return `<tr><td style="white-space:normal;min-width:150px">${esc(r.l)}</td><td>${n1(r.c)}</td><td>${r.p == null ? "–" : n1(r.p)}</td><td class="${ch == null ? "" : ch > 0.2 ? "dn" : ch < -0.2 ? "up" : ""}">${ch == null ? "–" : pc(ch, true)}</td></tr>`; }).join("")}</table></div>`;
+    }
+    if (t.text) h += `<div class="sm mu" style="margin-top:4px">${esc(t.text)}</div>`;
+  });
+  return h + links;
+}
+async function loadBctc(sym) {
+  const box = $("#bc"); if (!box) return;
+  box.innerHTML = '<div class="sm mu" style="padding:8px 0">Đang tải BCTC...</div>';
+  try {
+    if (!BC[sym]) {
+      const b = await fetch(`bctc/${sym}.json`, {cache: "no-cache"}).then(r => { if (!r.ok) throw 0; return r.json(); });
+      const nt = await fetch(`notes/${sym}.json`, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+      BC[sym] = {b, nt};
+    }
+    const {b, nt} = BC[sym];
+    const fd = bctcAnalysis(b);
+    const cnt = k => fd.filter(x => x.k === k).length;
+    if ($("#bc") && bopen === sym) $("#bc").innerHTML = `<div class="hd"><b>Phân tích BCTC · ${esc(sym)}</b><span class="sm"><span class="up">${cnt("ok")} tốt</span> · <span style="color:var(--wn)">${cnt("warn")} chú ý</span> · <span class="dn">${cnt("bad")} rủi ro</span></span></div>
+      <small class="mu">Tự động từ BCTC ${esc(b.p[b.p.length - 1].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))} (12 quý gần nhất). Quy tắc cố định, không phải khuyến nghị.</small>
+      ${fd.map(f => `<div class="fd ${f.k}"><span class="mk ${f.k === "ok" ? "ok" : f.k === "bad" ? "no" : "na"}">${f.k === "ok" ? "✓" : f.k === "bad" ? "✗" : f.k === "warn" ? "!" : "•"}</span><span>${esc(f.t)}</span></div>`).join("")}
+      <div class="hd"><b>Số liệu 8 quý</b></div>${bctcTable(b)}${notesPanel(sym, nt)}`;
+    document.querySelectorAll("#bc .tws").forEach(x => { x.scrollLeft = x.scrollWidth; });
+  } catch (e) {
+    if ($("#bc")) $("#bc").innerHTML = `<div class="sm mu" style="padding:8px 0">Chưa có dữ liệu BCTC quý cho mã này (mã mới niêm yết, ngân hàng chưa có mẫu BCTC hoặc chưa đồng bộ).</div>`;
+  }
+}
+
 /* ---------- tab Kỹ thuật ---------- */
 const TECH = [
   {g: "rsi", name: "RSI", info: "RSI(14): đo mức mua/bán quá đà, từ 0 đến 100.", subs: [
@@ -352,6 +500,11 @@ const TECH = [
     {t: "macd_up", l: "Cắt lên tín hiệu (≤ 3 phiên)", k: m => m.ti.macd_hist, asc: false},
     {t: "macd_pos", l: "MACD > 0, động lượng tăng", k: m => m.ti.macd_hist, asc: false},
     {t: "macd_dn", l: "Cắt xuống tín hiệu (≤ 3 phiên)", k: m => m.ti.macd_hist, asc: true}]},
+  {g: "ema", name: "EMA20", info: "EMA20: đường trung bình lũy thừa 20 phiên, phản ứng nhanh hơn MA20. Giá giữ trên EMA20 dốc lên là xu hướng ngắn hạn tốt.", subs: [
+    {t: "ema20_up", l: "Giá vừa cắt lên EMA20", k: m => m.ti.ema20_slope, asc: false},
+    {t: "ema20_hold", l: "Giữ trên EMA20 đang dốc lên", k: m => m.ti.ema20_slope, asc: false},
+    {t: "ema_align", l: "Giá > EMA20 > EMA50", k: m => m.ti.ema20_slope, asc: false},
+    {t: "ema20_dn", l: "Giá vừa thủng EMA20", k: m => m.ti.ema20_slope, asc: true}]},
   {g: "ma", name: "Đường MA", info: "Đường trung bình giá 20/50/200 phiên.", subs: [
     {t: "ma_align", l: "Giá > MA20 > MA50 > MA200", k: m => m.ti.liq20, asc: false},
     {t: "gc", l: "Golden cross MA50/200 (10 phiên)", k: m => m.ti.liq20, asc: false},
@@ -385,6 +538,11 @@ function taRows(m) {
   const add = (g, label, val, ok, rule) => r.push({g, label, val, ok, rule});
   add("rsi", "RSI(14)", n1(t.rsi), t.rsi >= 50 && t.rsi <= 70, "Đạt (xanh): RSI từ 50 đến 70, động lượng tăng và chưa quá mua. Dưới 50 là yếu; trên 70 là quá mua (đỏ).");
   if (t.macd !== undefined) add("macd", "MACD / tín hiệu", n1(t.macd) + " / " + n1(t.macd_sig), t.macd_hist > 0, "Đạt: đường MACD nằm trên đường tín hiệu (động lượng tăng).");
+  if (t.ema20) {
+    add("ema", "Giá so với EMA20 (" + n0(t.ema20) + ")", pc((c / t.ema20) - 1, true), c > t.ema20, "Đạt: giá đóng cửa trên EMA20, đường trung bình lũy thừa 20 phiên (nhạy hơn MA20 với biến động gần đây).");
+    if (t.ema20_slope !== null && t.ema20_slope !== undefined) add("ema", "Độ dốc EMA20 (5 phiên)", pc(t.ema20_slope, true), t.ema20_slope > 0, "Đạt: EMA20 đang dốc lên so với 5 phiên trước.");
+    if (t.ema50) add("ema", "EMA20 so với EMA50", pc(t.ema20 / t.ema50 - 1, true), t.ema20 > t.ema50, "Đạt: EMA20 nằm trên EMA50 (xu hướng ngắn hạn mạnh hơn trung hạn).");
+  }
   if (t.ma50) add("ma", "Giá so với MA50 (" + n0(t.ma50) + ")", pc((c / t.ma50) - 1, true), c > t.ma50, "Đạt: giá đóng cửa trên MA50.");
   if (t.ma200) add("ma", "Giá so với MA200 (" + n0(t.ma200) + ")", pc((c / t.ma200) - 1, true), c > t.ma200, "Đạt: giá đóng cửa trên MA200 (xu hướng dài hạn tăng).");
   if (t.ma200) add("ma", "MA20 > MA50 > MA200", tags.includes("ma_align") ? "Có" : "Không", tags.includes("ma_align"), "Đạt: giá > MA20 > MA50 > MA200, xu hướng tăng xếp hàng đẹp.");
@@ -453,6 +611,14 @@ function render() {
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab && !draft));
   bind();
 }
+function bindBctc() {
+  document.querySelectorAll("[data-bctc]").forEach(b => b.onclick = () => {
+    const sym = b.dataset.bctc;
+    if (tab === "find" && qsym.trim().toUpperCase() === sym && bopen === sym) { bopen = ""; render(); return; }
+    bopen = sym; qsym = sym; tab = "find"; render(); scrollTo(0, 0);
+  });
+  if (tab === "find" && bopen && bopen === (qsym || "").trim().toUpperCase()) loadBctc(bopen);
+}
 function bindFund() {
   document.querySelectorAll("[data-fh]").forEach(r => r.onclick = () => { const n = r.nextElementSibling; if (n && n.classList.contains("fh")) n.classList.toggle("on"); });
 }
@@ -481,12 +647,13 @@ function bind() {
       save(); draft = null; render();
     };
   }
-  const q = $("#q"); if (q) { q.oninput = () => { qsym = q.value; $("#qr").innerHTML = findOne(q.value); bindFund(); }; }
+  const q = $("#q"); if (q) { q.oninput = () => { qsym = q.value; $("#qr").innerHTML = findOne(q.value); bindBctc(); bindFund(); }; }
   document.querySelectorAll("[data-tg]").forEach(b => b.onclick = () => { tsel = {g: b.dataset.tg, t: TECH.find(x => x.g === b.dataset.tg).subs[0].t}; tmax = 40; render(); });
   document.querySelectorAll("[data-ts]").forEach(b => b.onclick = () => { tsel.t = b.dataset.ts; tmax = 40; render(); });
   const tl = $("#tliq"); if (tl) tl.onchange = () => { tliq = tl.checked; render(); };
   const tm = $("#tmore"); if (tm) tm.onclick = () => { tmax += 60; render(); };
   document.querySelectorAll("[data-sym]").forEach(b => b.onclick = () => { qsym = b.dataset.sym; tab = "find"; render(); scrollTo(0, 0); });
+  bindBctc();
   bindFund();
   const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn."; } };
   const bk = $("#bk"); if (bk) {

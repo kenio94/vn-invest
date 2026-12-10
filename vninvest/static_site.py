@@ -71,6 +71,59 @@ def fund_data(db, quotes):
     return dict(keys=metrics.KEYS, s=out)
 
 
+BCTC_KEYS = ["revenue", "gross_profit", "net_profit_parent", "pretax_profit", "interest_expense", "eps_reported",
+             "cfo", "capex", "div_paid", "cash", "st_invest", "receivables", "inventory", "current_assets", "total_assets",
+             "current_liab", "st_debt", "lt_debt", "total_liab", "equity_total", "nci", "paid_in_capital"]
+BCTC_QUARTERS = 12
+
+
+def bctc_series(db, symbol, quarters=BCTC_QUARTERS):
+    """Chuỗi BCTC theo quý của một mã cho nút 'Phân tích BCTC': {sym, p: [kỳ cũ→mới], k: {khoản mục: [tỷ đồng]}}.
+    Giá trị đổi sang tỷ đồng (EPS giữ nguyên đồng), thiếu = null."""
+    s = fa.load(db, symbol)
+    npar = s.get("net_profit_parent", {})
+    if not npar:
+        return None
+    ps = sorted(npar, key=fa.pk)[-quarters:]
+    k = {}
+    for key in BCTC_KEYS:
+        ser = s.get(key)
+        if not ser:
+            continue
+        div_ = 1 if key == "eps_reported" else 1e9
+        k[key] = [None if ser.get(p) is None else round(ser[p] / div_, 3 if key == "eps_reported" else 2) for p in ps]
+    return dict(sym=symbol, sector=fa.sector_of(db, symbol), p=ps, k=k)
+
+
+def write_bctc(db, outdir, symbols):
+    d = os.path.join(outdir, "bctc")
+    os.makedirs(d, exist_ok=True)
+    n = 0
+    for sym in symbols:
+        try:
+            b = bctc_series(db, sym)
+        except Exception:  # noqa: BLE001
+            b = None
+        if b:
+            with open(os.path.join(d, f"{sym}.json"), "w", encoding="utf-8") as f:
+                json.dump(b, f, ensure_ascii=False, separators=(",", ":"))
+            n += 1
+    return n
+
+
+def write_notes(db, outdir):
+    d = os.path.join(outdir, "notes")
+    os.makedirs(d, exist_ok=True)
+    n = 0
+    for r in db.execute("SELECT symbol FROM notes").fetchall():
+        nt = dbm.load_notes(db, r["symbol"])
+        if nt:
+            with open(os.path.join(d, f"{r['symbol']}.json"), "w", encoding="utf-8") as f:
+                json.dump(nt, f, ensure_ascii=False, separators=(",", ":"))
+            n += 1
+    return n
+
+
 def _days_before(date_str, n):
     import datetime as dt
     return (dt.date.fromisoformat(date_str) - dt.timedelta(days=n)).isoformat()
@@ -141,6 +194,8 @@ def export(db, outdir):
         sw = f.read().replace("__VERSION__", stamp)
     with open(p, "w", encoding="utf-8") as f:
         f.write(sw)
+    n_bctc = write_bctc(db, outdir, sorted(fund["s"]))
+    n_notes = write_notes(db, outdir)
     open(os.path.join(outdir, ".nojekyll"), "w").close()
     sizes = {n: os.path.getsize(os.path.join(outdir, n)) for n in ("data.json", "stocks.json", "fund.json", "index.html")}
-    return dict(outdir=outdir, stocks=len(stocks), sizes=sizes, buy=len(data["buy"]), watch=len(data["ta_only"]))
+    return dict(outdir=outdir, stocks=len(stocks), sizes=sizes, bctc=n_bctc, notes=n_notes, buy=len(data["buy"]), watch=len(data["ta_only"]))

@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS job_log(
   id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT, job TEXT, status TEXT, message TEXT);
 CREATE TABLE IF NOT EXISTS ratios(
   symbol TEXT, key TEXT, value REAL, date TEXT, PRIMARY KEY(symbol, key));
+CREATE TABLE IF NOT EXISTS notes(
+  symbol TEXT PRIMARY KEY, period TEXT, url TEXT, fetched TEXT, method TEXT, json TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
 CREATE INDEX IF NOT EXISTS ix_prices_sym ON prices(symbol, date);
 CREATE INDEX IF NOT EXISTS ix_prices_date ON prices(date);
@@ -170,3 +172,23 @@ def upsert_ratios(db, data, commit=True):
 
 def load_ratios(db, symbol):
     return {r["key"]: r["value"] for r in db.execute("SELECT key, value FROM ratios WHERE symbol=?", (symbol,)).fetchall()}
+
+
+def save_notes(db, symbol, period, url, method, payload, commit=True):
+    import json as _json
+    db.execute("INSERT INTO notes(symbol,period,url,fetched,method,json) VALUES(?,?,?,?,?,?) "
+               "ON CONFLICT(symbol) DO UPDATE SET period=excluded.period, url=excluded.url, fetched=excluded.fetched, "
+               "method=excluded.method, json=excluded.json",
+               (symbol, period, url, time.strftime("%Y-%m-%d %H:%M"), method, _json.dumps(payload, ensure_ascii=False)))
+    if commit:
+        db.commit()
+
+
+def load_notes(db, symbol):
+    import json as _json
+    r = db.execute("SELECT period,url,fetched,method,json FROM notes WHERE symbol=?", (symbol,)).fetchone()
+    if not r:
+        return None
+    d = _json.loads(r["json"])
+    d.update(period=r["period"], url=r["url"], fetched=r["fetched"], method=r["method"])
+    return d

@@ -69,6 +69,26 @@ class Indicators(unittest.TestCase):
         self.assertIn("h52", r["tags"])
         self.assertAlmostEqual(r["ti"]["h52_gap"], 0, places=6)
 
+    def test_ema20_value_and_tags(self):
+        # EMA20 khởi tạo bằng SMA20, hệ số 2/21: kiểm tra giá trị với chuỗi tăng đều 1 đơn vị/phiên
+        c = [100.0 + i for i in range(60)]
+        e = ta.ema_series(c, 20)
+        self.assertAlmostEqual(e[19], sum(c[:20]) / 20)
+        self.assertAlmostEqual(e[20], c[20] * 2 / 21 + e[19] * 19 / 21)
+        r = ta.indicators(mk(c))
+        self.assertAlmostEqual(r["ti"]["ema20"], e[-1])
+        self.assertIn("ema20_hold", r["tags"])            # giá giữ trên EMA20 đang dốc lên
+        self.assertIn("ema_align", r["tags"])             # giá > EMA20 > EMA50
+        self.assertNotIn("ema20_dn", r["tags"])
+
+    def test_ema20_cross_up_and_down(self):
+        down = [200 - i * 0.8 for i in range(80)]         # giảm đều, giá dưới EMA20
+        up = down + [down[-1] + 14]                        # phiên cuối bật mạnh vượt EMA20
+        self.assertIn("ema20_up", ta.indicators(mk(up))["tags"])
+        rise = [100 + i * 0.8 for i in range(80)]
+        dn = rise + [rise[-1] - 14]                        # phiên cuối thủng EMA20
+        self.assertIn("ema20_dn", ta.indicators(mk(dn))["tags"])
+
     def test_ma_alignment_and_golden_cross(self):
         c = [100.0] * 150 + [100 + i * 1.0 for i in range(1, 90)]
         r = ta.indicators(mk(c))
