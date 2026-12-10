@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       args:
-        description: "mã:sàn"
-        default: "HPG:HOSE VNM:HOSE POW:HOSE VCB:HOSE"
+        description: "url [số trang]"
+        default: "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf 40"
 jobs:
   probe:
     runs-on: ubuntu-latest
@@ -13,5 +13,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install requests pypdf
-      - run: python -m vninvest.probe_notes ${{ github.event.inputs.args }}
+      - run: pip install requests
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
+      - run: python -m vninvest.probe_ocr "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf" 40
