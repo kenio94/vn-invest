@@ -94,6 +94,12 @@ GitHub Actions (08:40 và 15:40 giờ VN, thứ 2–6)        iPhone
 - Khác biệt còn lại so với app VNDirect: VNDirect hiển thị EPS 4 quý theo số cổ phiếu cũ (chưa điều chỉnh), còn app này dùng số cổ phiếu hiện tại để EPS khớp P/E.
 - Ứng dụng Flask cục bộ và `bao-cao.html` chưa có tab này (chỉ PWA).
 
+## Danh mục kiểu Aladin (tab Danh mục trên PWA)
+
+Tab Danh mục có 6 mục: **Tổng quan** (tài sản, nợ, tài sản ròng, lãi lỗ, phân bổ, cảnh báo), **Cổ phiếu** (vị thế cổ phiếu có cắt lỗ/chốt lời theo app), **Giao dịch** (mua/bán mọi loại tài sản, lãi lỗ đã chốt), **Nợ**, **Rủi ro** (độ biến động, VaR 95%, đóng góp rủi ro, stress test) và **Cân bằng** (tỷ trọng mục tiêu và gợi ý mua/giảm).
+- Tích hợp với app: vị thế ở mục Cổ phiếu được tính vào tổng tài sản; giá cổ phiếu/ETF lấy tự động từ dữ liệu app; biến động của cổ phiếu/ETF trong mô hình rủi ro đo từ giá 6 tháng của chính các mã đang nắm (các nhóm khác dùng giả định cố định).
+- Dữ liệu Aladin lưu trong điện thoại (khóa `vninvest.aladin.v1`), nằm trong bản sao lưu ở tab Khác. Có thể khôi phục từ JSON sao lưu của Aladin Mini bản cũ.
+
 ## Tab Filter: lọc theo trường phái (trên PWA điện thoại)
 
 Năm thẻ, bấm vào thẻ để xem danh sách mã đạt đủ tiêu chí (có thể chọn "Thiếu ≤ 1" hoặc "Thiếu ≤ 2" để xem mã gần đạt). Mỗi mã hiện từng tiêu chí xanh/đỏ kèm số liệu.
