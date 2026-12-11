@@ -224,3 +224,6 @@ Nút "Phân tích BCTC chi tiết" (tab Tra cứu hoặc thẻ khuyến nghị) 
 Toàn văn BCTC và thuyết minh **chỉ được tải khi bạn yêu cầu phân tích một mã**; app không còn tự đọc thuyết minh hàng ngày (`VNI_NOTES_PER_RUN=0`). Số liệu BCTC dạng bảng của cả thị trường vẫn lấy từ API VNDirect như trước (nhẹ).
 
 Luồng: (1) trong app, mở mã rồi bấm "Phân tích BCTC chi tiết" → "Yêu cầu Claude phân tích", GitHub mở sẵn trang tạo issue `Phân tích BCTC: MÃ`, bạn bấm "Submit new issue"; (2) workflow `phan-tich.yml` (chỉ nhận issue của chủ repo) tải toàn văn BCTC có thuyết minh từ kho Vietstock vào `insights/src/` và gắn nhãn `cho-claude`; (3) Claude đọc gói đó theo `insights/WORKER.md`, viết `insights/MÃ.json`, đăng lên app (chạy `update.yml` mode `publish`) và đóng issue; (4) mở lại mã trong app để xem "Phân tích của Claude". Có thể chạy tay: `python -m vninvest.cli fulltext HPG`.
+
+## Đồng bộ máy tính ↔ điện thoại
+Tab Khác → "Đồng bộ máy tính ↔ điện thoại". Dữ liệu (vị thế, nạp/rút vốn, giao dịch/nợ Aladin) được mã hóa AES-GCM bằng mật khẩu riêng của bạn rồi lưu trong một Gist bí mật của chính tài khoản GitHub của bạn (cần token chỉ có quyền gist, tạo một lần trên mỗi thiết bị). Cách gộp: cộng dồn theo mã từng khoản, khoản sửa sau thắng, chỉ xóa ở nơi kia khi bạn tự xóa đúng khoản đó; mất cả loạt dữ liệu do lỗi lưu trữ không bị coi là xóa.

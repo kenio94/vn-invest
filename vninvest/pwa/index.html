@@ -157,7 +157,7 @@ function load() {
   try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
   return mem || {capital: 0, positions: []};
 }
-function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} safeWrite(); }
+function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} safeWrite(); try { syTrack(); syQueue(); } catch (e) {} }
 let S = load();
 if (!Array.isArray(S.flows)) S.flows = [];
 if (S.capital === 1e9 && !S.capSet) { S.capital = 0; save(); }          // bỏ vốn mặc định 1 tỷ (người dùng chưa từng tự nhập vốn)
@@ -1221,7 +1221,7 @@ function alDemo() {
 }
 let alMem = null;
 let AL = (() => { try { const r = localStorage.getItem(AKEY); if (r) return {...alEmpty(), ...JSON.parse(r)}; } catch (e) {} return alEmpty(); })();
-function alSave() { alMem = AL; try { localStorage.setItem(AKEY, JSON.stringify(AL)); } catch (e) {} safeWrite(); }
+function alSave() { alMem = AL; try { localStorage.setItem(AKEY, JSON.stringify(AL)); } catch (e) {} safeWrite(); try { syTrack(); syQueue(); } catch (e) {} }
 let pfsub = "ov", ALST = [0, 0, 0, 0, 0, 0, 0], ALSCI = 0, alArmed = false;
 
 function alPrice(sym, cls, avg) {                       // giá thị trường tự động cho cổ phiếu/ETF có trong dữ liệu app
@@ -1417,7 +1417,7 @@ function vPfTabs() {
   return nav + `<div class="alw">${alV[pfsub](C)}${pfsub === "ov" ? alStockTable(C) + alFooter() : ""}</div>`;
 }
 function vMore() {
-  return `<div class="card"><b>Vốn ban đầu</b><label>Vốn ban đầu (đồng, có thể để 0 hoặc để trống). Nạp/rút thêm theo từng ngày ở Danh mục → Vốn; vốn hiện tại hiện là ${money(capNow())}</label>
+  return syCard() + `<div class="card"><b>Vốn ban đầu</b><label>Vốn ban đầu (đồng, có thể để 0 hoặc để trống). Nạp/rút thêm theo từng ngày ở Danh mục → Vốn; vốn hiện tại hiện là ${money(capNow())}</label>
     <input id="cap" type="number" inputmode="numeric" value="${S.capital || ""}" placeholder="0"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
     <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
     <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
@@ -1516,6 +1516,7 @@ function bind() {
   document.querySelectorAll("[data-sym]").forEach(b => b.onclick = () => { qsym = b.dataset.sym; tab = "find"; render(); scrollTo(0, 0); });
   bindBctc();
   bindFund();
+  bindSync();
   const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (c.value === "" || +c.value >= 0) { S.capital = +c.value || 0; S.capSet = true; save(); $("#bk-m").textContent = "Đã lưu vốn ban đầu."; } };
   const bk = $("#bk"); if (bk) {
     bk.onclick = async () => {
@@ -1610,6 +1611,167 @@ function safeInfo() {
   if (userHas(S, AL)) { safeWrite(); return; }
   idbDo("readonly", st => st.get("rec")).then(r => { if (fix(r)) render(); });
 })();
+
+/* ---------- đồng bộ máy tính ↔ điện thoại: bản mã hóa (AES-GCM) lưu trong một Gist bí mật của chính bạn trên GitHub ---------- */
+const SYK = "vninvest.sync.v1", SYF = "vn-invest-sync.json";
+let syRun = false, syBusy = false, syTimer = 0, syMsg = "", syKeyC = null;
+const syDef = () => ({on: false, tok: "", pass: "", gid: "", init: false, meta: {}, del: {}, sig: {}, last: 0});
+function syLoad() { try { const o = JSON.parse(localStorage.getItem(SYK)); if (o && o.meta) return {...syDef(), ...o}; } catch (e) {} return syDef(); }
+function sySaveY(Y) { try { localStorage.setItem(SYK, JSON.stringify(Y)); } catch (e) {} }
+function syItems() {
+  const o = {};
+  (S.positions || []).forEach(p => o["p:" + p.id] = p);
+  (S.flows || []).forEach(f => o["f:" + f.id] = f);
+  (AL.trades || []).forEach(t => o["t:" + t.id] = t);
+  (AL.debts || []).forEach(d => o["d:" + d.id] = d);
+  Object.keys(AL.prices || {}).forEach(k => o["x:" + k] = AL.prices[k]);
+  o["c:cap"] = {capital: +S.capital || 0, capSet: !!S.capSet};
+  o["c:al"] = {targets: AL.targets, stop: AL.stop, rho: AL.rho, useStocks: AL.useStocks};
+  return o;
+}
+/* ghi nhận thay đổi cục bộ: mục mới/đổi được gắn thời điểm; chỉ khi người dùng xóa đúng 1 mục mới tạo "dấu xóa". Mất cả loạt mục (lỗi lưu trữ, khôi phục) không bị coi là xóa. */
+function syTrack() {
+  if (syBusy) return;
+  const Y = syLoad(), cur = syItems(), now = Date.now(), first = !Y.init;
+  for (const k in cur) { const sg = JSON.stringify(cur[k]); if (Y.sig[k] !== sg) { Y.meta[k] = first ? 0 : now; Y.sig[k] = sg; delete Y.del[k]; } }
+  const miss = Object.keys(Y.sig).filter(k => !(k in cur) && k[0] !== "c");
+  const hasUser = Object.keys(cur).some(k => "pftd".includes(k[0]));
+  if (miss.length === 1 && hasUser) { const k = miss[0]; Y.del[k] = now; delete Y.sig[k]; delete Y.meta[k]; }
+  Y.init = true; sySaveY(Y);
+}
+function syMerge(L, R) {
+  const out = {items: {}, meta: {}, del: {}};
+  const keys = new Set([...Object.keys(L.items), ...Object.keys(R.items), ...Object.keys(L.del), ...Object.keys(R.del)]);
+  keys.forEach(k => {
+    const c = [];
+    if (k in L.items) c.push({t: L.meta[k] || 0, v: L.items[k], it: 1, side: "L"});
+    if (k in R.items) c.push({t: R.meta[k] || 0, v: R.items[k], it: 1, side: "R"});
+    if (L.del[k]) c.push({t: L.del[k], it: 0});
+    if (R.del[k]) c.push({t: R.del[k], it: 0});
+    const tmax = Math.max(...c.map(x => x.t)), top = c.filter(x => x.t === tmax), items = top.filter(x => x.it);
+    if (!items.length) { out.del[k] = tmax; return; }                       // dấu xóa mới hơn mọi bản của mục
+    let w = items.find(x => x.side === "L") || items[0];
+    if (k[0] === "c" && items.length === 2) {
+      const l = items.find(x => x.side === "L"), r = items.find(x => x.side === "R");
+      w = k === "c:cap" ? (r.v.capSet && !l.v.capSet ? r : l.v.capSet && !r.v.capSet ? l : tmax === 0 ? r : l) : (tmax === 0 ? r : l);
+    }
+    out.items[k] = w.v; out.meta[k] = w.t;
+  });
+  return out;
+}
+function syDiff(a, b) {
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length !== kb.length || ka.some(k => !(k in b) || JSON.stringify(a[k]) !== JSON.stringify(b[k]));
+}
+function syApply(m) {
+  const pick = (list, pre, idf) => {
+    const seen = new Set(), res = [];
+    (list || []).forEach(x => { const k = pre + idf(x); if (k in m.items) { res.push(m.items[k]); seen.add(k); } });
+    Object.keys(m.items).filter(k => k.startsWith(pre) && !seen.has(k)).sort().forEach(k => res.push(m.items[k]));
+    return res;
+  };
+  try { localStorage.setItem(SAFE + ".pre", JSON.stringify({t: Date.now(), S, AL})); } catch (e) {}
+  syBusy = true;
+  try {
+    S.positions = pick(S.positions, "p:", x => x.id); S.flows = pick(S.flows, "f:", x => x.id);
+    AL.trades = pick(AL.trades, "t:", x => x.id); AL.debts = pick(AL.debts, "d:", x => x.id);
+    const px = {}; Object.keys(m.items).filter(k => k.startsWith("x:")).forEach(k => px[k.slice(2)] = m.items[k]); AL.prices = px;
+    const c = m.items["c:cap"]; if (c) { S.capital = +c.capital || 0; S.capSet = !!c.capSet; }
+    const a = m.items["c:al"]; if (a) { if (a.targets) AL.targets = a.targets; if (a.stop != null) AL.stop = a.stop; if (a.rho != null) AL.rho = a.rho; if (a.useStocks != null) AL.useStocks = a.useStocks; }
+    save(); alSave();
+  } finally { syBusy = false; }
+  const Y = syLoad(), cur = syItems(); Y.sig = {}; Object.keys(cur).forEach(k => Y.sig[k] = JSON.stringify(cur[k])); Y.meta = m.meta; Y.del = m.del; sySaveY(Y);
+}
+const b64 = u => { let s = ""; u.forEach(c => s += String.fromCharCode(c)); return btoa(s); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function syKey(pass, salt) {
+  const id = pass + "|" + b64(salt); if (syKeyC && syKeyC.id === id) return syKeyC.k;
+  const km = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 150000, hash: "SHA-256"}, km, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+  syKeyC = {id, k}; return k;
+}
+async function syEnc(doc, pass, salt) {
+  const iv = crypto.getRandomValues(new Uint8Array(12)), k = await syKey(pass, salt);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, k, new TextEncoder().encode(JSON.stringify(doc))));
+  return JSON.stringify({v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct)});
+}
+async function syDec(txt, pass) {
+  const o = JSON.parse(txt), k = await syKey(pass, unb64(o.salt));
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: unb64(o.iv)}, k, unb64(o.ct));
+  return {doc: JSON.parse(new TextDecoder().decode(pt)), salt: unb64(o.salt)};
+}
+async function syApi(Y, path, opt) {
+  const r = await fetch("https://api.github.com" + path, {...(opt || {}), headers: {"Authorization": "Bearer " + Y.tok, "Accept": "application/vnd.github+json", "Content-Type": "application/json"}});
+  if (r.status === 401) throw new Error("Token GitHub không đúng hoặc đã hết hạn.");
+  if (r.status === 403 || r.status === 404) throw new Error("GitHub từ chối (" + r.status + "): token cần quyền gist.");
+  if (!r.ok) throw new Error("GitHub trả lỗi " + r.status + ".");
+  return r.json();
+}
+async function syFind(Y) {
+  const list = await syApi(Y, "/gists?per_page=100"), hit = list.filter(g => g.files && g.files[SYF]).sort((a, b) => a.created_at < b.created_at ? -1 : 1);
+  return hit.length ? hit[0].id : "";
+}
+async function syPull(Y) {
+  const g = await syApi(Y, "/gists/" + Y.gid), f = g.files && g.files[SYF];
+  if (!f) return null;
+  if (f.truncated) throw new Error("Bản đồng bộ quá lớn để tải.");
+  try { return await syDec(f.content, Y.pass); }
+  catch (e) { throw new Error("Sai mật khẩu đồng bộ (hoặc dữ liệu đồng bộ bị hỏng). App không ghi đè gì."); }
+}
+async function sySync(manual) {
+  const Y0 = syLoad(); if (!Y0.on || !Y0.tok || !Y0.pass || syRun || !navigator.onLine) return;
+  syRun = true; syMsg = "Đang đồng bộ…"; syShow();
+  try {
+    syTrack();
+    const Y = syLoad();
+    if (!Y.gid) { Y.gid = await syFind(Y); sySaveY(Y); }
+    const rem = Y.gid ? await syPull(Y) : null;
+    const R = rem ? rem.doc : {items: {}, meta: {}, del: {}}, L = {items: syItems(), meta: Y.meta, del: Y.del};
+    const m = syMerge(L, R);
+    const upLocal = syDiff(m.items, L.items) || syDiff(m.del, Y.del);
+    const upRemote = !rem || syDiff(m.items, R.items) || syDiff(m.meta, R.meta) || syDiff(m.del, R.del);
+    if (upLocal) syApply(m);
+    if (upRemote) {
+      const salt = rem ? rem.salt : crypto.getRandomValues(new Uint8Array(16));
+      const content = await syEnc({v: 1, items: m.items, meta: m.meta, del: m.del}, Y.pass, salt);
+      if (!Y.gid) { const g = await syApi(Y, "/gists", {method: "POST", body: JSON.stringify({description: "VN Invest sync (mã hóa)", public: false, files: {[SYF]: {content}}})}); const Z = syLoad(); Z.gid = g.id; sySaveY(Z); }
+      else await syApi(Y, "/gists/" + Y.gid, {method: "PATCH", body: JSON.stringify({files: {[SYF]: {content}}})});
+    }
+    const Z = syLoad(); Z.last = Date.now(); sySaveY(Z);
+    syMsg = "Đồng bộ xong lúc " + new Date().toLocaleTimeString("vi-VN") + (upLocal ? " · đã nhận dữ liệu mới từ thiết bị kia" : upRemote ? " · đã gửi dữ liệu lên" : " · hai nơi đã khớp") + ".";
+    if (upLocal && !typing() && !draft) render();
+  } catch (e) { syMsg = "Lỗi đồng bộ: " + (e && e.message || e); }
+  finally { syRun = false; syShow(); }
+}
+function syQueue() { const Y = syLoad(); if (!Y.on || syBusy) return; clearTimeout(syTimer); syTimer = setTimeout(() => sySync(), 2500); }
+function syShow() { const m = $("#sy-m"); if (m) m.textContent = syMsg; }
+function syCard() {
+  const Y = syLoad();
+  if (Y.on) return `<div class="card"><b>Đồng bộ máy tính ↔ điện thoại: đang bật</b>
+    <p class="sm mu">Dữ liệu nhập ở một nơi tự xuất hiện ở nơi kia (khi mở app và sau mỗi lần lưu, khoảng vài giây). Dữ liệu được mã hóa bằng mật khẩu của bạn rồi lưu trong một Gist bí mật trên GitHub của bạn.</p>
+    <div class="row"><button class="btn sm" id="sy-now">Đồng bộ ngay</button><button class="btn sec sm" id="sy-off">Tắt trên thiết bị này</button></div>
+    <div id="sy-m" class="sm mu" style="margin-top:6px">${esc(syMsg || (Y.last ? "Lần đồng bộ gần nhất: " + new Date(Y.last).toLocaleString("vi-VN") : ""))}</div></div>`;
+  return `<div class="card"><b>Đồng bộ máy tính ↔ điện thoại</b>
+    <p class="sm mu">Làm một lần trên mỗi thiết bị. Bước 1: <a href="https://github.com/settings/tokens/new?scopes=gist&description=vn-invest-sync" target="_blank" rel="noopener">tạo token GitHub chỉ có quyền gist</a> (đặt hạn "No expiration", bấm Generate token, sao chép token). Bước 2: dán token vào đây và đặt một mật khẩu đồng bộ; trên thiết bị còn lại dùng đúng cùng mật khẩu (token có thể tạo mới). Mật khẩu dùng để mã hóa dữ liệu trước khi gửi, GitHub không đọc được nội dung.</p>
+    <label>Token GitHub (quyền gist)</label><input id="sy-tok" type="password" autocomplete="off" placeholder="ghp_…">
+    <label>Mật khẩu đồng bộ (tự đặt, nhớ kỹ)</label><input id="sy-pw" type="password" autocomplete="off">
+    <div class="row" style="margin-top:10px"><button class="btn sm" id="sy-on">Bật đồng bộ</button></div>
+    <div id="sy-m" class="sm mu" style="margin-top:6px">${esc(syMsg)}</div>
+    <p class="sm mu">Token và mật khẩu chỉ lưu trong trình duyệt này. Dữ liệu chỉ được cộng gộp, không bao giờ bị xóa hàng loạt; một khoản chỉ biến mất ở nơi kia khi bạn tự xóa khoản đó.</p></div>`;
+}
+function bindSync() {
+  const on = $("#sy-on"); if (on) on.onclick = () => {
+    const tok = $("#sy-tok").value.trim(), pw = $("#sy-pw").value;
+    if (!tok || pw.length < 6) { syMsg = "Cần dán token và đặt mật khẩu từ 6 ký tự."; syShow(); return; }
+    if (!(window.crypto && crypto.subtle)) { syMsg = "Trình duyệt này không hỗ trợ mã hóa (cần mở bằng https)."; syShow(); return; }
+    const Y = syLoad(); Y.on = true; Y.tok = tok; Y.pass = pw; Y.gid = ""; sySaveY(Y); syKeyC = null; syMsg = ""; render(); sySync(true);
+  };
+  const now = $("#sy-now"); if (now) now.onclick = () => sySync(true);
+  const off = $("#sy-off"); if (off) off.onclick = () => { if (confirm("Tắt đồng bộ trên thiết bị này? Dữ liệu đã có vẫn giữ nguyên.")) { const Y = syLoad(); Y.on = false; Y.tok = ""; Y.pass = ""; sySaveY(Y); syMsg = ""; render(); } };
+}
+setTimeout(() => { try { syTrack(); sySync(); } catch (e) {} }, 1500);
+setInterval(() => { if (!document.hidden) sySync(); }, 90000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sySync(); });
 
 refresh();
 </script>
