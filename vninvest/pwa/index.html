@@ -98,48 +98,30 @@ details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 .albar{height:8px;background:var(--bd);border-radius:4px;position:relative;min-width:80px}.albar b{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--in)}.albar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx)}
 .alchk{display:flex;gap:8px;align-items:flex-start;margin:12px 0 4px;font-size:13px;color:var(--mu)}.alchk input{width:auto;margin-top:3px}
 
-/* ---- bảng điều khiển danh mục ---- */
-.alc,.altw,.kpi,.hero,.pgrid{font-variant-numeric:tabular-nums}
-.chips.pfn{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;margin:0 -4px;padding-left:4px}
-.hero{background:linear-gradient(135deg,#0b2240 0%,#16497a 60%,#1c6aa8 100%);color:#fff;border-radius:16px;padding:16px 16px 14px;margin:4px 0 12px;box-shadow:0 8px 24px rgba(11,34,64,.28)}
-.hero .l{font-size:11px;letter-spacing:.09em;text-transform:uppercase;opacity:.72;font-weight:600}
-.hero .big{font-size:31px;font-weight:800;letter-spacing:-.02em;line-height:1.15;margin:2px 0 6px}
-.hero .chg{display:inline-flex;gap:6px;align-items:center;font-weight:700;padding:2px 10px;border-radius:99px;font-size:13px;margin:0 6px 4px 0;background:rgba(255,255,255,.14)}
-.hero .chg.hu{background:rgba(76,208,127,.22);color:#8af5b0}.hero .chg.hd{background:rgba(255,110,110,.24);color:#ffb0b0}
-.hero .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:12px 10px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.16)}
-.hero .stats b{display:block;font-size:15px;margin-top:1px}.hero .hu{color:#8af5b0}.hero .hd{color:#ffb0b0}
-.hero .sub{font-size:12.5px;opacity:.8;margin-top:6px}
-.pgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0}
-@media(min-width:900px){.pgrid{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-.pc{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(15,30,50,.04)}
-.pc h3{margin:0 0 8px;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:700;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden;text-transform:none;letter-spacing:0}
-.seg button{border:0;background:var(--bg);color:var(--mu);font:inherit;font-size:12px;padding:3px 10px;cursor:pointer}.seg button.on{background:var(--ac);color:var(--acx);font-weight:700}
-.tm{position:relative;width:100%;border-radius:10px;overflow:hidden;background:var(--bg)}
-.tm .t{position:absolute;padding:1.5px}.tm .t>div{height:100%;border-radius:5px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;overflow:hidden;line-height:1.15}
-.tm .t b{font-size:10px}.tm .t i{font-style:normal;font-size:9.5px;opacity:.95}
-.tm .t.md b{font-size:13px}.tm .t.md i{font-size:11px}.tm .t.lg b{font-size:17px}.tm .t.lg i{font-size:13px;font-weight:600}
-.tm .t.sm i{display:none}
-.heatleg{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mu);margin-top:8px}.heatleg i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#c62828,color-mix(in srgb,#c62828 14%,var(--card)),var(--bd),color-mix(in srgb,#12843f 14%,var(--card)),#12843f)}
-.al2{display:grid;grid-template-columns:minmax(0,130px) 1fr;gap:12px;align-items:center}
-@media(max-width:380px){.al2{grid-template-columns:1fr}}
-.alr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 8px;align-items:center;font-size:13px;padding:4px 0}
-.alr i{width:9px;height:9px;border-radius:3px;display:inline-block}.alr .bar{grid-column:2/4;height:4px;border-radius:2px;background:var(--bd);margin-top:-1px}.alr .bar u{display:block;height:100%;border-radius:2px}
-.cb{display:grid;grid-template-columns:54px 1fr 74px;gap:6px;align-items:center;font-size:12.5px;padding:3px 0}
-.cb .tr{position:relative;height:14px;background:var(--bg);border-radius:4px}.cb .tr:after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--bd)}
-.cb .tr u{position:absolute;top:2px;bottom:2px;border-radius:3px}
-.cb span:last-child{text-align:right;font-weight:600}
-.conc{font-size:12px;color:var(--mu);margin-top:8px}.conc b{color:var(--tx)}
-.mx{overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);border:1px solid var(--bd);border-radius:14px;max-height:70vh}
-.mx table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;font-size:13px;font-variant-numeric:tabular-nums}
-.mx th{position:sticky;top:0;z-index:2;background:var(--card);color:var(--mu);font-size:11px;letter-spacing:.05em;text-transform:uppercase;font-weight:700;padding:9px 10px;text-align:right;border-bottom:1px solid var(--bd);cursor:pointer;user-select:none}
-.mx th.on{color:var(--tx)}.mx th:first-child,.mx td:first-child{text-align:left;position:sticky;left:0;z-index:1;background:var(--card)}.mx th:first-child{z-index:3}
-.mx td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--bd)}.mx tr:last-child td{border-bottom:0}.mx tbody tr:hover td{background:color-mix(in srgb,var(--in) 6%,var(--card))}
-.mx td.h{font-weight:700;border-radius:0}.mx .w{display:inline-block;width:46px;height:5px;background:var(--bd);border-radius:3px;margin-right:6px;vertical-align:middle}.mx .w u{display:block;height:100%;border-radius:3px;background:var(--in)}
-.mx tfoot td{font-weight:700;border-top:2px solid var(--bd);border-bottom:0;background:var(--bg);position:sticky;bottom:0}.mx tfoot td:first-child{background:var(--bg)}
-.mx input{width:92px;text-align:right}
+/* ---- danh mục kiểu sàn chứng khoán (nền tối) ---- */
+.dg{background:#26262d;color:#ececf1;border-radius:14px;overflow:hidden;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+.dg .sum{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 14px 12px;font-size:15px}
+.dg .sum span{color:#a5a5af}.dg .sum b{font-weight:500;margin-left:6px}.dg .sum .r{text-align:right}
+.dg .gu{color:#34d16a}.dg .rd{color:#ff2d55}.dg .og{color:#ff9f0a}
+.dg .ubtn{border:0;background:none;color:#ff9f0a;font:inherit;font-weight:600;font-size:15px;cursor:pointer;padding:0;display:inline-flex;gap:6px;align-items:center}
+.dg table{border-collapse:collapse;width:100%;font-size:15.5px}
+.dg th{background:#3a3a42;color:#d2d2d9;font-weight:500;text-align:right;padding:11px 8px;cursor:pointer;user-select:none;white-space:nowrap;font-size:14.5px}
+.dg th:first-child,.dg td:first-child{text-align:left;padding-left:14px}.dg th:last-child,.dg td:last-child{padding-right:14px}
+.dg td{text-align:right;padding:13px 8px;white-space:nowrap}
+.dg tbody tr:nth-child(odd){background:#1a1a1f}.dg tbody tr:nth-child(even){background:#26262d}
+.dg td.s{font-weight:800;font-size:17px}
+.dg .ar{background:none;border:0;color:#d2d2d9;font-size:11px;padding:0 5px;cursor:pointer}
+.dg tfoot td{background:#3a3a42;font-weight:600;padding:11px 8px}
+.dg .sec{padding:18px 14px 6px;font-size:18px;font-weight:700;border-top:1px solid #3a3a42;margin-top:2px;display:flex;justify-content:space-between;align-items:center}
+.dg .tg{display:flex;gap:4px;font-size:15px;font-weight:500}.dg .tg button{border:0;background:none;color:#d2d2d9;font:inherit;padding:6px 12px;border-radius:8px;cursor:pointer}.dg .tg button.on{background:#3a3a42;color:#ff9f0a}
+.dgc{display:flex;gap:6px;align-items:center;padding:4px 10px 14px}.dgc svg{flex:1.35;min-width:0;height:auto;max-height:230px}
+.dgl{flex:1;display:grid;gap:12px 8px;font-size:14px;align-content:center;min-width:0}.dgl div{display:flex;align-items:center;gap:7px;min-width:0}.dgl i{width:13px;height:13px;border-radius:2px;flex:none}.dgl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dg .note{display:flex;gap:10px;align-items:flex-start;background:#1a1a1f;margin:6px 10px 12px;padding:12px 14px;border-radius:10px;font-size:14px;color:#e3e3e8}
+.dg .note button{border:0;background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0 2px}
+.dg input{width:92px;text-align:right;background:#1a1a1f;border-color:#3a3a42;color:#ececf1}
 .pcard{border-left:4px solid var(--bd)}.pcard.pu{border-left-color:var(--up)}.pcard.pd{border-left-color:var(--dn)}
 .secl{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mu);font-weight:700;margin:16px 0 6px}
+.chips.pfn{position:sticky;top:0;z-index:4;background:var(--bg);padding-top:6px;margin:0 -4px;padding-left:4px}
 .fcards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}
 .fc{border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;text-align:left;border-radius:12px;padding:10px 11px;cursor:pointer}
 .fc.on{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac) inset}
@@ -385,14 +367,9 @@ function vPf() {
   const {items, tv, cost, nav} = portfolio();
   const urgent = items.flatMap(i => i.ck.alerts.filter(a => a[0] === "KHẨN" || a[0] === "CHỐT LỜI").map(a => [i.p.symbol, ...a]));
   const pl = tv - cost;
-  const dpl = items.reduce((a, i) => a + (i.m && i.m.p != null ? i.p.qty * (i.m.c - i.m.c / (1 + i.m.p)) : 0), 0), cash = cashLedger().cash;
-  let h = pfHero({l: "Giá trị cổ phiếu", big: n0(tv) + " ₫",
-    chips: [[dpl, "Hôm nay " + (dpl > 0 ? "+" : "") + money(dpl) + (tv - dpl > 0 ? " (" + pc(dpl / (tv - dpl), 1) + ")" : "")], [pl, "Chưa chốt " + (pl > 0 ? "+" : "") + money(pl) + (cost ? " (" + pc(pl / cost, 1) + ")" : "")]],
-    stats: [["Giá vốn", money(cost)], ["Vốn hiện tại", money(nav)], ["Tiền mặt ước tính", money(cash), hcl(cash)], ["Số vị thế", String(items.length)]],
-    sub: (LQT ? "Giá trực tiếp lúc " + LQT + " (" + LQN + " mã)" : "Giá chốt phiên " + esc(D.price_date || "?")) + " · lãi/lỗ tính theo giá mới nhất"});
-  const hrows = items.filter(i => i.m).map(i => ({sym: i.p.symbol, v: i.mv, day: i.m.p, pl: i.m.c / i.p.cost - 1}));
-  h += `<div class="row" style="justify-content:flex-end;margin:-4px 0 8px"><button class="btn sec sm" id="lq">Cập nhật giá</button></div>`;
-  if (hrows.length) h += `<div class="pgrid">${pfHeatCard(hrows)}<div class="pc"><h3><span>Tỷ trọng theo mã</span></h3>${[...hrows].sort((a, b) => b.v - a.v).slice(0, 8).map(r => `<div class="alr"><span><b>${esc(r.sym)}</b></span><span></span><b>${pc(tv ? r.v / tv : 0)}</b><div class="bar"><u style="width:${tv ? r.v / tv * 100 : 0}%;background:var(--in)"></u></div></div>`).join("")}</div></div>`;
+  const drows = items.map(i => { const q = +i.p.qty, c0 = +i.p.cost, pr = i.m ? i.m.c : null, val = pr != null ? q * pr : q * c0;
+    return {sym: i.p.symbol, cls: "stock", qty: q, avg: c0, price: pr, val, cost: q * c0, pnl: val - q * c0, pct: pr != null && c0 ? pr / c0 - 1 : null, dp: i.m ? i.m.p : null, ind: (i.m && i.m.ind) || "Cổ phiếu"}; });
+  let h = dgView(drows, {act: true}) + `<div class="sm mu" style="margin:-4px 2px 8px">${LQT ? "Giá trực tiếp lúc " + LQT + " (" + LQN + " mã)" : "Giá chốt phiên " + esc(D.price_date || "?")} · vốn hiện tại ${money(nav)} · tiền mặt ước tính ${money(cashLedger().cash)}</div>`;
   if (urgent.length) h += `<div class="card"><b>Cần xử lý</b>` + urgent.map(([s, lv, k, t]) =>
     `<div class="alert"><span class="tag ${k}">${lv}</span><span><b>${esc(s)}</b>: ${esc(t)}</span></div>`).join("") + `</div>`;
   h += `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Vị thế (${items.length})</h2><button class="btn sm" id="addp">+ Thêm</button></div>`;
@@ -1333,87 +1310,62 @@ function alDonut(C) {
   }).join("") + `</svg>`;
 }
 
-/* ---------- bảng điều khiển danh mục chuyên nghiệp: tổng quan, bản đồ nhiệt, cơ cấu, đóng góp, ma trận ---------- */
-let heatM = "day", psort = {k: "val", d: -1};
-const heatBg = (x, sc) => {
-  if (x == null || isNaN(x) || Math.abs(x) < 0.0005) return "background:var(--bd);color:var(--tx)";
-  const t = Math.min(1, Math.abs(x) / sc), m = Math.round(16 + t * 68), c = x > 0 ? "#12843f" : "#c62828";
-  return `background:color-mix(in srgb,${c} ${m}%,var(--card));color:${m > 46 ? "#fff" : "var(--tx)"}`;
-};
-function treemap(items, W, H) {
-  const tot = items.reduce((a, i) => a + i.v, 0); if (!tot) return [];
-  let rest = items.map(i => ({...i, a: i.v / tot * W * H})), x = 0, y = 0, w = W, h = H; const out = [];
-  const worst = (row, side) => { const s = row.reduce((a, r) => a + r.a, 0), mx = Math.max(...row.map(r => r.a)), mn = Math.min(...row.map(r => r.a)); return Math.max(side * side * mx / (s * s), s * s / (side * side * mn)); };
-  while (rest.length) {
-    const side = Math.min(w, h); let row = [rest[0]], i = 1;
-    while (i < rest.length && worst([...row, rest[i]], side) <= worst(row, side)) row.push(rest[i++]);
-    const s = row.reduce((a, r) => a + r.a, 0);
-    if (w >= h) { const cw = s / h; let cy = y; row.forEach(r => { const rh = r.a / cw; out.push({...r, x, y: cy, w: cw, h: rh}); cy += rh; }); x += cw; w -= cw; }
-    else { const ch = s / w; let cx = x; row.forEach(r => { const rw = r.a / ch; out.push({...r, x: cx, y, w: rw, h: ch}); cx += rw; }); y += ch; h -= ch; }
-    rest = rest.slice(row.length);
-  }
-  return out;
-}
-function pfRows(C) {                                    // mỗi mã: giá trị, lãi/lỗ, biến động trong ngày, tỷ trọng
+/* ---------- danh mục kiểu sàn chứng khoán: tổng vốn / giá trị / lãi lỗ, bảng Mã-KL-Vốn-TT-%, cơ cấu theo mã hoặc ngành ---------- */
+let psort = {k: "val", d: -1}, dgGroup = "sym", dgCol = 0, dgNote = true;
+const DGCOL = ["pct", "pnl", "day"], DGCOLN = {pct: "%", pnl: "Lãi/lỗ", day: "Hôm nay"};
+const DGPAL = ["#a86bff", "#ffb938", "#ff8e63", "#5b6cff", "#26e2b0", "#ff5d8f", "#4cc9f0", "#9bd13f", "#d4a5ff", "#8a94a6"];
+function pfRows(C) {
   return C.list.map(p => {
-    const mm = (p.cls === "stock" || p.cls === "etf") && M && M.s[p.sym], dp = mm && mm.p != null ? mm.p : null, prev = dp != null ? p.price / (1 + dp) : null;
-    return {...p, dp, dpl: prev != null ? p.qty * (p.price - prev) : 0, w: C.A ? p.val / C.A : 0};
+    const mm = (p.cls === "stock" || p.cls === "etf") && M && M.s[p.sym], dp = mm && mm.p != null ? mm.p : null;
+    return {...p, dp, ind: (mm && mm.ind) || ACL[p.cls] || "Khác"};
   });
 }
-const chgChip = (x, txt) => `<span class="chg ${x > 0 ? "hu" : x < 0 ? "hd" : ""}">${x > 0 ? "▲" : x < 0 ? "▼" : "•"} ${txt}</span>`;
-function pfHero(o) {                                    // o: {l, big, chips: [[giá trị, chữ]], stats: [[nhãn, giá trị, lớp]], sub}
-  return `<div class="hero"><div class="l">${o.l}</div><div class="big">${o.big}</div>${(o.chips || []).map(c => chgChip(c[0], c[1])).join("")}
-    <div class="stats">${o.stats.map(s => `<div><span class="l">${s[0]}</span><b class="${s[2] || ""}">${s[1]}</b></div>`).join("")}</div>${o.sub ? `<div class="sub">${o.sub}</div>` : ""}</div>`;
+const kp = x => x == null || isNaN(x) ? "–" : Math.abs(x) >= 1e6 ? (x / 1e6).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " tr" : (x / 1000).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const p2 = x => x == null || isNaN(x) ? "–" : (x * 100).toLocaleString("vi-VN", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + "%";
+const sgn = (x, f) => (x > 0 ? "+" : "") + f(x);
+function dgDonut(parts) {
+  const tot = parts.reduce((a, p) => a + p.v, 0); if (!tot) return "";
+  const cx = 125, cy = 108, R = 78, r = 50; let a0 = -Math.PI / 2, g = "", lab = "";
+  const P = (rad, a) => [(cx + rad * Math.cos(a)).toFixed(2), (cy + rad * Math.sin(a)).toFixed(2)];
+  parts.forEach(p => {
+    const f = p.v / tot, a1 = a0 + f * 2 * Math.PI, am = (a0 + a1) / 2;
+    if (f > 0.9999) g += `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${p.c}" stroke-width="${R - r}"/>`;
+    else { const [x0, y0] = P(R, a0), [x1, y1] = P(R, a1), [xi1, yi1] = P(r, a1), [xi0, yi0] = P(r, a0), lg = f > .5 ? 1 : 0;
+      g += `<path d="M${x0} ${y0} A${R} ${R} 0 ${lg} 1 ${x1} ${y1} L${xi1} ${yi1} A${r} ${r} 0 ${lg} 0 ${xi0} ${yi0} Z" fill="${p.c}" stroke="#26262d" stroke-width="1.5"/>`; }
+    if (f >= 0.01 && f <= 0.9999) { const [lx0, ly0] = P(R - 1, am), [lx1, ly1] = P(R + 9, am), [tx, ty] = P(R + 13, am), right = Math.cos(am) >= 0;
+      lab += `<path d="M${lx0} ${ly0} L${lx1} ${ly1}" stroke="#d6d6dc" stroke-width="1" fill="none"/><text x="${tx}" y="${ty}" fill="#a5a5af" font-size="14" text-anchor="${right ? "start" : "end"}" dominant-baseline="middle">${(f * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1})}</text>`; }
+    a0 = a1;
+  });
+  return `<svg viewBox="0 0 250 216">${g}${lab}</svg>`;
 }
-const hcl = x => x > 0 ? "hu" : x < 0 ? "hd" : "";
-function pfHeat(rows) {                                 // rows: {sym, v, day, pl}
-  const list = rows.filter(r => r.v > 0).sort((a, b) => b.v - a.v);
-  if (!list.length) return `<div class="empty">Chưa có tài sản để vẽ bản đồ nhiệt.</div>`;
-  const H = innerWidth >= 900 ? 42 : 64, tiles = treemap(list.map(r => ({...r, v: r.v})), 100, H), sc = heatM === "day" ? 0.07 : 0.3;
-  return `<div class="tm" style="aspect-ratio:100/${H}">${tiles.map(t => {
-    const x = heatM === "day" ? t.day : t.pl, size = t.w >= 22 && t.h >= H * .3 ? "lg" : t.w >= 11 && t.h >= H * .18 ? "md" : "sm";
-    return `<div class="t ${size}" style="left:${t.x}%;top:${t.y / H * 100}%;width:${t.w}%;height:${t.h / H * 100}%"><div style="${heatBg(x, sc)}" title="${esc(t.sym)}: giá trị ${money(t.v)} · hôm nay ${pc(t.day, 1)} · lãi/lỗ ${pc(t.pl, 1)}"><b>${esc(t.sym)}</b><i>${pc(x, 1)}</i></div></div>`;
-  }).join("")}</div><div class="heatleg"><span>${heatM === "day" ? "−7%" : "−30%"}</span><i></i><span>${heatM === "day" ? "+7%" : "+30%"}</span></div>`;
+function dgView(rows, o) {                              // rows: {sym, cls, qty, avg, price, val, cost, pnl, pct, dp, ind}; o: {act: nút cập nhật giá}
+  const tc = rows.reduce((a, r) => a + r.cost, 0), tv = rows.reduce((a, r) => a + r.val, 0), tp = tv - tc;
+  const f = {sym: r => r.sym, qty: r => r.qty, avg: r => r.avg, price: r => r.price ?? -1, val: r => r.val, col: r => (DGCOL[dgCol] === "pct" ? r.pct : DGCOL[dgCol] === "pnl" ? r.pnl : r.dp) ?? -9}[psort.k] || (r => r.val);
+  const list = [...rows].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "string" ? x.localeCompare(y) : x - y) * psort.d; });
+  const th = (k, l) => `<th data-psort="${k}">${l}${psort.k === k ? (psort.d < 0 ? " ▾" : " ▴") : ""}</th>`, cn = DGCOL[dgCol];
+  const colv = r => cn === "pct" ? [r.pct, p2(r.pct)] : cn === "pnl" ? [r.pnl, sgn(r.pnl, n0)] : [r.dp, p2(r.dp)];
+  const group = dgGroup === "ind" ? "ind" : "sym", acc = {};
+  rows.forEach(r => { const k = group === "ind" ? r.ind : r.sym; acc[k] = (acc[k] || 0) + r.val; });
+  let parts = Object.entries(acc).filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]).map((e, i) => ({n: e[0], v: e[1], c: DGPAL[Math.min(i, DGPAL.length - 1)]}));
+  if (parts.length > DGPAL.length) { const rest = parts.slice(DGPAL.length - 1), v = rest.reduce((a, x) => a + x.v, 0); parts = [...parts.slice(0, DGPAL.length - 1), {n: "Khác", v, c: DGPAL[DGPAL.length - 1]}]; }
+  return `<div class="dg"><div class="sum"><div><span>Tổng vốn:</span><b>${n0(tc)}</b></div><div class="r"><span>Tổng GT:</span><b>${n0(tv)}</b></div>
+    <div><span>Lãi/lỗ:</span><b class="${tp > 0 ? "gu" : tp < 0 ? "rd" : ""}">${sgn(tp, n0)}${tc ? " (" + (tp / tc * 100).toLocaleString("vi-VN", {maximumFractionDigits: 2}) + "%)" : ""}</b></div>
+    <div class="r">${o && o.act ? `<button class="ubtn" id="lq">⟳ Cập nhật giá</button>` : ""}</div></div>
+    <table><thead><tr>${th("sym", "Mã CK")}${th("qty", "KL")}${th("avg", "Vốn")}${th("price", "TT")}<th><button class="ar" data-dgcol="-1">◀</button> <span data-psort="col">${DGCOLN[cn]}</span> <button class="ar" data-dgcol="1">▶</button></th></tr></thead>
+    <tbody>${list.map(r => { const [cv, ct] = colv(r), c = r.pnl > 0 ? "gu" : r.pnl < 0 ? "rd" : "og";
+      return `<tr><td class="s ${c}" ${r.cls === "stock" || r.cls === "etf" ? `data-sym="${esc(r.sym)}"` : ""}>${esc(r.sym)}</td><td>${alq(r.qty)}</td><td>${kp(r.avg)}</td><td>${kp(r.price)}</td><td class="${cv > 0 ? "gu" : cv < 0 ? "rd" : ""}">${ct}</td></tr>`; }).join("") || `<tr><td colspan="5" style="text-align:center;color:#a5a5af;padding:22px">Chưa có vị thế. Bấm “Thêm” hoặc chọn từ tab Khuyến nghị.</td></tr>`}</tbody></table>
+    <div class="sum" style="padding-top:8px"><span style="grid-column:1/-1;font-size:12.5px">Giá vốn và giá thị trường tính bằng nghìn đồng (nhóm giá trị lớn tính bằng triệu đồng, ghi "tr"). Bấm tiêu đề cột để sắp xếp, mũi tên để đổi cột cuối.</span></div>
+    <div class="sec"><span>Cơ cấu danh mục</span><span class="tg"><button data-dgg="sym" class="${group === "sym" ? "on" : ""}">Mã</button><button data-dgg="ind" class="${group === "ind" ? "on" : ""}">Ngành</button></span></div>
+    ${parts.length ? `<div class="dgc">${dgDonut(parts.map(p => ({v: p.v, c: p.c})))}<div class="dgl" style="grid-template-columns:${group === "sym" ? "1fr 1fr" : "1fr"}">${parts.map(p => `<div title="${esc(p.n)}: ${pc(tv ? p.v / tv : 0)}"><i style="background:${p.c}"></i><span>${esc(p.n)}</span></div>`).join("")}</div></div>` : `<div style="padding:18px 14px;color:#a5a5af">Chưa có tài sản để vẽ cơ cấu.</div>`}
+    ${dgNote ? `<div class="note"><span style="flex:1">Giá vốn là giá mua bạn đã nhập, chỉ mang tính tham khảo, không mang ý nghĩa quyết định đầu tư.</span><button id="dgx" aria-label="Đóng">×</button></div>` : ""}</div>`;
 }
-function pfHeatCard(rows) {
-  return `<div class="pc"><h3><span>Bản đồ nhiệt · kích thước = giá trị</span><span class="seg"><button data-heat="day" class="${heatM === "day" ? "on" : ""}">Hôm nay</button><button data-heat="pl" class="${heatM === "pl" ? "on" : ""}">Lãi/lỗ</button></span></h3>${pfHeat(rows)}</div>`;
+function manualPrices(C) {                               // tài sản ngoài dữ liệu app (vàng, trái phiếu...) cần tự nhập giá
+  const m = C.list.filter(p => !p.auto); if (!m.length) return "";
+  return `<div class="secl">Giá nhập tay</div><div class="card" style="margin-top:0">${m.map(p => `<div class="row" style="justify-content:space-between;padding:4px 0"><span><b>${esc(p.sym)}</b> <span class="pill">${ACL[p.cls]}</span></span><input type="number" style="width:140px;text-align:right" data-s="${esc(p.sym)}" value="${p.price}" onchange="alSetPrice(this.dataset.s,this.value)"></div>`).join("")}<div class="sm mu">Cổ phiếu/ETF có trong dữ liệu app dùng giá tự động; các nhóm khác sửa giá ở đây.</div></div>`;
 }
-function pfAllocCard(C, rows) {
-  const top = [...rows].sort((a, b) => b.val - a.val), t1 = top[0] ? top[0].w : 0, t3 = top.slice(0, 3).reduce((a, r) => a + r.w, 0);
-  const cls_ = AK.filter(k => C.byC[k] > 0);
-  return `<div class="pc"><h3><span>Cơ cấu tài sản</span></h3><div class="al2">${alDonut(C)}<div>${cls_.map(k => { const w = C.A ? C.byC[k] / C.A : 0; return `<div class="alr"><span><i style="background:${ACOL[k]}"></i> ${ACL[k]}</span><span></span><b>${pc(w)}</b><div class="bar"><u style="width:${w * 100}%;background:${ACOL[k]}"></u></div></div>`; }).join("") || '<span class="mu sm">Chưa có tài sản.</span>'}</div></div>
-    ${top.length ? `<div class="conc">Tập trung: mã lớn nhất <b>${esc(top[0].sym)} ${pc(t1)}</b> · 3 mã lớn nhất <b>${pc(t3)}</b>${t1 > .35 ? ' · <span class="dn"><b>cao</b></span>' : ""}</div>` : ""}</div>`;
-}
-function pfContrib(rows) {
-  const r = rows.filter(x => x.dpl).sort((a, b) => b.dpl - a.dpl), pick = [...r.filter(x => x.dpl > 0).slice(0, 4), ...r.filter(x => x.dpl < 0).slice(-4)];
-  if (!pick.length) return "";
-  const mx = Math.max(...pick.map(x => Math.abs(x.dpl)));
-  return `<div class="pc" style="margin-top:12px"><h3><span>Đóng góp lãi/lỗ hôm nay</span></h3>${pick.map(x => `<div class="cb"><b>${esc(x.sym)}</b><span class="tr"><u style="${x.dpl > 0 ? "left:50%" : "right:50%"};width:${Math.abs(x.dpl) / mx * 50}%;background:var(${x.dpl > 0 ? "--up" : "--dn"})"></u></span><span class="${cls(x.dpl)}">${x.dpl > 0 ? "+" : ""}${money(x.dpl)}</span></div>`).join("")}</div>`;
-}
-function pfMatrix(rows, A) {
-  const keys = {sym: r => r.sym, qty: r => r.qty, avg: r => r.avg, price: r => r.price, day: r => r.dp ?? -9, val: r => r.val, pnl: r => r.pnl, pct: r => r.pct, w: r => r.w};
-  const f = keys[psort.k] || keys.val, list = [...rows].sort((a, b) => { const x = f(a), y = f(b); return (typeof x === "string" ? x.localeCompare(y) : x - y) * psort.d; });
-  const th = (k, l) => `<th data-psort="${k}" class="${psort.k === k ? "on" : ""}">${l}${psort.k === k ? (psort.d < 0 ? " ▾" : " ▴") : ""}</th>`;
-  const tc = rows.reduce((a, r) => a + r.cost, 0), tv = rows.reduce((a, r) => a + r.val, 0), tp = tv - tc, td = rows.reduce((a, r) => a + r.dpl, 0);
-  return `<div class="mx"><table><thead><tr>${th("sym", "Mã")}${th("qty", "SL")}${th("avg", "Giá vốn")}${th("price", "Giá")}${th("day", "Hôm nay")}${th("val", "Giá trị")}${th("pnl", "Lãi/lỗ")}${th("pct", "%")}${th("w", "Tỷ trọng")}</tr></thead><tbody>${list.map(p => `<tr>
-    <td><b>${esc(p.sym)}</b> <span class="pill">${ACL[p.cls] || ""}</span></td><td>${alq(p.qty)}</td><td>${n0(p.avg)}</td>
-    <td>${p.auto ? n0(p.price) : `<input type="number" data-s="${esc(p.sym)}" value="${p.price}" onchange="alSetPrice(this.dataset.s,this.value)">`}</td>
-    <td class="h" style="${heatBg(p.dp, .07)}">${p.dp == null ? "–" : pc(p.dp, 1)}</td><td>${n0(p.val)}</td><td class="${cls(p.pnl)}">${p.pnl > 0 ? "+" : ""}${n0(p.pnl)}</td>
-    <td class="h" style="${heatBg(p.pct, .3)}">${pc(p.pct, 1)}</td><td><span class="w"><u style="width:${Math.min(100, p.w * 100)}%"></u></span>${pc(p.w)}</td></tr>`).join("") || `<tr><td colspan="9" style="text-align:center">Chưa có vị thế.</td></tr>`}</tbody>
-    ${rows.length ? `<tfoot><tr><td>Tổng</td><td></td><td></td><td></td><td class="${cls(td)}">${td ? (td > 0 ? "+" : "") + money(td) : ""}</td><td>${n0(tv)}</td><td class="${cls(tp)}">${tp > 0 ? "+" : ""}${n0(tp)}</td><td class="${cls(tp)}">${tc ? pc(tp / tc, 1) : "–"}</td><td>${pc(A ? tv / A : 0)}</td></tr></tfoot>` : ""}</table></div>`;
-}
-function pfOverview(C) {
-  const rows = pfRows(C), dpl = rows.reduce((a, r) => a + r.dpl, 0), dpct = C.A - dpl > 0 ? dpl / (C.A - dpl) : 0, R = alRisk(C);
-  return pfHero({l: "Tổng tài sản", big: n0(C.A) + " ₫",
-    chips: [[dpl, "Hôm nay " + (dpl > 0 ? "+" : "") + money(dpl) + " (" + pc(dpct, 1) + ")"], [C.unreal, "Chưa chốt " + (C.unreal > 0 ? "+" : "") + money(C.unreal) + (C.cost ? " (" + pc(C.unreal / C.cost, 1) + ")" : "")]],
-    stats: [["Tài sản ròng", money(C.NW)], ["Tổng nợ", money(C.L), ""], ["Nợ / tài sản", C.A ? pc(C.L / C.A) : "–"], ["Đã chốt", (C.real > 0 ? "+" : "") + money(C.real), hcl(C.real)], ["Phí đã trả", money(C.fees)], ["Rủi ro (σ)", R ? pc(R.sig) : "–"]],
-    sub: R ? "Mức rủi ro: " + R.lvl + " · VaR 95%/tháng: " + money(R.var95) : ""})
-    + `<div class="pgrid">${pfHeatCard(rows.map(r => ({sym: r.sym, v: r.val, day: r.dp, pl: r.pct})))}${pfAllocCard(C, rows)}</div>` + pfContrib(rows);
-}
-
 const alV = {
   ov(C) {
-    return pfOverview(C) + `<div class="secl">Cảnh báo</div>${alAlerts(C).map(a => `<div class="ala ${a[0]}">${a[1]}</div>`).join("")}
+    return dgView(pfRows(C), {act: true}) + manualPrices(C) + `<div class="secl">Cảnh báo</div>${alAlerts(C).map(a => `<div class="ala ${a[0]}">${a[1]}</div>`).join("")}
     <label class="alchk"><input type="checkbox" ${AL.useStocks !== false ? "checked" : ""} onchange="AL.useStocks=this.checked;alSave();render()"> Tính cả các vị thế ở mục Cổ phiếu (${S.positions.length}) vào tổng tài sản, ngày mua/khối lượng/giá mua lấy từ mục đó, giá hiện tại tự cập nhật</label>`;
   },
   st(C) { return ""; },
@@ -1490,9 +1442,7 @@ function alFooter() {
     <textarea id="albk" rows="4" hidden placeholder="Bấm Sao lưu để hiện JSON, hoặc dán JSON (kể cả từ Aladin Mini bản cũ) rồi bấm Khôi phục." style="width:100%;margin-top:6px;font:12px monospace"></textarea>
     <p class="sm mu">Dữ liệu Aladin lưu trong trình duyệt của điện thoại này (không gửi đi đâu) và đã nằm trong bản sao lưu ở tab Khác. Giá cổ phiếu và ETF có trong dữ liệu app được lấy tự động, các nhóm khác cần tự cập nhật giá ở bảng dưới.</p>`;
 }
-function alStockTable(C) {
-  return `<div class="secl">Ma trận tài sản theo mã</div><p class="sm mu" style="margin:0 0 6px">Bấm tiêu đề cột để sắp xếp. Cổ phiếu/ETF có trong dữ liệu app dùng giá thị trường tự động; các nhóm khác: sửa ô Giá.</p>${pfMatrix(pfRows(C), C.A)}`;
-}
+function alStockTable(C) { return ""; }
 /* ---------- nạp / rút vốn theo ngày ---------- */
 function cashLedger() {
   const ev = {};
@@ -1634,8 +1584,10 @@ function bind() {
   bindBctc();
   bindFund();
   bindSync();
-  document.querySelectorAll("[data-heat]").forEach(b => b.onclick = () => { heatM = b.dataset.heat; render(); });
   document.querySelectorAll("[data-psort]").forEach(b => b.onclick = () => { const k = b.dataset.psort; psort = psort.k === k ? {k, d: -psort.d} : {k, d: k === "sym" ? 1 : -1}; render(); });
+  document.querySelectorAll("[data-dgg]").forEach(b => b.onclick = () => { dgGroup = b.dataset.dgg; render(); });
+  document.querySelectorAll("[data-dgcol]").forEach(b => b.onclick = e => { e.stopPropagation(); dgCol = (dgCol + +b.dataset.dgcol + 3) % 3; if (psort.k === "col") psort = {k: "val", d: -1}; render(); });
+  const dx = $("#dgx"); if (dx) dx.onclick = () => { dgNote = false; render(); };
   const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (c.value === "" || +c.value >= 0) { S.capital = +c.value || 0; S.capSet = true; save(); $("#bk-m").textContent = "Đã lưu vốn ban đầu."; } };
   const bk = $("#bk"); if (bk) {
     bk.onclick = async () => {

@@ -37,6 +37,8 @@ def stock_metrics(db):
         ref = r["ref"]
         out[s] = dict(ex=names[s]["exchange"], n=(names[s]["name"] or "")[:60], c=_r(r["close"], 2), d=r["date"],
                       p=_r(r["close"] / ref - 1) if ref else None)
+        if names[s]["industry"]:
+            out[s]["ind"] = str(names[s]["industry"])[:40]
     for s in list(out):
         raw = dbm.bars(db, s, 420)
         ind = ta.indicators(raw, idx) if len(raw) >= ta.MIN_IND_BARS else None
