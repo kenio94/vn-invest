@@ -16,6 +16,17 @@ from . import notes
 SITE = os.environ.get("VNI_SITE", "https://kenio94.github.io/vn-invest")
 SYM_RX = re.compile(r"^[A-Z0-9]{3,4}$")
 MAX_TEXT = 1_500_000
+NUM_OK = re.compile(r"\(?-?\d{1,3}(?:[.,]\d{3}){2,}\)?")
+NUM_BAD = re.compile(r"\d[\d.,]*[sIltreoOSgq][\d.,sIltreoOSgq]{5,}")
+
+
+def text_layer_clean(text):
+    """Lớp chữ của nhiều PDF BCTC dùng font mã hóa lạ: chữ có vẻ ổn nhưng chữ số bị thay (5→s, 1→I/l/t/r, 9→e...).
+    Coi là sạch chỉ khi số liệu hầu hết đúng dạng 1.234.567.890."""
+    if notes.text_quality(text) < 4:
+        return False
+    ok, bad = len(NUM_OK.findall(text)), len(NUM_BAD.findall(text))
+    return bad <= 0.05 * ok + 3
 
 
 def _get_json(path):
@@ -48,7 +59,7 @@ def prepare(sym, outdir="insights/src", log=print):
                     continue
                 text, pages = notes.text_layer(pdf)
                 method = "text"
-                if notes.text_quality(text) < 4:
+                if not text_layer_clean(text):
                     text, pages = notes.ocr(pdf)
                     method = "ocr"
                 kind = "Hopnhat" if "Hopnhat" in url else "Congtyme"
