@@ -1559,7 +1559,11 @@ function bind() {
   }
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; draft = null; render(); scrollTo(0, 0); });
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator) {
+  const had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (had && !typing() && !sessionStorage.getItem("vni.rl")) { try { sessionStorage.setItem("vni.rl", "1"); } catch (e) {} location.reload(); } });   // có bản app mới: tự tải lại một lần (dữ liệu đã lưu, không mất)
+}
 /* ---------- lưới an toàn: tự lưu thêm một bản (localStorage + IndexedDB), không bao giờ ghi đè bản có dữ liệu bằng bản rỗng ---------- */
 const SAFE = "vninvest.safe.v1";
 let safeNote = "";
