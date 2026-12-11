@@ -1,0 +1,242 @@
+{
+ "sym": "TLG",
+ "period": "2026Q3",
+ "generated": "2026-12-11",
+ "analyst": "Claude",
+ "source": {
+  "label": "BCTC hợp nhất Q3/2026 có thuyết minh (Vietstock, đọc bằng OCR)",
+  "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/TLG_Baocaotaichinh_Q3_2026_Hopnhat.pdf"
+ },
+ "rating": "Trung lập",
+ "confidence": "vừa",
+ "headline": "Lợi nhuận Q3/2026 tăng 41% nhờ biên gộp giữ gần 50% và chi phí bán hàng được kiểm soát, nhưng phải thu và hàng tồn kho tăng nhanh hơn doanh thu, dòng tiền tự do không đủ trả cổ tức và P/E 11 lần đã phản ánh phần lớn tin tốt.",
+ "thesis": [
+  "Q3/2026: doanh thu thuần 1.267,7 tỷ (+7,0% so với cùng kỳ), lãi gộp 633,2 tỷ (biên 49,9% so với 49,6%), LNST cổ đông công ty mẹ 107,4 tỷ (+41,1%). 9 tháng: doanh thu 3.621,3 tỷ (+12,3%), LNST công ty mẹ 422,2 tỷ (+11,8%), biên ròng 11,7% tương đương cùng kỳ.",
+  "Đà tăng lợi nhuận Q3 chủ yếu từ đòn bẩy chi phí: chi phí bán hàng Q3 404,1 tỷ (giảm 2,7% trong khi doanh thu tăng 7%), chi phí bán hàng/doanh thu 31,9% so với 35,1% cùng kỳ. Cần theo dõi liệu đây là yếu tố thời điểm (chi phí tiếp thị dồn sang quý khác) hay cải thiện bền vững.",
+  "Chất lượng tài sản lưu động suy yếu: phải thu khách hàng gộp 998,9 tỷ (+29,5% so với đầu năm), phải thu quá hạn 468,3 tỷ (46,9% tổng phải thu; đầu kỳ 40,2%); hàng tồn kho gộp 1.194,3 tỷ (+37,6% so với đầu năm). Một phần đến từ hợp nhất Flexoffice Philippines (phải thu 28,1 tỷ, tồn kho 43,9 tỷ) nhưng chưa giải thích hết mức tăng.",
+  "Bảng cân đối vẫn vững: tiền và tiền gửi 880,0 tỷ so với vay 559,8 tỷ, tiền ròng khoảng 320 tỷ (12,4% vốn chủ sở hữu); ROE 19,5%, ROA 13,3%. Tuy nhiên 9 tháng tiền chi cổ tức 337,8 tỷ lớn hơn nhiều dòng tiền tự do (khoảng 129,6 tỷ), phần chênh lệch được bù bằng rút tiền gửi và tăng vay ròng 113,2 tỷ.",
+  "Định giá P/E 11,0 lần, P/B 2,1 lần, tỷ suất cổ tức 7,8% theo số liệu đã tính; P/FCF 41 lần cho thấy cổ tức đang dựa nhiều vào lợi nhuận kế toán hơn dòng tiền tự do. Chưa thấy biên an toàn rõ, nên xếp Trung lập, tiếp tục theo dõi thu hồi công nợ và tồn kho."
+ ],
+ "sections": [
+  {
+   "t": "Tăng trưởng và biên lợi nhuận",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Doanh thu thuần Q3/2026 1.267,7 tỷ (+7,0%), lũy kế 9 tháng 3.621,3 tỷ (+12,3%). Doanh thu 12 tháng gần nhất 4.570 tỷ (+12,3% so với cùng kỳ), CAGR 3 năm 9,2%."
+    },
+    {
+     "k": "ok",
+     "t": "Biên gộp ổn định gần 50%: Q3 49,9% (cùng kỳ 49,6%), 9 tháng 49,7% (cùng kỳ 49,6%). Giá vốn không tăng nhanh hơn doanh thu."
+    },
+    {
+     "k": "info",
+     "t": "Theo khu vực (thuyết minh 37, 9 tháng): nội địa 2.565,9 tỷ (+9,8%), biên gộp 56,6% (cùng kỳ 54,5%); xuất khẩu 1.055,4 tỷ (+18,8%), chiếm 29,1% doanh thu, biên gộp 32,8% (cùng kỳ 36,7%). Xuất khẩu tăng nhanh nhưng biên thấp và đang giảm."
+    },
+    {
+     "k": "ok",
+     "t": "Chi phí bán hàng 9 tháng 998,4 tỷ (+10,3%) thấp hơn tốc độ tăng doanh thu, tỷ lệ 27,6% doanh thu (cùng kỳ 28,1%); chi phí quản lý 262,1 tỷ (+8,0%), 7,2% doanh thu (cùng kỳ 7,5%). Tổng chi phí tiếp thị và hội chợ chiếm 613,6 tỷ, là khoản lớn nhất."
+    },
+    {
+     "k": "warn",
+     "t": "Chi phí quản lý có dòng 'chi phí khác' 25,3 tỷ so với 9,5 tỷ cùng kỳ; chi phí tài chính 'khác' 14,2 tỷ so với 6,6 tỷ. Báo cáo không giải thích chi tiết; một phần có thể do áp dụng Thông tư 99 và đổi cách phân loại."
+    }
+   ]
+  },
+  {
+   "t": "Sinh lời (DuPont)",
+   "items": [
+    {
+     "k": "ok",
+     "t": "ROE 19,5% và ROA 13,3% (12 tháng gần nhất). Phân rã xấp xỉ: biên ròng 10,7% x vòng quay tài sản khoảng 1,19 lần x đòn bẩy tài chính khoảng 1,49 lần; sinh lời chủ yếu đến từ biên ròng cao, đòn bẩy thấp."
+    },
+    {
+     "k": "info",
+     "t": "Lợi nhuận ròng 12 tháng gần nhất 491,0 tỷ; EPS 5.087 đồng theo số đã tính (chưa trừ quỹ khen thưởng và thù lao HĐQT)."
+    },
+    {
+     "k": "warn",
+     "t": "EPS báo cáo 9 tháng 2026 là 3.793 đồng (cùng kỳ 3.410 đồng) vì đã trừ trích quỹ khen thưởng phúc lợi 10% (42,2 tỷ) và thù lao HĐQT tạm trích (13,9 tỷ), tức khoảng 86,7% lợi nhuận. P/E theo EPS báo cáo sẽ cao hơn 11,0 lần, ước khoảng 12,7 lần (giả định cùng tỷ lệ điều chỉnh)."
+    }
+   ]
+  },
+  {
+   "t": "Chất lượng lợi nhuận và dòng tiền",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Dòng tiền kinh doanh 9 tháng 237,8 tỷ (cùng kỳ 239,3 tỷ), chỉ bằng 56% lợi nhuận sau thuế 423,0 tỷ dù lợi nhuận tăng 12%. Nguyên nhân chính: tồn kho tăng 282,4 tỷ (cùng kỳ tăng 54,3 tỷ). Q3 riêng dòng tiền kinh doanh 181,5 tỷ, khá hơn Q2 (78,2 tỷ)."
+    },
+    {
+     "k": "warn",
+     "t": "Chi mua sắm TSCĐ 9 tháng 108,2 tỷ (cùng kỳ 70,1 tỷ), dòng tiền tự do khoảng 129,6 tỷ; 12 tháng gần nhất khoảng 130,7 tỷ so với lợi nhuận 491,0 tỷ (P/FCF 41,4 lần)."
+    },
+    {
+     "k": "info",
+     "t": "Lợi nhuận 9 tháng có các khoản không thường xuyên nhỏ: lỗ công ty liên kết 10,6 tỷ, lãi bán công ty liên kết 2,2 tỷ, hoàn nhập dự phòng đầu tư 8,5 tỷ ghi giảm chi phí tài chính. Tác động ròng nhỏ so với lợi nhuận trước thuế 535,4 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Thuế suất hiệu dụng 9 tháng 21,0% (chi phí thuế 112,4 tỷ). Chưa ghi nhận tài sản thuế hoãn lại cho 92,4 tỷ lỗ tính thuế của một số công ty con, nghĩa là lỗ ở các công ty con chưa được dùng làm giảm thuế hợp nhất."
+    }
+   ]
+  },
+  {
+   "t": "Vốn lưu động",
+   "items": [
+    {
+     "k": "bad",
+     "t": "Phải thu khách hàng tăng nhanh hơn doanh thu: số ròng trên bảng cân đối 987,8 tỷ (Q3/2025: 769,7 tỷ, +28,3%) trong khi doanh thu Q3 chỉ +7%. Số ngày phải thu ước tính khoảng 74 ngày (so với khoảng 64 ngày cùng kỳ), tính trên doanh thu 9 tháng."
+    },
+    {
+     "k": "bad",
+     "t": "Phải thu quá hạn 468,3 tỷ, chiếm 46,9% phải thu gộp (đầu kỳ 310,4 tỷ, 40,2%). Dự phòng phải thu khó đòi 22,7 tỷ chỉ bằng 4,8% khoản quá hạn. Trong đó Thành Nghĩa 15,0 tỷ đã trích lập đủ; SOI Group quá hạn 15,3 tỷ (dưới 6 tháng đến dưới 1 năm), dự phòng 2,5 tỷ."
+    },
+    {
+     "k": "warn",
+     "t": "Hàng tồn kho gộp 1.194,3 tỷ (đầu kỳ 868,1 tỷ), số ròng 1.138,5 tỷ (+35,2% so với Q3/2025 trong khi giá vốn 9 tháng tăng 12,1%). Số ngày tồn kho ước tính khoảng 169 ngày (cùng kỳ khoảng 140 ngày). Thành phẩm tăng từ 200,1 tỷ lên 341,6 tỷ, hàng hóa từ 152,4 tỷ lên 212,9 tỷ, nguyên vật liệu từ 328,4 tỷ lên 428,8 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Dự phòng giảm giá hàng tồn kho 55,9 tỷ (4,7% giá gốc); trong kỳ trích 28,1 tỷ, hoàn nhập 25,8 tỷ. Mức dự phòng ròng tăng nhẹ nên mức tăng tồn kho chưa phản ánh rủi ro hàng chậm luân chuyển trong báo cáo."
+    },
+    {
+     "k": "ok",
+     "t": "Phải trả người bán 316,8 tỷ (không có khoản quá hạn), chi phí phải trả 190,9 tỷ; vốn lưu động cải thiện một phần nhờ phải trả nhưng vẫn không bù được mức tăng phải thu và tồn kho."
+    }
+   ]
+  },
+  {
+   "t": "Cấu trúc vốn và thanh khoản",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Hệ số thanh toán hiện hành 2,58 lần, nhanh 1,65 lần. Nợ phải trả/vốn chủ sở hữu 0,49 lần; vay/vốn chủ sở hữu 0,22 lần; vay dài hạn chỉ 7,4 tỷ."
+    },
+    {
+     "k": "ok",
+     "t": "Tiền 332,4 tỷ cộng tiền gửi kỳ hạn 547,7 tỷ bằng 880,0 tỷ, lớn hơn tổng vay 559,8 tỷ; tiền ròng khoảng 320 tỷ. Hệ số khả năng trả lãi khoảng 20 lần."
+    },
+    {
+     "k": "warn",
+     "t": "Vay ngắn hạn 552,4 tỷ (đầu kỳ 439,3 tỷ, +25,8%), toàn bộ là vay vốn lưu động. Lãi vay 9 tháng 26,6 tỷ (+65% so với 16,1 tỷ); lãi suất vay 6,5% đến 7,58% một năm (năm 2025: 4,1% đến 6,5%). Chi phí lãi đang tăng cùng nhu cầu vốn lưu động."
+    },
+    {
+     "k": "warn",
+     "t": "Tài sản đảm bảo: phải thu 324,1 tỷ đồng và 3,9 triệu USD, hàng tồn kho tối thiểu 412,5 tỷ, máy móc thiết bị (thuyết minh 19). Phần lớn vay đã đảm bảo bằng đúng các tài sản đang tăng nhanh và có chất lượng cần theo dõi."
+    },
+    {
+     "k": "info",
+     "t": "Chi cổ tức 9 tháng 337,8 tỷ (gồm 241,3 tỷ cổ tức năm 2025 còn lại và 96,5 tỷ tạm ứng đợt 1/2026 tỷ lệ 10%). Tiền và tương đương tiền giảm từ 487,2 tỷ xuống 332,4 tỷ."
+    }
+   ]
+  },
+  {
+   "t": "Đọc thuyết minh",
+   "items": [
+    {
+     "k": "info",
+     "t": "Thuyết minh 1, 4(b), 38: tháng 7/2026 mua 70% Flexoffice Philippines với 73,6 tỷ đồng (2,8 triệu USD), tài sản thuần 100,4 tỷ, lợi thế thương mại 3,35 tỷ, lợi ích cổ đông không kiểm soát 30,1 tỷ. Đồng thời thoái vốn các công ty liên kết: Pega Holdings 40% giá 35,8 tỷ (ngày 5/8/2026), Văn hóa Phương Nam 49,49% giá 144,3 tỷ, qua Evertrust (đầu tư 144,9 tỷ rồi chuyển nhượng). Giá trị ghi sổ khoản liên kết đã bán 169,4 tỷ."
+    },
+    {
+     "k": "warn",
+     "t": "Báo cáo lưu chuyển tiền tệ chưa thể hiện rõ khoản thu từ chuyển nhượng các công ty liên kết (tổng giá chuyển nhượng khoảng 180 tỷ) và phải thu khác chỉ 2,9 tỷ. Cần xác nhận tiền thu và cách ghi nhận (có thể do OCR thiếu dòng hoặc trình bày bù trừ)."
+    },
+    {
+     "k": "info",
+     "t": "Thuyết minh 2.2: áp dụng lần đầu Thông tư 99/2025/TT-BTC và Thông tư 43/2026/TT-BTC từ 1/1/2026, trình bày lại số so sánh đầu kỳ: tương đương tiền, phải thu khác, đầu tư nắm giữ đến ngày đáo hạn. Khi so với số cũ cần lưu ý sự khác biệt phân loại."
+    },
+    {
+     "k": "warn",
+     "t": "Thuyết minh 5, 8: Công ty TNHH MTV In Thành Nghĩa 15,0 tỷ quá hạn trên 1 năm, đã trích lập 100%. Phần quá hạn 'Khác' 438,0 tỷ có thời gian quá hạn từ dưới 6 tháng đến trên 3 năm, dự phòng chỉ 5,1 tỷ, cần xem cơ cấu tuổi nợ chi tiết."
+    },
+    {
+     "k": "info",
+     "t": "Thuyết minh 12: xây dựng cơ bản dở dang chỉ 30,7 tỷ (khuôn, thiết bị đang lắp đặt), không có dự án lớn dở dang. Tài sản cố định hữu hình 536,2 tỷ; chi mua sắm 9 tháng 108,2 tỷ cao hơn khấu hao 68,0 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Thuyết minh 22, 39: cổ tức năm 2025 35% mệnh giá (329,1 tỷ), kế hoạch năm 2026 cũng 35% (đã tạm ứng 10%). Cổ đông lớn Thiên Long An Thịnh sở hữu 46,82%, nhận cổ tức công bố 168,2 tỷ trong kỳ (số OCR). Giao dịch bên liên quan khác nhỏ: bán hàng cho Pega và Phương Nam 32,8 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Thuyết minh 1: công ty con Clever World (96,43%) đang làm thủ tục giải thể theo nghị quyết ngày 31/7/2026; lỗ tính thuế 92,4 tỷ chưa ghi nhận tài sản thuế hoãn lại (thuyết minh 13). Lao động 3.170 người (đầu kỳ 3.022)."
+    },
+    {
+     "k": "info",
+     "t": "Chưa thấy khoản nợ tiềm tàng hoặc sự kiện quan trọng sau ngày kết thúc kỳ trong văn bản đọc được; cam kết thuê hoạt động không hủy ngang 89,0 tỷ (thuyết minh 40)."
+    }
+   ]
+  },
+  {
+   "t": "Định giá tương đối",
+   "items": [
+    {
+     "k": "info",
+     "t": "Vốn hóa 5.405,6 tỷ, giá trị doanh nghiệp 5.085,4 tỷ; P/E 11,0 lần, P/B 2,12 lần, P/S 1,18 lần, P/FCF 41,4 lần, PEG 0,76 theo số đã tính (chưa điều chỉnh quỹ khen thưởng)."
+    },
+    {
+     "k": "info",
+     "t": "Tỷ suất cổ tức 7,8% với cổ tức 12 tháng 4.347 đồng mỗi cổ phiếu và tỷ lệ chi trả 85,5% lợi nhuận. Kế hoạch 2026 là 35% mệnh giá (3.500 đồng) tương đương khoảng 6,3% theo giá suy ra từ vốn hóa chia số cổ phiếu (khoảng 56.000 đồng, giả định)."
+    },
+    {
+     "k": "warn",
+     "t": "Dòng tiền tự do chỉ khoảng 27% lợi nhuận và 31% cổ tức chi trả 12 tháng gần nhất (130,7 tỷ so với 425,6 tỷ), nên mức cổ tức cao khó duy trì nếu vốn lưu động tiếp tục tăng mà không có thêm nợ hoặc rút tiền gửi. Không có số liệu so sánh với doanh nghiệp cùng ngành trong gói dữ liệu."
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Tích cực",
+   "text": "Doanh thu tăng trên 10% nhờ nội địa và xuất khẩu, chi phí bán hàng giữ dưới 28% doanh thu, tồn kho và phải thu được thu hồi trong mùa cao điểm quý 2 và quý 3 năm sau; dòng tiền kinh doanh về gần mức lợi nhuận, cổ tức 35% mệnh giá được duy trì mà không cần tăng vay. Lợi nhuận có thể tăng gần 12% như 9 tháng năm 2026."
+  },
+  {
+   "name": "Cơ sở",
+   "text": "Doanh thu tăng 7% đến 12%, biên gộp quanh 49% đến 50%, lợi nhuận tăng theo doanh thu. Tồn kho và phải thu ổn định ở mức hiện tại, chi phí lãi vay vẫn cao hơn năm trước; cổ tức tiền mặt duy trì phần lớn bằng lợi nhuận và tiền gửi hiện có."
+  },
+  {
+   "name": "Tiêu cực",
+   "text": "Phải thu quá hạn (468,3 tỷ) phải trích lập thêm hoặc tồn kho chậm bán buộc giảm giá, biên xuất khẩu tiếp tục giảm (32,8% so với 36,7%), lãi suất vay cao hơn; dòng tiền tự do tiếp tục thấp hơn cổ tức nên phải vay thêm hoặc cắt cổ tức. Ví dụ minh họa (giả định, không có trong báo cáo): nếu trích thêm 10% trên 468,3 tỷ phải thu quá hạn thì chi phí tăng khoảng 47 tỷ, tương đương khoảng 9% lợi nhuận trước thuế 9 tháng."
+  }
+ ],
+ "risks": [
+  "Phải thu quá hạn 468,3 tỷ (46,9% tổng phải thu), dự phòng chỉ 22,7 tỷ; phần lớn thuộc nhóm 'Khác' chưa có tên khách hàng.",
+  "Tồn kho gộp tăng 37,6% từ đầu năm, số ngày tồn kho khoảng 169 ngày; rủi ro giảm giá và trích lập thêm.",
+  "Dòng tiền tự do không đủ chi trả cổ tức; phụ thuộc rút tiền gửi và vay ngắn hạn (tăng 113,2 tỷ trong 9 tháng).",
+  "Lãi suất vay tăng lên 6,5% đến 7,58% làm chi phí lãi vay tăng 65%.",
+  "Biên gộp xuất khẩu giảm từ 36,7% xuống 32,8% khi tỷ trọng xuất khẩu tăng lên 29,1% doanh thu.",
+  "Chi phí tiếp thị chiếm 613,6 tỷ (16,9% doanh thu); lợi nhuận Q3 phụ thuộc vào việc kiểm soát khoản này.",
+  "Số liệu lấy từ OCR có thể sai ở một số chữ số; thay đổi chế độ kế toán (Thông tư 99) làm khó so sánh với kỳ trước."
+ ],
+ "catalysts": [
+  "Tăng trưởng nội địa với biên gộp nội địa cải thiện lên 56,6%.",
+  "Xuất khẩu tăng 18,8% và việc hợp nhất Flexoffice Philippines mở rộng kênh phân phối.",
+  "Thu hồi công nợ quá hạn và giảm tồn kho giúp dòng tiền kinh doanh cải thiện.",
+  "Thoái vốn công ty liên kết (Pega, Phương Nam) giúp tập trung vào hoạt động chính, tăng tiền mặt nếu thu tiền đầy đủ.",
+  "Cổ tức tiền mặt cao, kế hoạch 35% mệnh giá."
+ ],
+ "monitor": [
+  "Phải thu quá hạn và dự phòng ở Q4/2026 và Q1/2027, đặc biệt nhóm quá hạn trên 6 tháng.",
+  "Số ngày tồn kho và cơ cấu thành phẩm, hàng hóa.",
+  "Dòng tiền kinh doanh so với lợi nhuận và so với cổ tức đã chi.",
+  "Chi phí bán hàng trên doanh thu (31,9% ở Q3 so với 35,1% cùng kỳ) có giữ được hay không.",
+  "Biên gộp xuất khẩu và tỷ trọng xuất khẩu.",
+  "Lãi suất vay và dư nợ vay ngắn hạn."
+ ],
+ "questions": [
+  "Cơ cấu tuổi nợ chi tiết của 438 tỷ phải thu quá hạn nhóm 'Khác' và kế hoạch trích lập?",
+  "Vì sao tồn kho thành phẩm tăng 71% từ đầu năm; có liên quan đến mùa vụ hoặc đơn hàng xuất khẩu chưa giao?",
+  "Tiền thu từ chuyển nhượng Pega và Phương Nam (khoảng 180 tỷ) đã thu chưa, ghi nhận ở đâu trên báo cáo lưu chuyển tiền tệ?",
+  "Chi phí bán hàng giảm trong Q3 là do thời điểm hay do thay đổi chính sách khuyến mãi?",
+  "Chính sách cổ tức nếu dòng tiền tự do tiếp tục thấp hơn cổ tức?"
+ ],
+ "data_gaps": [
+  "Văn bản đọc bằng OCR (52 trang): nhiều số có thể sai chữ số, ví dụ một số số trong bảng cân đối và lưu chuyển tiền tệ. Tôi đã đối chiếu với số liệu 12 quý và các chỉ số đã tính, thấy khớp ở các số chính.",
+  "Bảng chi tiết vay (thuyết minh 19, phần đầu), bảng tăng giảm tài sản cố định (thuyết minh 11) và bảng tăng giảm vốn chủ sở hữu (thuyết minh 22) bị hỏng khi OCR, không đọc được số; chưa có kỳ hạn đáo hạn chi tiết của vay.",
+  "Số liệu phải thu quá hạn nhóm 'Khác' không có tên khách hàng và tuổi nợ chi tiết.",
+  "Không có dữ liệu cùng ngành để so sánh định giá; số liệu P/E, P/B dùng số đã tính trong gói dữ liệu, chưa điều chỉnh quỹ khen thưởng.",
+  "Số cổ tức công bố cho An Thịnh (168,2 tỷ) khó khớp với tỷ lệ sở hữu 46,82% của tổng cổ tức; có thể do OCR hoặc cách tính, chưa kiểm chứng.",
+  "Không có báo cáo soát xét/kiểm toán trong tệp để xác nhận ý kiến của kiểm toán viên."
+ ]
+}
