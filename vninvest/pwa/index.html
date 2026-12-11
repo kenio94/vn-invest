@@ -157,7 +157,7 @@ function load() {
   try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
   return mem || {capital: 0, positions: []};
 }
-function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} safeWrite(); }
 let S = load();
 if (!Array.isArray(S.flows)) S.flows = [];
 if (S.capital === 1e9 && !S.capSet) { S.capital = 0; save(); }          // bỏ vốn mặc định 1 tỷ (người dùng chưa từng tự nhập vốn)
@@ -1221,7 +1221,7 @@ function alDemo() {
 }
 let alMem = null;
 let AL = (() => { try { const r = localStorage.getItem(AKEY); if (r) return {...alEmpty(), ...JSON.parse(r)}; } catch (e) {} return alEmpty(); })();
-function alSave() { alMem = AL; try { localStorage.setItem(AKEY, JSON.stringify(AL)); } catch (e) {} }
+function alSave() { alMem = AL; try { localStorage.setItem(AKEY, JSON.stringify(AL)); } catch (e) {} safeWrite(); }
 let pfsub = "ov", ALST = [0, 0, 0, 0, 0, 0, 0], ALSCI = 0, alArmed = false;
 
 function alPrice(sym, cls, avg) {                       // giá thị trường tự động cho cổ phiếu/ETF có trong dữ liệu app
@@ -1421,6 +1421,8 @@ function vMore() {
     <input id="cap" type="number" inputmode="numeric" value="${S.capital || ""}" placeholder="0"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
     <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
     <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
+    <div class="row" style="margin-top:8px"><button class="btn sec sm" id="bk-dl">Tải file sao lưu (.json)</button><button class="btn sec sm" id="bk-last">Khôi phục bản tự lưu gần nhất</button></div>
+    <p class="sm mu">${esc(safeInfo())}</p>
     <textarea id="bk-t" rows="4" style="margin-top:8px;display:none" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục lần nữa"></textarea><div id="bk-m" class="sm mu"></div></div>
     <div class="card"><b>Dữ liệu</b><p class="sm mu">Giá phiên ${esc(D.price_date || "?")} · dữ liệu tạo lúc ${esc(D.generated || "?")}${D.mode === "intraday" ? " (giá tạm tính trong phiên)" : ""}.
     Máy chủ cập nhật mỗi giờ từ 9:05 đến 15:05 (giờ Việt Nam, thứ Hai–thứ Sáu) cùng lượt 8:40 và 15:40. Mỗi lần bấm nút dưới đây, app tải bản dữ liệu mới nhất và giá trực tiếp của các mã bạn đang giữ.</p>
@@ -1429,7 +1431,7 @@ function vMore() {
 }
 function render() {
   if (!D || !M) return;
-  const v = draft ? vForm() : tab === "buy" ? vBuy() : tab === "tech" ? vTech() : tab === "flt" ? vFilter() : tab === "pf" ? vPfTabs() : tab === "find" ? vFind() : vMore();
+  const v = (safeNote ? `<div class="card" style="border-color:#2f8f4e"><b>Đã khôi phục dữ liệu</b><p class="sm mu">${esc(safeNote)}</p></div>` : "") + (draft ? vForm() : tab === "buy" ? vBuy() : tab === "tech" ? vTech() : tab === "flt" ? vFilter() : tab === "pf" ? vPfTabs() : tab === "find" ? vFind() : vMore());
   $("#main").innerHTML = v;
   document.querySelectorAll("nav button").forEach(b => b.classList.toggle("on", b.dataset.t === tab && !draft));
   bind();
@@ -1521,6 +1523,20 @@ function bind() {
       try { await navigator.clipboard.writeText(t); $("#bk-m").textContent = "Đã sao chép. Dán vào Ghi chú hoặc tin nhắn cho chính bạn."; }
       catch (e) { const ta = $("#bk-t"); ta.style.display = "block"; ta.value = t; ta.select(); $("#bk-m").textContent = "Hãy chọn và sao chép văn bản trên."; }
     };
+    $("#bk-dl").onclick = () => {
+      try {
+        const blob = new Blob([JSON.stringify({...S, aladin: AL}, null, 1)], {type: "application/json"}), a = document.createElement("a");
+        a.href = URL.createObjectURL(blob); a.download = "vn-invest-sao-luu-" + today() + ".json"; document.body.appendChild(a); a.click(); a.remove();
+        try { localStorage.setItem(SAFE + ".dl", String(Date.now())); } catch (e) {}
+        $("#bk-m").textContent = "Đã tải file sao lưu (xem trong thư mục Tải xuống).";
+      } catch (e) { $("#bk-m").textContent = "Không tải được file; hãy dùng Sao chép bản sao lưu."; }
+    };
+    $("#bk-last").onclick = () => {
+      let rec = null; try { rec = JSON.parse(localStorage.getItem(SAFE)); } catch (e) {}
+      const r = rec && rec.lastData;
+      if (!r) { $("#bk-m").textContent = "Chưa có bản tự lưu nào có dữ liệu trên trình duyệt này."; return; }
+      if (confirm("Thay dữ liệu hiện tại bằng bản tự lưu lúc " + new Date(r.t).toLocaleString("vi-VN") + "?")) { safeRestore(r); render(); }
+    };
     $("#rs").onclick = () => {
       const ta = $("#bk-t");
       if (ta.style.display === "none") { ta.style.display = "block"; ta.focus(); return; }
@@ -1543,6 +1559,58 @@ function bind() {
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; draft = null; render(); scrollTo(0, 0); });
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* ---------- lưới an toàn: tự lưu thêm một bản (localStorage + IndexedDB), không bao giờ ghi đè bản có dữ liệu bằng bản rỗng ---------- */
+const SAFE = "vninvest.safe.v1";
+let safeNote = "";
+const userHas = (s, a) => !!(s && ((s.positions || []).length || (s.flows || []).length || s.capSet || +s.capital)) || !!(a && (a.trades || []).length);
+function idbDo(mode, fn) {
+  return new Promise(res => {
+    try {
+      const rq = indexedDB.open("vninvest", 1);
+      rq.onupgradeneeded = () => rq.result.createObjectStore("kv");
+      rq.onerror = () => res(null);
+      rq.onsuccess = () => { try { const tx = rq.result.transaction("kv", mode), r = fn(tx.objectStore("kv")); tx.oncomplete = () => res(r && r.result !== undefined ? r.result : null); tx.onerror = () => res(null); } catch (e) { res(null); } };
+    } catch (e) { res(null); }
+  });
+}
+function safeWrite() {
+  try {
+    let a = null; try { a = AL; } catch (e) {}
+    const snap = {t: Date.now(), S: JSON.parse(JSON.stringify(S)), AL: a ? JSON.parse(JSON.stringify(a)) : null};
+    let prev = null; try { prev = JSON.parse(localStorage.getItem(SAFE)); } catch (e) {}
+    const lastData = userHas(snap.S, snap.AL) ? snap : (prev && prev.lastData) || null;
+    const rec = {latest: snap, lastData};
+    try { localStorage.setItem(SAFE, JSON.stringify(rec)); } catch (e) {}
+    idbDo("readwrite", st => st.put(rec, "rec"));
+  } catch (e) {}
+}
+function safeRestore(r, only) {
+  if (r.S && only !== "al") { S = {capital: +r.S.capital || 0, capSet: !!r.S.capSet, positions: r.S.positions || [], flows: r.S.flows || []}; save(); }
+  if (r.AL && only !== "s") { AL = {...alEmpty(), ...r.AL}; alSave(); }
+}
+function safeInfo() {
+  let rec = null; try { rec = JSON.parse(localStorage.getItem(SAFE)); } catch (e) {}
+  const r = rec && rec.lastData; let dl = 0; try { dl = +localStorage.getItem(SAFE + ".dl") || 0; } catch (e) {}
+  return (r ? "Bản tự lưu gần nhất có dữ liệu: " + new Date(r.t).toLocaleString("vi-VN") + " (" + ((r.S && r.S.positions) || []).length + " vị thế)." : "Chưa có bản tự lưu có dữ liệu.")
+    + " Dữ liệu chỉ nằm trong trình duyệt/cửa sổ bạn đang dùng: mở app ở trình duyệt hoặc điện thoại khác sẽ thấy trống. " + (dl ? "Lần tải file sao lưu gần nhất: " + new Date(dl).toLocaleDateString("vi-VN") + "." : "Bạn chưa tải file sao lưu nào.");
+}
+(function safeBoot() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  let rec = null; try { rec = JSON.parse(localStorage.getItem(SAFE)); } catch (e) {}
+  const fix = r => {
+    if (!r || !r.latest) return false;
+    const lt = r.latest, sEmpty = !userHas(S, null), aEmpty = !(AL.trades || []).length;
+    const needS = sEmpty && userHas(lt.S, null), needA = aEmpty && lt.AL && (lt.AL.trades || []).length;
+    if (!needS && !needA) return false;
+    safeRestore(lt, needS && needA ? undefined : needS ? "s" : "al");
+    safeNote = "Phát hiện dữ liệu trong ô lưu chính bị mất; app đã tự khôi phục từ bản tự lưu lúc " + new Date(lt.t).toLocaleString("vi-VN") + ".";
+    return true;
+  };
+  if (rec) { fix(rec); return; }
+  if (userHas(S, AL)) { safeWrite(); return; }
+  idbDo("readonly", st => st.get("rec")).then(r => { if (fix(r)) render(); });
+})();
+
 refresh();
 </script>
 </body>
