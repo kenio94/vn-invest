@@ -572,6 +572,210 @@ function notesPanel(sym, nt) {
   });
   return h + links;
 }
+/* ---------- báo cáo kiểu chuyên gia: DuPont, chất lượng lợi nhuận, vốn lưu động, cấu trúc vốn, thuyết minh ---------- */
+const nrm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase();
+function expertReport(sym, b, nt) {
+  const L = b.p.length - 1, K = b.k, fin = FIN3.includes(b.sector), S = [], watch = [], ask = [];
+  const v = (k, i) => (K[k] && i >= 0 && K[k][i] != null) ? K[k][i] : null;
+  const ttm = (k, i) => { if (!K[k] || i < 3) return null; let t = 0; for (let j = i - 3; j <= i; j++) { if (K[k][j] == null) return null; t += K[k][j]; } return t; };
+  const eqP = i => v("equity_total", i) == null ? null : v("equity_total", i) - (v("nci", i) || 0);
+  const avg2 = f => { const a = f(L), c = f(L - 4); return a != null && c != null ? (a + c) / 2 : a; };
+  const avgEq = i => { const a = eqP(i), c = eqP(i - 4); return a != null && c != null ? (a + c) / 2 : a; };
+  const avgTA = i => { const a = v("total_assets", i), c = v("total_assets", i - 4); return a != null && c != null ? (a + c) / 2 : a; };
+  const sec = t => { const o = {t, i: []}; S.push(o); return (k, x) => o.i.push({k, t: x}); };
+  const score = {g: null, r: null, q: null, s: null};
+  const rev = ttm("revenue", L), rev1 = ttm("revenue", L - 4), np = ttm("net_profit_parent", L), np1 = ttm("net_profit_parent", L - 4);
+  const gp = ttm("gross_profit", L), cfo = ttm("cfo", L), cap = ttm("capex", L);
+  const yoy = (a, c) => (a == null || c == null || c <= 0) ? null : a / c - 1;
+
+  // 1. tăng trưởng
+  {
+    const a = sec("1. Tăng trưởng: có bền và có tăng tốc không?");
+    const seq = (k) => [3, 2, 1, 0].map(j => yoy(v(k, L - j), v(k, L - j - 4)));
+    const fmt = s => s.map(x => x == null ? "–" : (x >= 0 ? "+" : "") + n0(x * 100) + "%").join(" → ");
+    const sr = seq("revenue"), sn = seq("net_profit_parent");
+    if (!fin && sr.some(x => x != null)) a("info", `Doanh thu tăng so với cùng kỳ qua 4 quý gần nhất: ${fmt(sr)}.`);
+    if (sn.some(x => x != null)) a("info", `Lợi nhuận sau thuế công ty mẹ so với cùng kỳ: ${fmt(sn)}.`);
+    const last = sn[3], first = sn[0];
+    if (last != null && first != null) a(last > first + 0.1 ? "ok" : last < first - 0.15 ? "warn" : "info", last > first + 0.1 ? "Tốc độ tăng lợi nhuận đang tăng tốc so với 3 quý trước." : last < first - 0.15 ? "Tốc độ tăng lợi nhuận đang chậm lại so với 3 quý trước: cần xem nguyên nhân là chu kỳ, nền so sánh cao hay biên giảm." : "Tốc độ tăng lợi nhuận tương đối ổn định giữa các quý.");
+    const gn = yoy(np, np1), gr = yoy(rev, rev1);
+    if (!fin && gn != null && gr != null) {
+      const d = gn - gr;
+      a(d > 0.1 ? "ok" : d < -0.1 ? "warn" : "info", d > 0.1 ? `Lợi nhuận tăng nhanh hơn doanh thu ${n0(d * 100)} điểm %: đòn bẩy hoạt động tốt, biên đang mở rộng.` : d < -0.1 ? `Lợi nhuận tăng chậm hơn doanh thu ${n0(-d * 100)} điểm %: chi phí đang ăn vào biên.` : "Lợi nhuận và doanh thu tăng cùng nhịp.");
+    }
+    score.g = gn == null ? null : gn >= 0.15 ? 2 : gn >= 0 ? 1 : 0;
+  }
+  // 2. DuPont
+  {
+    const a = sec(fin ? "2. Sinh lời: ROE, ROA và đòn bẩy" : "2. Sinh lời: ROE đến từ đâu? (phân rã DuPont)");
+    const E = avgEq(L), A = avgTA(L);
+    if (np != null && E > 0 && A > 0) {
+      const roe = np / E, roa = np / A, em = A / E;
+      score.r = roe >= 0.15 ? 2 : roe >= 0.1 ? 1 : 0;
+      if (fin) {
+        a(roe >= 0.15 ? "ok" : roe >= 0.1 ? "info" : "warn", `ROE ${pc(roe)} = ROA ${pc(roa)} × đòn bẩy tài sản/vốn chủ ${n1(em)} lần (vốn chủ công ty mẹ bình quân đầu và cuối kỳ 12 tháng).`);
+      } else if (rev > 0) {
+        const nm = np / rev, at = rev / A;
+        let txt = `ROE ${pc(roe)} = biên ròng ${pc(nm)} × vòng quay tài sản ${n1(at)} lần × đòn bẩy ${n1(em)} lần.`;
+        const np0 = ttm("net_profit_parent", L - 4), rv0 = ttm("revenue", L - 4);
+        const E0 = avgEq(L - 4), A0 = avgTA(L - 4);
+        let drv = "";
+        if (np0 > 0 && rv0 > 0 && E0 > 0 && A0 > 0) {
+          const roe0 = np0 / E0, c = [["biên ròng", Math.log(nm / (np0 / rv0))], ["vòng quay tài sản", Math.log(at / (rv0 / A0))], ["đòn bẩy", Math.log(em / (A0 / E0))]].sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]))[0];
+          txt += ` Cùng kỳ năm trước ROE ${pc(roe0)}; ROE ${roe >= roe0 ? "tăng" : "giảm"} chủ yếu nhờ ${c[1] >= 0 ? "tăng" : "giảm"} ${c[0]}.`;
+          drv = c[0];
+        }
+        a(roe >= 0.15 ? "ok" : roe >= 0.1 ? "info" : "warn", txt);
+        if (em > 3.5 && roe > 0.12) a("warn", `ROE cao nhờ đòn bẩy lớn (${n1(em)} lần): lợi nhuận nhạy với lãi suất và chu kỳ hơn mức ROE gợi ý.`);
+        else if (nm >= 0.12 && roe >= 0.12) a("ok", "ROE dựa chủ yếu vào biên lợi nhuận cao chứ không phải đòn bẩy: chất lượng sinh lời tốt hơn.");
+        if (drv === "đòn bẩy" && roe > 0) a("info", "Lưu ý: ROE biến động chủ yếu do đòn bẩy, nên hỏi thêm nợ tăng để làm gì.");
+      }
+    } else a("info", "Chưa đủ số liệu 5 mốc quý để tính ROE và phân rã DuPont.");
+  }
+  // 3. chất lượng lợi nhuận
+  if (!fin) {
+    const a = sec("3. Chất lượng lợi nhuận: có ra tiền thật không?");
+    if (cfo != null && np > 0) {
+      const r = cfo / np, A = avgTA(L), acc = A ? (np - cfo) / A : null;
+      score.q = r >= 0.8 ? 2 : r >= 0.3 ? 1 : 0;
+      a(r >= 0.8 ? "ok" : r >= 0.3 ? "warn" : "bad", `Dòng tiền kinh doanh 12 tháng ${money(cfo * 1e9)} = ${n1(r)} lần lợi nhuận.`);
+      if (acc != null) a(acc > 0.1 ? "bad" : acc > 0.05 ? "warn" : "ok", `Chỉ số dồn tích (lợi nhuận − dòng tiền kinh doanh) / tài sản bình quân = ${pc(acc)}: ${acc > 0.1 ? "lợi nhuận kế toán vượt xa tiền thu về, rủi ro chất lượng lợi nhuận" : acc > 0.05 ? "hơi cao, nên theo dõi" : "thấp, lợi nhuận được tiền hỗ trợ"}.`);
+      if (cap != null) { const f = cfo + cap; a(f > 0 ? "ok" : "warn", `Dòng tiền tự do ${f >= 0 ? "" : "âm "}${money(Math.abs(f) * 1e9)}${f > 0 ? `, bằng ${n1(f / np)} lần lợi nhuận: có thể chi cổ tức hoặc giảm nợ` : ": doanh nghiệp đang đầu tư vượt dòng tiền, cần vay hoặc phát hành thêm để tài trợ"}.`); }
+      const neg = [0, 1, 2, 3].filter(i => v("cfo", L - i) != null && v("cfo", L - i) < 0).length;
+      if (neg >= 2) a("bad", `${neg}/4 quý gần nhất dòng tiền kinh doanh âm.`);
+      if (r < 0.5) { watch.push("Dòng tiền kinh doanh quay lại ≥ 0,8 lần lợi nhuận"); ask.push("Vì sao lợi nhuận không chuyển thành tiền: tiền bị giữ ở phải thu, hàng tồn kho hay chi phí trả trước?"); }
+    } else a("info", "Chưa đủ số liệu dòng tiền 4 quý hoặc lợi nhuận không dương nên không đánh giá chất lượng lợi nhuận.");
+  }
+  // 4. vốn lưu động
+  if (!fin) {
+    const a = sec("4. Vốn lưu động: tiền có bị kẹt không?");
+    const rc = v("receivables", L), rc0 = v("receivables", L - 4), iv = v("inventory", L), iv0 = v("inventory", L - 4);
+    const cg = rev != null && gp != null ? rev - gp : null, cg1 = rev1 != null && ttm("gross_profit", L - 4) != null ? rev1 - ttm("gross_profit", L - 4) : null;
+    if (rc != null && rev > 0) {
+      const d = rc / rev * 365, d0 = rc0 != null && rev1 > 0 ? rc0 / rev1 * 365 : null;
+      const ch = d0 == null ? 0 : d - d0;
+      a(ch > 15 ? "warn" : "info", `Số ngày thu tiền (phải thu / doanh thu × 365) ${n0(d)} ngày${d0 != null ? `, cùng kỳ ${n0(d0)} ngày (${ch >= 0 ? "+" : ""}${n0(ch)} ngày)` : ""}.${ch > 15 ? " Thu tiền chậm lại đáng kể." : ""}`);
+      if (ch > 15) { watch.push("Số ngày thu tiền quay lại mức cùng kỳ"); ask.push("Phải thu tăng nhanh đến từ khách hàng nào, có quá hạn hoặc bên liên quan không (xem thuyết minh phải thu)?"); }
+    }
+    if (iv != null && cg > 0) {
+      const d = iv / cg * 365, d0 = iv0 != null && cg1 > 0 ? iv0 / cg1 * 365 : null;
+      const ch = d0 == null ? 0 : d - d0;
+      a(ch > 20 ? "warn" : "info", `Số ngày tồn kho (tồn kho / giá vốn × 365) ${n0(d)} ngày${d0 != null ? `, cùng kỳ ${n0(d0)} ngày (${ch >= 0 ? "+" : ""}${n0(ch)} ngày)` : ""}.${ch > 20 ? " Hàng nằm kho lâu hơn: kiểm tra dự phòng giảm giá và giá bán." : ""}`);
+      if (ch > 20) { watch.push("Số ngày tồn kho giảm trở lại"); ask.push("Tồn kho tăng là chủ động tích trữ hay hàng bán chậm; dự phòng giảm giá đã đủ chưa?"); }
+    }
+    if (!S[S.length - 1].i.length) a("info", "Không có số liệu phải thu/tồn kho phù hợp với ngành này.");
+    else a("info", "Chưa có số liệu phải trả người bán nên chưa tính được chu kỳ chuyển đổi tiền mặt đầy đủ; số ngày thu tiền và số ngày tồn kho là phần chính.");
+  }
+  // 5. cấu trúc vốn
+  {
+    const a = sec(fin ? "5. Cấu trúc vốn và quy mô" : "5. Cấu trúc vốn và thanh khoản");
+    const eq = v("equity_total", L), ta = v("total_assets", L), tl = v("total_liab", L);
+    if (!fin) {
+      const debt = (v("st_debt", L) || 0) + (v("lt_debt", L) || 0), cash = (v("cash", L) || 0) + (v("st_invest", L) || 0), nd = debt - cash;
+      const pre = ttm("pretax_profit", L), ie = ttm("interest_expense", L), ebit = pre != null && ie != null ? pre + ie : null;
+      if (eq > 0 && (K.st_debt || K.lt_debt)) {
+        a(debt / eq <= 0.5 ? "ok" : debt / eq <= 1.2 ? "warn" : "bad", `Nợ vay ${money(debt * 1e9)} (${n1(debt / eq)} lần vốn chủ), tiền và đầu tư ngắn hạn ${money(cash * 1e9)}; ${nd <= 0 ? "vị thế tiền ròng dương" : `nợ vay ròng ${money(nd * 1e9)}`}.`);
+        score.s = debt / eq <= 0.5 ? 2 : debt / eq <= 1.2 ? 1 : 0;
+      }
+      if (nd > 0 && ebit > 0) { const r = nd / ebit; a(r > 4 ? "bad" : r > 2.5 ? "warn" : "ok", `Nợ vay ròng bằng ${n1(r)} năm lợi nhuận trước lãi và thuế (xấp xỉ EBIT, chưa cộng khấu hao): ${r > 4 ? "gánh nợ nặng" : r > 2.5 ? "cần theo dõi" : "ở mức an toàn"}.`); }
+      if (ie != null && ie > 0 && ebit != null) { const icr = ebit / ie; a(icr >= 4 ? "ok" : icr >= 2 ? "warn" : "bad", `Khả năng trả lãi ${n1(icr)} lần.`); }
+      const ca = v("current_assets", L), cl = v("current_liab", L), iv = v("inventory", L) || 0;
+      if (ca != null && cl > 0) a(ca / cl >= 1.5 ? "ok" : ca / cl >= 1 ? "warn" : "bad", `Thanh toán hiện hành ${n1(ca / cl)} lần, thanh toán nhanh ${n1((ca - iv) / cl)} lần.`);
+      const sd = v("st_debt", L);
+      if (sd > 0) a(cash >= sd ? "ok" : cash >= sd * 0.5 ? "info" : "warn", `Tiền và đầu tư ngắn hạn ${cash >= sd ? "đủ" : "chưa đủ"} trả vay ngắn hạn (${money(cash * 1e9)} so với ${money(sd * 1e9)}).`);
+      if (nd > 0 && (ebit == null || ebit <= 0)) { watch.push("Lợi nhuận hoạt động đủ phủ lãi vay"); }
+    } else if (eq > 0 && ta) {
+      const g = yoy(eq, v("equity_total", L - 4)), ga = yoy(ta, v("total_assets", L - 4));
+      a("info", `Tài sản ${money(ta * 1e9)}, vốn chủ ${money(eq * 1e9)} (đòn bẩy ${n1(ta / eq)} lần).`);
+      if (g != null && ga != null) a(ga > g + 0.1 ? "warn" : "info", `Tài sản tăng ${pc(ga)} trong khi vốn chủ tăng ${pc(g)}${ga > g + 0.1 ? ": tài sản tăng nhanh hơn vốn, đòn bẩy đang tăng, cần xem hệ số an toàn vốn (CAR)" : ""}.`);
+      a("info", "Chưa có dữ liệu nợ xấu, CAR, NIM, CASA, chi phí dự phòng. Với ngân hàng, đây là các chỉ tiêu chính nên cần đọc thêm trong thuyết minh và báo cáo thường niên.");
+      score.s = 1;
+    }
+  }
+  // 6. thuyết minh
+  {
+    const a = sec("6. Đọc thuyết minh BCTC");
+    if (!nt) a("info", "Chưa có tóm tắt thuyết minh cho mã này. Nên mở file BCTC gốc và đọc các mục phải thu, hàng tồn kho, xây dựng cơ bản dở dang, vay, các bên liên quan, dự phòng và sự kiện sau ngày kết thúc kỳ.");
+    else {
+      (nt.flags || []).forEach(f => a(f.k === "bad" ? "bad" : f.k === "ok" ? "ok" : f.k === "warn" ? "warn" : "info", f.t));
+      (nt.topics || []).forEach(t => {
+        const rows = (t.rows || []).filter(r => r && r.c != null);
+        if (!rows.length) return;
+        const isTot = r => /^(tong|cong)\b/.test(nrm(r.l));
+        const tot = rows.find(isTot), parts = rows.filter(r => !isTot(r));
+        const total = tot ? tot.c : parts.reduce((s, r) => s + r.c, 0);
+        if (!(total > 0) || !parts.length) return;
+        const top = [...parts].sort((x, y) => y.c - x.c)[0], share = top.c / total;
+        const inc = parts.filter(r => r.p > 0).map(r => ({r, d: r.c - r.p})).sort((x, y) => y.d - x.d)[0];
+        let txt = `${t.title}: tổng ${n1(total)} tỷ; khoản lớn nhất "${top.l}" ${n1(top.c)} tỷ (${pc(share)} tổng)`;
+        if (inc && inc.d > 0 && inc.r.l !== top.l) txt += `; tăng mạnh nhất "${inc.r.l}" +${n1(inc.d)} tỷ so với đầu năm`;
+        a(share > 0.6 && parts.length > 1 ? "warn" : "info", txt + (share > 0.6 && parts.length > 1 ? ". Tập trung cao vào một khoản." : "."));
+      });
+      if (!S[S.length - 1].i.length) a("info", "File thuyết minh đã đọc nhưng chưa trích được mục nào có số liệu đáng tin (số OCR không qua kiểm tra). Hãy mở file gốc.");
+      else S[S.length - 1].i.push({k: "info", t: "Phần này là trích xuất tự động, số từ OCR có thể sai vài chữ số: nên đối chiếu với file gốc trước khi dùng."});
+    }
+  }
+  // 7. định giá
+  {
+    const e = F && F.s && F.s[sym];
+    if (e) {
+      const idx = {}; F.keys.forEach((k, i) => idx[k] = i);
+      const g = k => e.v[idx[k]];
+      const pe = g("pe"), pb = g("pb"), roe = g("roe"), a = sec("7. Định giá so với chất lượng");
+      if (pe != null) a(pe > 0 && pe < 12 ? "ok" : pe > 22 ? "warn" : "info", `P/E ${n1(pe)}${g("peg") != null ? `, PEG ${n1(g("peg"))}` : ""}.`);
+      if (pb != null && roe != null && roe > 0) {
+        const j = (roe - 0.05) / (0.12 - 0.05);
+        a(j > 0 && pb > j * 1.3 ? "warn" : pb < j * 0.8 ? "ok" : "info", `P/B ${n1(pb)} so với P/B hợp lý theo ROE ${n1(j)} (mô hình P/B = (ROE − g)/(r − g), giả định chi phí vốn 12% và tăng trưởng dài hạn 5%, chỉ để tham chiếu): ${pb > j * 1.3 ? "giá đang trả trước cho kỳ vọng cao hơn ROE hiện tại" : pb < j * 0.8 ? "giá thấp hơn mức ROE hiện tại biện minh" : "gần mức hợp lý"}.`);
+      }
+      if (!S[S.length - 1].i.length) S.pop();
+    }
+  }
+  // kết luận
+  const vals = Object.values(score).filter(x => x != null), tot = vals.reduce((s, x) => s + x, 0), mx = vals.length * 2;
+  const ratio = mx ? tot / mx : null;
+  const verdict = ratio == null ? ["info", "Chưa đủ số liệu để kết luận", ""] : ratio >= 0.75 ? ["ok", "Nền tảng tài chính tốt", "Tăng trưởng, sinh lời, chất lượng lợi nhuận và bảng cân đối đa số đều đạt. Có thể đưa vào danh sách ưu tiên, rồi mới xét điểm vào theo kỹ thuật."] : ratio >= 0.45 ? ["warn", "Trung bình, cần soi kỹ", "Có điểm mạnh nhưng còn một vài điểm yếu. Cần giải quyết các câu hỏi bên dưới trước khi tăng tỷ trọng."] : ["bad", "Nền tảng yếu, thận trọng", "Nhiều chỉ tiêu cốt lõi chưa đạt. Không nên mua chỉ vì tín hiệu kỹ thuật."];
+  return {S, verdict, score, watch, ask, ratio};
+}
+function expertHtml(sym, b, nt) {
+  const r = expertReport(sym, b, nt), mk = k => k === "ok" ? "✓" : k === "bad" ? "✗" : k === "warn" ? "!" : "•", mc = k => k === "ok" ? "ok" : k === "bad" ? "no" : "na";
+  const sl = {g: "Tăng trưởng", r: "Sinh lời", q: "Chất lượng LN", s: "Bảng cân đối"};
+  const sc = Object.entries(r.score).filter(([, x]) => x != null).map(([k, x]) => `<span class="tag ${x === 2 ? "" : x === 1 ? "wait" : "urgent"}">${sl[k]}: ${x === 2 ? "tốt" : x === 1 ? "vừa" : "yếu"}</span>`).join(" ");
+  let h = `<div class="act" style="border-left-color:var(--${r.verdict[0] === "ok" ? "up" : r.verdict[0] === "bad" ? "dn" : "wn"})"><div class="ah"><b>Kết luận của bộ quy tắc: ${esc(r.verdict[1])}</b></div><div class="sub" style="margin:6px 0">${sc}</div><div class="at">${esc(r.verdict[2])}</div></div>`;
+  r.S.forEach(s => { h += `<div class="hd"><b>${esc(s.t)}</b></div>` + s.i.map(f => `<div class="fd ${f.k}"><span class="mk ${mc(f.k)}">${mk(f.k)}</span><span>${esc(f.t)}</span></div>`).join(""); });
+  if (r.watch.length || r.ask.length) h += `<div class="hd"><b>Cần theo dõi và hỏi thêm</b></div>` + [...r.watch.map(x => "Theo dõi quý tới: " + x), ...r.ask.map(x => "Câu hỏi: " + x)].map(x => `<div class="fd info"><span class="mk na">•</span><span>${esc(x)}</span></div>`).join("");
+  return h + `<div class="note" style="margin-top:10px">Đây là bản đọc theo quy tắc cố định mô phỏng cách một nhà phân tích làm (tăng trưởng, DuPont, chất lượng lợi nhuận, vốn lưu động, cấu trúc vốn, thuyết minh), không phải mô hình AI và không phải khuyến nghị. Muốn bản phân tích diễn giải sâu hơn, bấm "Sao chép gói phân tích cho Claude" bên dưới rồi dán vào Claude.</div>`;
+}
+function analystPrompt(sym, b, nt) {
+  const m = M.s[sym] || {}, r = expertReport(sym, b, nt), lbl = i => b.p[i].replace(/^(\d{4})Q(\d)$/, "Q$2/$1");
+  const idx = b.p.slice(-8).map((p, i, a) => b.p.length - a.length + i);
+  let t = `Hãy đóng vai một chuyên gia phân tích tài chính cấp cao ở Phố Wall (ngành mua bán sell-side/buy-side nhiều năm kinh nghiệm), phân tích báo cáo tài chính của cổ phiếu ${sym} niêm yết ở Việt Nam bằng tiếng Việt.\n\n`;
+  t += `CÔNG TY: ${sym}${m.n ? " - " + m.n : ""}${m.ex ? " (" + m.ex + ")" : ""}; nhóm tính toán: ${({bank: "ngân hàng", sec: "công ty chứng khoán", ins: "bảo hiểm"})[b.sector] || "doanh nghiệp phi tài chính"}.\n`;
+  if (m.c) t += `Giá gần nhất: ${n0(m.c)} đồng (ngày ${m.d || "?"}).\n`;
+  t += `\nSỐ LIỆU THEO QUÝ (tỷ đồng, riêng EPS tính bằng đồng; quý cũ đến mới):\nKhoản mục | ${idx.map(lbl).join(" | ")}\n`;
+  Object.keys(b.k).forEach(k => { t += `${k} | ${idx.map(i => b.k[k][i] == null ? "-" : b.k[k][i]).join(" | ")}\n`; });
+  t += `(Giải thích khoản mục: revenue = doanh thu; gross_profit = lợi nhuận gộp; net_profit_parent = LNST công ty mẹ; cfo = dòng tiền kinh doanh; capex = mua sắm tài sản cố định (âm là chi); receivables = phải thu ngắn hạn; inventory = hàng tồn kho; st_debt/lt_debt = vay ngắn/dài hạn; nci = lợi ích cổ đông thiểu số.)\n`;
+  const e = F && F.s && F.s[sym];
+  if (e) { const ix = {}; F.keys.forEach((k, i) => ix[k] = i); t += `\nCHỈ SỐ ĐÃ TÍNH (kỳ ${e.p}): ` + ["pe", "pb", "roe", "roa", "gm", "nm", "current_ratio", "de", "net_debt_eq", "icr", "div_yield"].filter(k => e.v[ix[k]] != null).map(k => `${k}=${n1(e.v[ix[k]])}`).join(", ") + "\n"; }
+  t += `\nKẾT QUẢ ĐỌC THEO QUY TẮC CỦA APP (để đối chiếu, có thể sai):\n` + r.S.map(s => s.t + "\n" + s.i.map(f => "- " + f.t).join("\n")).join("\n") + "\n";
+  if (nt && (nt.topics || []).length) {
+    t += `\nTHUYẾT MINH BCTC ${nt.period || ""} (đọc tự động từ PDF, số OCR có thể sai):\n`;
+    (nt.flags || []).forEach(f => { t += `- Cảnh báo: ${f.t}\n`; });
+    nt.topics.forEach(x => { t += `* ${x.title}\n` + (x.rows || []).map(w => `  ${w.l}: cuối kỳ ${w.c}, đầu năm ${w.p == null ? "-" : w.p} (tỷ đồng)`).join("\n") + (x.text ? "\n  " + x.text : "") + "\n"; });
+  }
+  t += `\nYÊU CẦU PHÂN TÍCH (trình bày như báo cáo của nhà phân tích, có tiêu đề từng phần, nêu số liệu cụ thể):
+1. Luận điểm đầu tư tóm tắt trong 5 dòng và quan điểm: ưu tiên theo dõi / trung lập / tránh, kèm mức độ tin cậy.
+2. Chất lượng tăng trưởng: doanh thu và lợi nhuận, tính mùa vụ, biên lợi nhuận, động lực tăng trưởng và độ bền.
+3. Phân rã DuPont của ROE và nhận định ROE đến từ biên, vòng quay hay đòn bẩy.
+4. Chất lượng lợi nhuận: dòng tiền kinh doanh so với lợi nhuận, chỉ số dồn tích, dòng tiền tự do, các khoản bất thường.
+5. Vốn lưu động: số ngày thu tiền, tồn kho, nghĩa vụ phải trả, rủi ro kẹt vốn.
+6. Cấu trúc vốn và thanh khoản: nợ vay ròng, khả năng trả lãi, lịch đáo hạn nếu có, rủi ro tái cấp vốn.
+7. Đọc thuyết minh: phải thu quá hạn và dự phòng, giao dịch bên liên quan, xây dựng cơ bản dở dang, vay, sự kiện sau ngày kết thúc kỳ, chính sách kế toán có thể làm đẹp lợi nhuận. Chỉ rõ chỗ nào dữ liệu thiếu hoặc OCR đáng ngờ.
+8. Định giá tương đối và nội tại ở mức ước lượng, nêu rõ giả định.
+9. Ba kịch bản (tích cực, cơ sở, tiêu cực), các chất xúc tác và rủi ro chính.
+10. Danh sách 5 câu hỏi cần hỏi ban lãnh đạo và 5 chỉ tiêu cần theo dõi ở quý tới.
+Nguyên tắc: chỉ dựa trên số liệu ở trên, đánh dấu rõ mọi giả định hoặc phần suy luận, không bịa số, không đưa ra lời khuyên mua bán chắc chắn; kết luận chỉ mang tính phân tích tham khảo.`;
+  return t;
+}
 async function loadBctc(sym) {
   const box = $("#bc"); if (!box) return;
   box.innerHTML = '<div class="sm mu" style="padding:8px 0">Đang tải BCTC...</div>';
@@ -584,10 +788,22 @@ async function loadBctc(sym) {
     const {b, nt} = BC[sym];
     const fd = bctcAnalysis(b);
     const cnt = k => fd.filter(x => x.k === k).length;
-    if ($("#bc") && bopen === sym) $("#bc").innerHTML = `<div class="hd"><b>Phân tích BCTC · ${esc(sym)}</b><span class="sm"><span class="up">${cnt("ok")} tốt</span> · <span style="color:var(--wn)">${cnt("warn")} chú ý</span> · <span class="dn">${cnt("bad")} rủi ro</span></span></div>
-      <small class="mu">Tự động từ BCTC ${esc(b.p[b.p.length - 1].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))} (12 quý gần nhất). Quy tắc cố định, không phải khuyến nghị.</small>
-      ${fd.map(f => `<div class="fd ${f.k}"><span class="mk ${f.k === "ok" ? "ok" : f.k === "bad" ? "no" : "na"}">${f.k === "ok" ? "✓" : f.k === "bad" ? "✗" : f.k === "warn" ? "!" : "•"}</span><span>${esc(f.t)}</span></div>`).join("")}
+    if ($("#bc") && bopen === sym) {
+      let ex = "";
+      try { ex = expertHtml(sym, b, nt); } catch (e) { ex = '<div class="sm mu">Không dựng được bản phân tích chuyên gia cho mã này (thiếu số liệu).</div>'; }
+      $("#bc").innerHTML = `<div class="hd"><b>Phân tích chuyên gia · ${esc(sym)}</b><span class="sm mu">BCTC ${esc(b.p[b.p.length - 1].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))}</span></div>
+      ${ex}
+      <div class="row" style="margin:10px 0 4px"><button class="btn sm" id="cpq">Sao chép gói phân tích cho Claude</button></div>
+      <div id="cpq-m" class="sm mu"></div><textarea id="cpq-t" rows="6" style="display:none;margin-top:6px" readonly></textarea>
+      <details style="margin-top:8px"><summary>Điểm sáng và điểm yếu theo quy tắc (${cnt("ok")} tốt · ${cnt("warn")} chú ý · ${cnt("bad")} rủi ro)</summary>
+      ${fd.map(f => `<div class="fd ${f.k}"><span class="mk ${f.k === "ok" ? "ok" : f.k === "bad" ? "no" : "na"}">${f.k === "ok" ? "✓" : f.k === "bad" ? "✗" : f.k === "warn" ? "!" : "•"}</span><span>${esc(f.t)}</span></div>`).join("")}</details>
       <div class="hd"><b>Số liệu 8 quý</b></div>${bctcTable(b)}${notesPanel(sym, nt)}`;
+      $("#cpq").onclick = async () => {
+        const txt = analystPrompt(sym, b, nt), m = $("#cpq-m"), ta = $("#cpq-t");
+        try { await navigator.clipboard.writeText(txt); m.textContent = "Đã sao chép. Mở Claude, dán vào khung chat (có thể đính kèm file BCTC gốc) để nhận bản phân tích chi tiết."; ta.style.display = "none"; }
+        catch (e) { ta.value = txt; ta.style.display = "block"; ta.select(); m.textContent = "Không tự sao chép được: nội dung đã được chọn sẵn ở ô dưới, hãy chọn tất cả rồi sao chép."; }
+      };
+    }
     document.querySelectorAll("#bc .tws").forEach(x => { x.scrollLeft = x.scrollWidth; });
   } catch (e) {
     if ($("#bc")) $("#bc").innerHTML = `<div class="sm mu" style="padding:8px 0">Chưa có dữ liệu BCTC quý cho mã này (mã mới niêm yết, ngân hàng chưa có mẫu BCTC hoặc chưa đồng bộ).</div>`;

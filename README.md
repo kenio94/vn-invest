@@ -214,3 +214,7 @@ tests/
 ## Nạp / rút vốn theo ngày
 
 Danh mục → **Vốn**: ghi từng khoản nạp vốn, rút vốn (có ngày, số tiền, ghi chú) hoặc thu từ bán cổ phiếu/cổ tức (vào tiền mặt nhưng không tính là vốn). Vốn hiện tại = vốn ban đầu (tab Khác) + nạp − rút, và được dùng để tính khối lượng gợi ý, tỷ trọng. "Sổ tiền mặt theo ngày" cộng thêm tiền mua cổ phiếu theo ngày mua ở mục Cổ phiếu để ra tiền mặt cuối mỗi ngày. Dữ liệu nằm trên điện thoại và nằm trong bản sao lưu/khôi phục.
+
+## Phân tích BCTC kiểu chuyên gia
+
+Nút "Phân tích BCTC chi tiết" (tab Tra cứu hoặc thẻ khuyến nghị) giờ cho một báo cáo theo cấu trúc của nhà phân tích: kết luận chung và điểm từng nhóm; (1) tăng trưởng 4 quý và độ tăng tốc; (2) phân rã DuPont của ROE (biên × vòng quay × đòn bẩy) và nguyên nhân ROE đổi; (3) chất lượng lợi nhuận (dòng tiền/lợi nhuận, chỉ số dồn tích, dòng tiền tự do); (4) số ngày thu tiền và tồn kho; (5) cấu trúc vốn (nợ vay ròng, trả lãi, thanh khoản; ngân hàng có phần riêng); (6) đọc thuyết minh (mức tập trung của từng mục, cảnh báo); (7) định giá so với ROE (giả định chi phí vốn 12%, tăng trưởng 5%); kèm danh sách cần theo dõi và câu hỏi đặt ra. Tất cả là quy tắc cố định, không có mô hình AI chạy trong app. Nút **"Sao chép gói phân tích cho Claude"** tạo sẵn lời nhắc "đóng vai chuyên gia Phố Wall" kèm số liệu 8 quý, chỉ số, thuyết minh và 10 yêu cầu phân tích, để dán vào Claude lấy bản diễn giải sâu.
