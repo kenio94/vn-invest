@@ -174,6 +174,9 @@ def cmd_notes(db, a):
 
 def cmd_run(db, a):
     print(a.job, "->", jobs.JOBS[a.job](db))
+    r = db.execute("SELECT message FROM job_log WHERE job=? ORDER BY id DESC LIMIT 1", (a.job,)).fetchone()
+    if r:
+        print("  " + r["message"][:900])
 
 
 def cmd_serve(db, a):
