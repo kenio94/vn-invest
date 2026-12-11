@@ -121,6 +121,44 @@ class Bulk(unittest.TestCase):
         self.assertEqual(dbm.get_meta(db, "bulk_disabled"), jobs.today().isoformat())
 
 
+class Intraday(unittest.TestCase):
+    def setUp(self):
+        self.old = config.OUT_DIR
+        config.OUT_DIR = tempfile.mkdtemp()
+
+    def tearDown(self):
+        config.OUT_DIR = self.old
+
+    def test_intraday_registered(self):
+        self.assertIn("intraday", jobs.JOBS)
+
+    def test_intraday_writes_today_bar_without_fin_sync(self):
+        db = mkdb()
+        dbm.upsert_stocks(db, [dict(symbol=f"S{i:03d}", exchange="HOSE", name="x", industry="", sector="", type="STOCK") for i in range(80)])
+        prov = FakeBulk()
+        called = []
+        orig = jobs.sync_fin_bulk
+        jobs.sync_fin_bulk = lambda *a, **k: called.append(1) or (0, 0, [])
+        try:
+            jobs.job_intraday(db, prov)
+        finally:
+            jobs.sync_fin_bulk = orig
+        self.assertEqual(prov.calls, [jobs.today().isoformat()])
+        self.assertEqual(db.execute("SELECT COUNT(*) c FROM prices WHERE date=? AND symbol LIKE 'S%'", (jobs.today().isoformat(),)).fetchone()["c"], 80)
+        self.assertEqual(called, [])                                     # không tải BCTC trong lượt trong phiên
+        self.assertTrue(dbm.get_meta(db, "last_intraday_run"))
+
+    def test_intraday_holiday_does_not_fail(self):
+        db = mkdb()
+        dbm.upsert_stocks(db, [dict(symbol="S000", exchange="HOSE", name="x", industry="", sector="", type="STOCK")])
+        self.assertIn(jobs.job_intraday(db, FakeBulk(empty=True)), ("ok", "warn", "error"))
+
+    def test_intraday_with_mock_provider(self):
+        db = mkdb()
+        load_demo(db)
+        self.assertIn(jobs.job_intraday(db, MockProvider()), ("ok", "warn"))
+
+
 class Ops(unittest.TestCase):
     def test_backup_is_valid_sqlite_and_rotates(self):
         db = mkdb()

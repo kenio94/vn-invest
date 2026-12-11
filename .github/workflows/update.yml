@@ -4,10 +4,11 @@ on:
   schedule:
     - cron: "40 1 * * 1-5"    # 08:40 giờ Việt Nam (UTC+7), thứ Hai–thứ Sáu
     - cron: "40 8 * * 1-5"    # 15:40 giờ Việt Nam
+    - cron: "5 2-8 * * 1-5"   # 09:05, 10:05 … 15:05 giờ Việt Nam: cập nhật giá trong phiên mỗi giờ
   workflow_dispatch:
     inputs:
       mode:
-        description: "morning hoặc eod"
+        description: "morning, intraday hoặc eod"
         default: "eod"
       symbols:
         description: "Mã cần đọc thuyết minh BCTC ngay (cách nhau bằng dấu cách), ví dụ: HPG POW VCB"
@@ -37,7 +38,17 @@ jobs:
 
       - run: pip install -r requirements.txt
 
+      - name: Chọn chế độ
+        id: mode
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then m="${{ github.event.inputs.mode }}";
+          elif [ "${{ github.event.schedule }}" = "40 1 * * 1-5" ]; then m="morning";
+          elif [ "${{ github.event.schedule }}" = "5 2-8 * * 1-5" ]; then m="intraday";
+          else m="eod"; fi
+          echo "mode=${m:-eod}" >> "$GITHUB_OUTPUT"
+
       - name: Cài OCR tiếng Việt (đọc thuyết minh BCTC từ file PDF scan)
+        if: ${{ steps.mode.outputs.mode != 'intraday' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
 
       - name: Khôi phục CSDL (giá + BCTC đã lưu từ các lần chạy trước)
@@ -46,13 +57,6 @@ jobs:
           path: data/vninvest.db
           key: db-none
           restore-keys: db-
-
-      - name: Chọn chế độ
-        id: mode
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then m="${{ github.event.inputs.mode }}";
-          elif [ "${{ github.event.schedule }}" = "40 1 * * 1-5" ]; then m="morning"; else m="eod"; fi
-          echo "mode=${m:-eod}" >> "$GITHUB_OUTPUT"
 
       - name: Tải dữ liệu, sàng lọc TA → FA
         env:
@@ -72,7 +76,8 @@ jobs:
       - name: Gộp file nhật ký SQLite trước khi lưu
         run: python -c "import sqlite3;c=sqlite3.connect('data/vninvest.db');c.execute('PRAGMA wal_checkpoint(TRUNCATE)');c.close()"
 
-      - name: Lưu CSDL cho lần chạy sau
+      - name: Lưu CSDL cho lần chạy sau (bỏ qua lượt trong phiên vì nến tạm tính sẽ được ghi đè lúc chốt)
+        if: ${{ steps.mode.outputs.mode != 'intraday' }}
         uses: actions/cache/save@v4
         with:
           path: data/vninvest.db

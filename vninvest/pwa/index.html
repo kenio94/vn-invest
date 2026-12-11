@@ -116,6 +116,7 @@ details summary{cursor:pointer;color:var(--in);font-size:13.5px;margin-top:6px}
 table.bt{border-collapse:collapse;width:100%;font-size:12.5px;white-space:nowrap}table.bt th,table.bt td{padding:5px 7px;text-align:right;border-top:1px solid var(--bd)}
 table.bt th:first-child,table.bt td:first-child{text-align:left;position:sticky;left:0;background:var(--card)}table.bt th{color:var(--mu);font-weight:600}
 .tws{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.act{border:1px solid var(--bd);border-left:4px solid var(--ac);background:var(--card);border-radius:10px;padding:9px 11px;margin:10px 0}.act .ah{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.act .at{font-size:13.5px;margin-top:5px;line-height:1.45}
 .note{background:var(--bg);border-radius:8px;padding:8px 10px;color:var(--mu);font-size:12.5px;margin-top:8px}
 footer{color:var(--mu);font-size:12.5px;margin:22px 0}
 </style>
@@ -155,21 +156,74 @@ let S = load(), D = null, M = null, F = null, tab = "buy", draft = null, qsym = 
 let tsel = {g: "rsi", t: "rsi_os"}, tliq = true, tmax = 40, fsel = "hao", ftol = 0, fmax = 40;
 
 /* ---------- tải dữ liệu ---------- */
+const VNQ = "https://api-finfo.vndirect.com.vn/v4/stock_prices";
+let LQ = {}, LQT = "", LQN = 0;
+const vnNow = () => new Date(Date.now() + 7 * 36e5);
+function mktOpen() { const v = vnNow(), m = v.getUTCHours() * 60 + v.getUTCMinutes(), d = v.getUTCDay(); return d >= 1 && d <= 5 && m >= 540 && m <= 930; }
+function heldSyms() {                                 // mã cổ phiếu đang giữ (mục Cổ phiếu và nhật ký giao dịch Aladin)
+  const set = new Set(S.positions.map(p => p.symbol));
+  try { (AL.trades || []).forEach(t => { if (t.cls === "stock" || t.cls === "etf") set.add(t.sym); }); } catch (e) {}
+  return [...set].filter(x => M && M.s[x]);
+}
+function applyLive() {                                // ghi giá trực tiếp đè lên giá chốt phiên của đúng các mã đang giữ
+  Object.entries(LQ).forEach(([sym, q]) => {
+    const m = M && M.s[sym];
+    if (!m || !(q.c > 0) || q.date < (m.d || "")) return;
+    m.c = q.c; if (q.ref > 0) m.p = q.c / q.ref - 1; m.d = q.date; m.live = q.at;
+  });
+}
+async function liveQuotes() {
+  const syms = heldSyms();
+  LQN = 0;
+  if (!syms.length) return 0;
+  const from = new Date(Date.now() + 7 * 36e5 - 7 * 864e5).toISOString().slice(0, 10);
+  await Promise.all(syms.map(async sym => {
+    try {
+      const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 9000);
+      const r = await fetch(`${VNQ}?q=${encodeURIComponent("code:" + sym + "~date:gte:" + from)}&sort=date:desc&size=1&_=${Date.now()}`, {signal: ctl.signal, cache: "no-store"});
+      clearTimeout(to);
+      const d = ((await r.json()).data || [])[0];
+      if (!d || !(d.close > 0)) return;
+      const base = M.s[sym].c;                        // API trả giá theo nghìn đồng: chọn hệ số gần giá đã biết nhất
+      const k = Math.abs(Math.log(d.close * 1000 / base)) < Math.abs(Math.log(d.close / base)) ? 1000 : 1;
+      LQ[sym] = {c: d.close * k, ref: (d.basicPrice || 0) * k, date: String(d.date).slice(0, 10), at: (d.time || "").slice(0, 5)};
+      LQN++;
+    } catch (e) { /* mạng lỗi: giữ giá đã có */ }
+  }));
+  if (LQN) { applyLive(); LQT = vnNow().toISOString().slice(11, 19); }
+  return LQN;
+}
+function setSub() {
+  const age = D.price_date ? Math.round((Date.now() - Date.parse(D.price_date)) / 864e5) : null;
+  $("#sub").textContent = "Giá phiên " + (D.price_date || "?") + " · tạo " + (D.generated || "") + (D.mode === "intraday" ? " (trong phiên)" : "")
+    + (LQT ? " · giá trực tiếp " + LQT : "") + (age > 4 ? " ⚠ dữ liệu cũ" : "");
+}
 async function refresh() {
   $("#sub").textContent = "Đang tải dữ liệu…";
   try {
-    const [d, s, f] = await Promise.all([fetch("data.json", {cache: "no-cache"}).then(r => r.json()),
-                                         fetch("stocks.json", {cache: "no-cache"}).then(r => r.json()),
-                                         fetch("fund.json", {cache: "no-cache"}).then(r => r.json()).catch(() => ({keys: [], s: {}}))]);
-    D = d; M = s; F = f;
+    const q = "?t=" + Date.now();
+    const [d, s, f] = await Promise.all([fetch("data.json" + q, {cache: "no-store"}).then(r => r.json()),
+                                         fetch("stocks.json" + q, {cache: "no-store"}).then(r => r.json()),
+                                         fetch("fund.json" + q, {cache: "no-store"}).then(r => r.json()).catch(() => ({keys: [], s: {}}))]);
+    D = d; M = s; F = f; applyLive();
   } catch (e) {
     $("#sub").textContent = "Không tải được dữ liệu (kiểm tra mạng)";
-    if (!D) { $("#main").innerHTML = '<div class="empty">Chưa có dữ liệu. Hãy mở lại khi có mạng.</div>'; return; }
+    if (!D) { $("#main").innerHTML = '<div class="empty">Chưa có dữ liệu. Hãy mở lại khi có mạng.</div>'; return false; }
   }
-  const age = D.price_date ? Math.round((Date.now() - Date.parse(D.price_date)) / 864e5) : null;
-  $("#sub").textContent = "Giá phiên " + (D.price_date || "?") + " · tạo " + (D.generated || "") + (age > 4 ? " ⚠ dữ liệu cũ" : "");
+  setSub();
   render();
+  if (await liveQuotes()) { setSub(); if (!typing()) render(); }
+  return true;
 }
+const typing = () => draft || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "");
+let tick = 0;
+setInterval(() => {                                   // trong giờ giao dịch: giá mã đang giữ mỗi 2 phút, dữ liệu cả thị trường mỗi 10 phút
+  if (document.hidden || !D || !mktOpen()) return;
+  tick++;
+  if (tick % 5 === 0 && !typing()) refresh();
+  else liveQuotes().then(n => { if (n) { setSub(); if (!typing()) render(); } });
+}, 120000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D && mktOpen()) liveQuotes().then(n => { if (n) { setSub(); if (!typing()) render(); } }); });
 
 /* ---------- quản trị vốn & cảnh báo (cùng quy tắc với bản máy tính) ---------- */
 function sizeFor(entry, stop) {
@@ -264,6 +318,16 @@ function portfolio() {
   items.forEach(i => { if (i.mv != null) { tv += i.mv; cost += i.p.qty * i.p.cost; } });
   return {items, tv, cost, nav};
 }
+const fmtD = d => { const x = String(d).split("-"); return x.length === 3 ? x[2] + "/" + x[1] + "/" + x[0] : d; };
+function t2date(opened) {                             // T+2: cổ phiếu về tài khoản, bán được từ chiều ngày làm việc thứ 2 sau ngày mua (chưa tính ngày lễ)
+  const d = new Date(opened + "T00:00:00Z"); let n = 0;
+  while (n < 2) { d.setUTCDate(d.getUTCDate() + 1); if (d.getUTCDay() !== 0 && d.getUTCDay() !== 6) n++; }
+  return d.toISOString().slice(0, 10);
+}
+function t2note(opened) {
+  const t = t2date(opened), td = today();
+  return t > td ? `⏳ Cổ phiếu chưa về (T+2): bán được từ chiều ${fmtD(t)}` : t === td ? `Cổ phiếu về tài khoản hôm nay (T+2): bán được từ chiều nay` : `Đã bán được (T+2 từ ${fmtD(t)})`;
+}
 function vPf() {
   const {items, tv, cost, nav} = portfolio();
   const urgent = items.flatMap(i => i.ck.alerts.filter(a => a[0] === "KHẨN" || a[0] === "CHỐT LỜI").map(a => [i.p.symbol, ...a]));
@@ -271,6 +335,8 @@ function vPf() {
   let h = `<div class="kpi"><div><small>Giá trị cổ phiếu</small><b>${money(tv)}</b></div>
     <div><small>Lãi/lỗ chưa chốt</small><b class="${cls(pl)}">${pl > 0 ? "+" : ""}${money(pl)} (${cost ? pc(pl / cost, 1) : "–"})</b></div>
     <div><small>Vốn (tự nhập)</small><b>${money(nav)}</b></div><div><small>Tiền mặt ước tính</small><b>${money(nav - cost)}</b></div></div>`;
+  h += `<div class="row" style="justify-content:space-between;align-items:center"><span class="sm mu">${LQT ? "Giá trực tiếp lúc " + LQT + " (" + LQN + " mã)" : "Giá chốt phiên " + esc(D.price_date || "?")} · lãi/lỗ tính theo giá mới nhất</span><button class="btn sec sm" id="lq">Cập nhật giá</button></div>
+    ` + (urgent.length ? "" : "");
   if (urgent.length) h += `<div class="card"><b>Cần xử lý</b>` + urgent.map(([s, lv, k, t]) =>
     `<div class="alert"><span class="tag ${k}">${lv}</span><span><b>${esc(s)}</b>: ${esc(t)}</span></div>`).join("") + `</div>`;
   h += `<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Vị thế (${items.length})</h2><button class="btn sm" id="addp">+ Thêm</button></div>`;
@@ -279,8 +345,9 @@ function vPf() {
     const g = m ? m.c / p.cost - 1 : null;
     h += `<article class="card"><div class="head"><b class="sym">${esc(p.symbol)}</b>
       <span class="${cls(g)}" style="margin-left:auto;font-weight:700">${pc(g, 1)}</span></div>
-      <small class="mu">${n0(p.qty)} cp · vốn ${n0(p.cost)} · giá ${m ? n0(m.c) : "–"} ${m ? `(<span class="${cls(m.p)}">${pc(m.p, 1)}</span>)` : ""}
-      · lãi/lỗ ${m ? money(p.qty * (m.c - p.cost)) : "–"} · tỷ trọng ${m && nav ? n0(ck.w * 100) + "%" : "–"}</small>
+      <small class="mu">${p.opened ? "Mua " + esc(fmtD(p.opened)) + " · " : ""}${n0(p.qty)} cp · giá mua ${n0(p.cost)} · giá ${m ? n0(m.c) : "–"}${m && m.live ? ' <span title="Giá trực tiếp lúc ' + esc(m.live) + '" style="color:var(--up)">●</span>' : ""} ${m ? `(<span class="${cls(m.p)}">${pc(m.p, 1)}</span>)` : ""}
+      · lãi/lỗ ${m ? `<b class="${cls(m.c - p.cost)}">${money(p.qty * (m.c - p.cost))}</b>` : "–"} · tỷ trọng ${m && nav ? n0(ck.w * 100) + "%" : "–"}</small>
+      ${p.opened ? `<div class="sm mu">${t2note(p.opened)}</div>` : ""}
       ${m ? `<div class="sm mu">Cắt lỗ hiệu lực ${n0(ck.stop)}${ck.trailOn ? " (đang trailing)" : ""} · MA50 ${n0(m.ma50)} · MA200 ${n0(m.ma200)}${m.fa != null ? " · FA " + n0(m.fa * 100) + "%" : ""}</div>` : ""}
       ${ck.alerts.length ? ck.alerts.map(a => `<div class="alert"><span class="tag ${a[1]}">${a[0]}</span><span>${esc(a[2])}</span></div>`).join("")
         : `<div class="alert"><span class="tag">ổn</span><span>Chưa có cảnh báo: tiếp tục nắm giữ theo kế hoạch.</span></div>`}
@@ -292,10 +359,11 @@ function vForm() {
   const d = draft;
   return `<div class="card"><b>${d.id ? "Sửa vị thế" : "Thêm vị thế"}</b>
     <label>Mã cổ phiếu</label><input id="f-sym" value="${esc(d.symbol || "")}" autocapitalize="characters" autocomplete="off" placeholder="VD: FPT">
-    <div class="grid2"><div><label>Khối lượng (cp)</label><input id="f-qty" type="number" inputmode="numeric" value="${esc(d.qty || "")}"></div>
-    <div><label>Giá vốn (đồng/cp)</label><input id="f-cost" type="number" inputmode="decimal" value="${esc(d.cost || "")}"></div></div>
-    <div class="grid2"><div><label>Ngày mua</label><input id="f-open" type="date" value="${esc(d.opened || today())}"></div>
+    <div class="grid2"><div><label>Ngày mua</label><input id="f-open" type="date" max="${today()}" value="${esc(d.opened || today())}"></div>
+    <div><label>Khối lượng mua (cp)</label><input id="f-qty" type="number" inputmode="numeric" value="${esc(d.qty || "")}"></div></div>
+    <div class="grid2"><div><label>Giá mua (đồng/cp, VD 25500)</label><input id="f-cost" type="number" inputmode="decimal" value="${esc(d.cost || "")}"></div>
     <div><label>Cắt lỗ (tùy chọn)</label><input id="f-stop" type="number" inputmode="decimal" value="${esc(d.stop || "")}" placeholder="trống = −${n0(D.params.stop_max * 100)}%"></div></div>
+    <div id="f-px" class="sm mu" style="margin-top:6px"></div>
     <div id="f-err" class="dn sm" style="margin-top:6px"></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="f-ok">Lưu</button><button class="btn sec" id="f-no">Hủy</button></div></div>`;
 }
@@ -614,22 +682,75 @@ function techList() {
     .sort((a, b) => (sub.asc ? 1 : -1) * ((sub.k(a[1]) ?? 0) - (sub.k(b[1]) ?? 0)));
   return {grp, sub, rows, counts, total: all.length};
 }
+/* ---------- hướng dẫn hành động cho từng chỉ báo (theo tài liệu "Ngưỡng mua theo RSI, EMA20 và Price Action") ---------- */
+const VERD = {buy: ["Có thể mua", ""], watch: ["Theo dõi", "wait"], warn: ["Thận trọng", "warn"], avoid: ["Không mua đuổi", "urgent"], sell: ["Cân nhắc giảm", "urgent"]};
+const ACT = {
+  rsi_os: ["avoid", "Quá bán: không bắt dao rơi", "RSI < 30 chỉ cho biết giá đã giảm mạnh, chưa phải tín hiệu mua. Chờ nến đảo chiều xác nhận (búa, nhấn chìm tăng) và RSI quay lên trên 30. Nếu vẫn mua thì vị thế nhỏ, mục tiêu ngắn (EMA20/MA50). Đang giữ mà RSI dưới khoảng 40 và giá dưới EMA20 là xu hướng yếu: cân nhắc giảm hoặc cắt lỗ theo kế hoạch đặt từ trước. Với T+2, mua nhầm đáy giả sẽ không thoát được ngay."],
+  rsi_up30: ["warn", "Vừa thoát quá bán: chỉ mua thăm dò", "Hợp lý hơn so với đang quá bán nhưng vẫn là đánh ngược xu hướng. Cần nến đảo chiều xác nhận, vị thế nhỏ, mục tiêu ngắn về EMA20/MA50, cắt lỗ dưới đáy gần nhất. Nếu nhịp hồi thất bại, T+2 khiến bạn khó thoát trong 2 phiên đầu."],
+  rsi_str: ["buy", "Vùng mua tốt: RSI 50–70 (đẹp nhất 50–65)", "Động lượng đang tăng, cắt lỗ đặt gần EMA20 nên tỷ lệ lời/rủi ro tốt. Mua khi RSI đang tăng hoặc vừa vượt 50, giá giữ trên EMA20 dốc lên và có tín hiệu kích hoạt (vượt đỉnh 20 phiên kèm khối lượng > 1,5 lần, nhấn chìm tăng, búa tại hỗ trợ). Càng gần 70 càng không nên mua thêm. Đủ 3/3 lớp (xu hướng, động lượng, kích hoạt) thì vào đủ tỷ trọng dự kiến, 2/3 thì nửa tỷ trọng hoặc đưa vào theo dõi."],
+  rsi_ob: ["avoid", "Quá mua (RSI > 70): không mua đuổi", "Đây là quá mua, không phải quá bán: giá đã chạy nóng, không phải tín hiệu mua. Người mua mới phải đặt cắt lỗ xa (8–12%) và dễ gặp chốt lời; T+2 khiến bạn không bán được trong 2 phiên và biên độ ±7% sàn HOSE có thể làm lệnh cắt lỗ trượt giá. Ngoại lệ: vừa vượt đỉnh 20 phiên với khối lượng lớn, xu hướng rõ, đang ở phiên breakout thứ 1–2, và chỉ với vị thế nhỏ. Đang giữ: có thể giữ tiếp, dời cắt lỗ lên theo EMA20, không mua thêm."],
+  macd_up: ["watch", "Động lượng chuyển tăng: cần đồng thuận", "Tín hiệu sớm nhưng hay nhiễu khi giá đi ngang. Chỉ có giá trị khi giá đang trên EMA20 và RSI trong 50–70; đứng một mình thì chưa đủ để mua."],
+  macd_pos: ["watch", "MACD > 0, động lượng tăng", "Ủng hộ việc tiếp tục giữ hoặc mua ở nhịp chỉnh về EMA20. Không dùng riêng để mua đuổi khi RSI đã trên 70."],
+  macd_dn: ["warn", "Động lượng suy yếu", "Không mở vị thế mới. Đang giữ và đã có lãi: cân nhắc chốt một phần hoặc dời cắt lỗ lên sát EMA20. Đang giữ mà giá cũng thủng EMA20 thì làm theo kế hoạch cắt lỗ."],
+  ema20_up: ["watch", "Vừa lấy lại EMA20: chờ xác nhận", "Chờ thêm 1–2 phiên đóng cửa trên EMA20 và EMA20 dốc lên rồi mới vào. Có thể mua thăm dò, cắt lỗ dưới EMA20 hoặc dưới đáy gần nhất."],
+  ema20_hold: ["buy", "Xu hướng ngắn hạn tốt", "Điểm mua đẹp là nhịp hồi về cách EMA20 khoảng 3–5% rồi bật lên. Giá đã cao hơn EMA20 trên 8–10% thì đừng đuổi, chờ chỉnh. Cắt lỗ: hai phiên đóng cửa dưới EMA20 hoặc thủng đáy gần nhất."],
+  ema_align: ["buy", "Giá > EMA20 > EMA50: lớp xu hướng đạt", "Đây mới chỉ là lớp xu hướng. Cần thêm RSI 50–70 (động lượng) và một tín hiệu kích hoạt Price Action. Mã nằm ở cả ba tab, nhất là có \"Đỉnh đáy cao dần\", là nhóm mạnh nhất."],
+  ema20_dn: ["sell", "Thủng EMA20: xu hướng ngắn hạn xấu đi", "Không mua mới. Đang giữ: hai phiên đóng cửa dưới EMA20 hoặc thủng đáy gần nhất thì thực hiện cắt lỗ theo kế hoạch. Vì T+2, hãy đặt điểm dừng sớm chứ đừng đợi lỗ sâu."],
+  ma_align: ["buy", "Xu hướng trung-dài hạn tốt", "Làm bộ lọc nền: chỉ chọn mã đang xếp hàng đẹp. Vẫn cần RSI 50–70 và tín hiệu kích hoạt; không mua khi giá đã xa MA20."],
+  gc: ["watch", "Golden cross: tín hiệu chậm", "Giá thường đã đi một đoạn, không đuổi. Chờ nhịp chỉnh về EMA20/MA50 rồi bật mới vào."],
+  px_ma50up: ["watch", "Vừa lấy lại MA50", "Chờ xác nhận bằng khối lượng và RSI trên 50. Cắt lỗ dưới MA50."],
+  dc: ["sell", "Death cross: xu hướng trung hạn xấu", "Không mua mới. Đang giữ: xem lại luận điểm đầu tư, hạ tỷ trọng nếu giá dưới MA50 và EMA20."],
+  v2: ["watch", "Dòng tiền đột biến", "Có thể là mua mạnh hoặc xả hàng. Chỉ tích cực khi nến xanh, vượt đỉnh gần nhất và RSI chưa quá 70. Đã tăng nóng mà khối lượng nổ thì cẩn thận phiên đỉnh."],
+  v15: ["watch", "Khối lượng tăng mạnh", "Dùng để xác nhận cho tín hiệu khác (vượt đỉnh, nhấn chìm tăng). Đứng riêng chưa đủ để mua."],
+  h52: ["watch", "Sát đỉnh 52 tuần", "Chờ vượt đỉnh kèm khối lượng > 1,5 lần mới vào; mua sát đỉnh khi chưa vượt dễ bị bán chốt lời."],
+  brk: ["buy", "Phá nền giá: điểm kích hoạt", "Vào ở 1–2 phiên đầu, vị thế nhỏ, cắt lỗ dưới đỉnh cũ. Cần khối lượng > 1,5 lần trung bình."],
+  pb: ["buy", "Nhịp chỉnh về MA50", "Mua khi giá bật lên khỏi MA50 với nến xanh; cắt lỗ dưới MA50. Nếu thủng MA50 thì tín hiệu mất hiệu lực."],
+  rs: ["watch", "Mạnh hơn VN-Index", "Ưu tiên mã dẫn dắt thị trường trong danh sách chọn, nhưng vẫn cần điểm vào theo RSI/EMA20."],
+  pa_engulf: ["buy", "Nến nhấn chìm tăng: tín hiệu kích hoạt", "Tốt nhất khi xuất hiện tại hỗ trợ hoặc sau nhịp chỉnh về EMA20, kèm khối lượng. Cắt lỗ dưới đáy của nến."],
+  pa_hammer: ["buy", "Búa / pin bar tại hỗ trợ", "Có giá trị khi nằm ở vùng hỗ trợ. Chờ phiên sau xác nhận (đóng cửa trên thân nến) rồi vào, cắt lỗ dưới bóng nến."],
+  pa_marubozu: ["watch", "Nến xanh thân dài", "Lực mua mạnh nhưng nếu giá đã cách EMA20 trên 8–10% thì đừng đuổi, chờ nhịp chỉnh."],
+  pa_brk20: ["buy", "Vượt đỉnh 20 phiên", "Tín hiệu kích hoạt tốt khi khối lượng > 1,5 lần và RSI chưa quá 70. Vào phiên 1–2 đầu, cắt lỗ dưới đỉnh cũ."],
+  pa_support: ["buy", "Bật từ hỗ trợ 20 phiên", "Mua gần hỗ trợ có cắt lỗ chặt dưới đáy; nếu thủng hỗ trợ thì thoát ngay theo kế hoạch."],
+  pa_hhhl: ["buy", "Đỉnh đáy cao dần: cấu trúc tăng", "Cấu trúc xu hướng tốt nhất. Mã nằm ở nhiều tab cùng lúc (EMA20, RSI, Price Action) là nhóm đáng ưu tiên nhất."],
+  pa_gap: ["watch", "Gap tăng giữ vững", "Chỉ có ý nghĩa khi giá không lấp gap trong các phiên sau. Không mua đuổi ngay phiên gap."],
+  pa_inside: ["watch", "Inside bar: giá đang nén", "Chờ giá phá vỡ lên (đóng cửa trên đỉnh nến mẹ) rồi mới mua; đừng đoán hướng."],
+  pa_engulf_dn: ["sell", "Nhấn chìm giảm: cảnh báo", "Nhất là khi xuất hiện gần đỉnh. Không mua mới; đang giữ thì siết cắt lỗ hoặc chốt một phần."],
+  pa_shoot: ["sell", "Sao băng gần đỉnh: cảnh báo", "Lực bán xuất hiện ở vùng giá cao. Không mua mới; đang có lãi thì cân nhắc chốt một phần hoặc dời cắt lỗ lên."],
+  pa_lhll: ["avoid", "Đỉnh đáy thấp dần: xu hướng giảm", "Không mua đón đầu. Chờ cấu trúc đảo chiều (đáy sau cao hơn) rồi mới xem xét."],
+};
+const GACT = {
+  rsi: "Vùng mua tốt là RSI 50–65 (tối đa 70). RSI > 70 là quá mua, không mua đuổi vì T+2; RSI < 30 là quá bán, không bắt dao rơi; đang giữ mà RSI dưới ~40 và giá dưới EMA20 thì xu hướng yếu.",
+  macd: "MACD chỉ nên dùng để xác nhận cùng giá > EMA20 và RSI 50–70, không dùng đứng riêng.",
+  ema: "Điểm mua đẹp: giá giữ trên EMA20 đang dốc lên, nhịp hồi cách EMA20 3–5%. Tránh khi giá cách EMA20 trên 8–10% hoặc vừa thủng EMA20.",
+  ma: "Dùng làm bộ lọc xu hướng trung-dài hạn, không phải điểm vào lệnh.",
+  vol: "Khối lượng dùng để xác nhận tín hiệu khác (vượt đỉnh, nhấn chìm tăng); khối lượng nổ ở vùng giá nóng có thể là phiên đỉnh.",
+  px: "Chọn mã gần đỉnh nền hoặc nhịp chỉnh về MA50, vào khi có khối lượng xác nhận.",
+  pa: "Lớp kích hoạt: vượt đỉnh 20 phiên (khối lượng > 1,5 lần), nhấn chìm tăng, búa tại hỗ trợ, đáy cao dần. Tránh khi đáy thấp dần, sao băng, nhấn chìm giảm gần đỉnh.",
+};
+const actTitle = t => { const a = ACT[t]; return a ? `${VERD[a[0]][0]} – ${a[1]}. ${a[2]}` : ""; };
+function actPanel(t) {
+  const a = ACT[t];
+  if (!a) return "";
+  return `<div class="act"><div class="ah"><span class="tag ${VERD[a[0]][1]}">${VERD[a[0]][0]}</span><b>${esc(a[1])}</b></div><div class="at">${esc(a[2])}</div></div>`;
+}
 function vTech() {
   const {grp, sub, rows, counts, total} = techList();
   const covered = Object.values(M.s).filter(m => m.tg !== undefined).length;
   let h = `<div class="chips">${TECH.map(g => {
     const n = g.subs.reduce((a, s) => a + (counts[s.t] || 0), 0);
-    return `<button class="chip${g.g === tsel.g ? " on" : ""}" data-tg="${g.g}">${g.name}<small>${n}</small></button>`;
+    return `<button class="chip${g.g === tsel.g ? " on" : ""}" data-tg="${g.g}" title="${esc(g.name + ": " + (GACT[g.g] || ""))}">${g.name}<small>${n}</small></button>`;
   }).join("")}</div>`;
   h += `<div class="sm mu">${esc(grp.info)}</div><div class="sub" style="margin-top:8px">${grp.subs.map(s =>
-    `<button class="chip${s.t === sub.t ? " on" : ""}" data-ts="${s.t}">${esc(s.l)}<small>${counts[s.t] || 0}</small></button>`).join("")}</div>`;
+    `<button class="chip${s.t === sub.t ? " on" : ""}" data-ts="${s.t}" title="${esc(actTitle(s.t))}">${esc(s.l)}<small>${counts[s.t] || 0}</small></button>`).join("")}</div>`;
+  h += actPanel(sub.t);
   h += `<label style="display:flex;gap:8px;align-items:center;margin:2px 0 8px"><input type="checkbox" id="tliq" ${tliq ? "checked" : ""} style="width:auto"> Chỉ mã đủ thanh khoản (≥ 15 tỷ/phiên)</label>`;
   h += `<div class="card"><b>${rows.length} mã</b> <span class="mu sm">· ${esc(sub.l)} · xét ${n0(total)} mã</span>`;
   h += rows.length ? rows.slice(0, tmax).map(([s, m]) => `<div class="hit" data-sym="${esc(s)}"><div><b>${esc(s)}</b> <span class="pill">${esc(m.ex)}</span>
       <div class="sm mu">${techVals(m, grp.g)}</div></div><div class="r"><b>${n0(m.c)}</b><div class="${cls(m.p)} sm">${pc(m.p, true)}</div></div></div>`).join("")
     : `<div class="empty">Hôm nay không có mã nào đạt điều kiện này.</div>`;
   if (rows.length > tmax) h += `<div style="text-align:center;margin-top:8px"><button class="btn sec sm" id="tmore">Xem thêm (${rows.length - tmax})</button></div>`;
-  h += `</div><div class="note">Bộ lọc chạy trên ${n0(covered)} mã có ít nhất 60 phiên dữ liệu; mã thanh khoản thấp có thể thiếu lịch sử. Bấm một mã để xem chi tiết kỹ thuật và cơ bản. Đây là bộ lọc theo quy tắc, không phải khuyến nghị mua/bán.</div>`;
+  h += `</div><div class="note">Bộ lọc chạy trên ${n0(covered)} mã có ít nhất 60 phiên dữ liệu; mã thanh khoản thấp có thể thiếu lịch sử. Bấm một mã để xem chi tiết kỹ thuật và cơ bản.</div>
+    <div class="note"><b>Kết hợp 3 lớp:</b> xu hướng (giá giữ trên EMA20 dốc lên, giá &gt; EMA20 &gt; EMA50) + động lượng (RSI 50–70) + kích hoạt (vượt đỉnh 20 phiên, nhấn chìm tăng, búa tại hỗ trợ). Đủ 3/3: vào đủ tỷ trọng dự kiến; 2/3: nửa tỷ trọng hoặc theo dõi. Đặt cắt lỗ trước khi mua, rủi ro mỗi lệnh khoảng 1–2% vốn, và chọn khối lượng sao cho 1–2 phiên giảm sàn liên tiếp (T+2) vẫn chịu được. Dữ liệu cập nhật mỗi giờ từ 9h đến 15h nên khối lượng trong phiên chỉ là tạm tính. Các ngưỡng là quy ước thực hành, chưa được kiểm định lại bằng dữ liệu; đây là bộ lọc theo quy tắc, không phải khuyến nghị mua/bán.</div>`;
   return h;
 }
 /* ---------- tab Filter: bộ lọc theo trường phái đầu tư ---------- */
@@ -852,7 +973,7 @@ function alPrice(sym, cls, avg) {                       // giá thị trường 
 }
 function alCalc() {
   const pos = {}; let real = 0, fees = 0, w = 0, l = 0; const plById = {};
-  const virt = AL.useStocks !== false ? S.positions.map(p => ({id: "v" + p.id, date: "1900-01-01", sym: p.symbol, cls: "stock", side: "buy", qty: +p.qty, price: +p.cost, fee: 0})) : [];
+  const virt = AL.useStocks !== false ? S.positions.map(p => ({id: "v" + p.id, date: p.opened || "1900-01-01", sym: p.symbol, cls: "stock", side: "buy", qty: +p.qty, price: +p.cost, fee: 0})) : [];
   [...virt, ...AL.trades].sort((a, b) => a.date.localeCompare(b.date)).forEach(t => {
     const p = pos[t.sym] || (pos[t.sym] = {sym: t.sym, cls: t.cls, qty: 0, cost: 0});
     p.cls = t.cls; fees += t.fee || 0;
@@ -916,7 +1037,7 @@ const alV = {
     ${alCard("Rủi ro (độ biến động)", R ? pc(R.sig) : "–", R ? R.lvl + " · VaR 95%/tháng: " + money(R.var95) : "")}</div>
     <h2>Phân bổ tài sản</h2><div class="alc altwo">${alDonut(C)}<div class="allg">${AK.map(k => `<div><span><i style="background:${ACOL[k]}"></i>${ACL[k]}</span><span>${money(C.byC[k])} · ${C.A ? pc(C.byC[k] / C.A) : "0%"}</span></div>`).join("")}</div></div>
     <h2>Cảnh báo</h2>${alAlerts(C).map(a => `<div class="ala ${a[0]}">${a[1]}</div>`).join("")}
-    <label class="alchk"><input type="checkbox" ${AL.useStocks !== false ? "checked" : ""} onchange="AL.useStocks=this.checked;alSave();render()"> Tính cả các vị thế ở mục Cổ phiếu (${S.positions.length}) vào tổng tài sản, giá lấy tự động từ dữ liệu app</label>`;
+    <label class="alchk"><input type="checkbox" ${AL.useStocks !== false ? "checked" : ""} onchange="AL.useStocks=this.checked;alSave();render()"> Tính cả các vị thế ở mục Cổ phiếu (${S.positions.length}) vào tổng tài sản, ngày mua/khối lượng/giá mua lấy từ mục đó, giá hiện tại tự cập nhật</label>`;
   },
   st(C) { return ""; },
   tr(C) {
@@ -1010,8 +1131,9 @@ function vMore() {
     <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
     <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
     <textarea id="bk-t" rows="4" style="margin-top:8px;display:none" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục lần nữa"></textarea><div id="bk-m" class="sm mu"></div></div>
-    <div class="card"><b>Dữ liệu</b><p class="sm mu">Giá phiên ${esc(D.price_date || "?")}. App cập nhật 2 lần mỗi ngày giao dịch (khoảng 8:30 và 15:30).</p>
-    <button class="btn sec sm" id="rf">Tải lại dữ liệu</button></div>
+    <div class="card"><b>Dữ liệu</b><p class="sm mu">Giá phiên ${esc(D.price_date || "?")} · dữ liệu tạo lúc ${esc(D.generated || "?")}${D.mode === "intraday" ? " (giá tạm tính trong phiên)" : ""}.
+    Máy chủ cập nhật mỗi giờ từ 9:05 đến 15:05 (giờ Việt Nam, thứ Hai–thứ Sáu) cùng lượt 8:40 và 15:40. Mỗi lần bấm nút dưới đây, app tải bản dữ liệu mới nhất và giá trực tiếp của các mã bạn đang giữ.</p>
+    <button class="btn sec sm" id="rf">Tải dữ liệu mới</button><div id="rf-m" class="sm mu" style="margin-top:6px"></div></div>
     <footer>Công cụ hỗ trợ theo quy tắc, chỉ mang tính tham khảo, không phải khuyến nghị đầu tư. Giá và BCTC lấy từ nguồn công khai, có thể chậm hoặc sai.</footer>`;
 }
 function render() {
@@ -1037,6 +1159,7 @@ function bind() {
     draft = {symbol: b.dataset.add, qty: b.dataset.q, cost: Math.round(+b.dataset.c), stop: Math.round(+b.dataset.s)}; tab = "pf"; pfsub = "st"; render(); scrollTo(0, 0);
   });
   document.querySelectorAll("[data-psub]").forEach(b => b.onclick = () => { pfsub = b.dataset.psub; draft = null; render(); });
+  const lqb = $("#lq"); if (lqb) lqb.onclick = async () => { lqb.disabled = true; lqb.textContent = "Đang cập nhật…"; const n = await liveQuotes(); setSub(); render(); const b2 = $("#lq"); if (b2 && !n) b2.textContent = "Chưa lấy được giá, thử lại"; };
   const a = $("#addp"); if (a) a.onclick = () => { draft = {}; render(); };
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { draft = {...S.positions.find(p => p.id === b.dataset.edit)}; render(); });
   document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => {
@@ -1046,16 +1169,23 @@ function bind() {
   const ok = $("#f-ok");
   if (ok) {
     $("#f-no").onclick = () => { draft = null; render(); };
+    const showPx = () => { const m = M.s[$("#f-sym").value.trim().toUpperCase()]; $("#f-px").textContent = m ? `Giá mới nhất ${n0(m.c)} (${pc(m.p, true)}${m.live ? ", trực tiếp " + m.live : ", phiên " + fmtD(m.d)}).` : ""; };
+    $("#f-sym").oninput = showPx; showPx();
     ok.onclick = () => {
       const sym = $("#f-sym").value.trim().toUpperCase(), qty = +$("#f-qty").value, cost = +$("#f-cost").value;
       const stop = $("#f-stop").value ? +$("#f-stop").value : null, err = $("#f-err");
       if (!/^[A-Z0-9]{2,10}$/.test(sym)) return err.textContent = "Mã không hợp lệ.";
-      if (!(qty > 0) || !(cost > 0)) return err.textContent = "Khối lượng và giá vốn phải lớn hơn 0.";
-      if (stop != null && stop >= cost) return err.textContent = "Cắt lỗ phải thấp hơn giá vốn.";
-      const rec = {id: draft.id || String(Date.now()), symbol: sym, qty, cost, opened: $("#f-open").value || today(), stop};
+      if (!(qty > 0) || !(cost > 0)) return err.textContent = "Khối lượng và giá mua phải lớn hơn 0.";
+      const mk = M.s[sym];
+      if (mk && cost < 1000 && mk.c >= 1000) return err.textContent = "Giá mua nhập theo đồng đầy đủ (VD 25500, không phải 25,5).";
+      const od = $("#f-open").value || today();
+      if (od > today()) return err.textContent = "Ngày mua không thể ở tương lai.";
+      if (stop != null && stop >= cost) return err.textContent = "Cắt lỗ phải thấp hơn giá mua.";
+      const rec = {id: draft.id || String(Date.now()), symbol: sym, qty, cost, opened: od, stop};
       const i = S.positions.findIndex(p => p.id === rec.id);
       if (i >= 0) S.positions[i] = rec; else S.positions.push(rec);
       save(); draft = null; render();
+      liveQuotes().then(n => { if (n) { setSub(); if (!typing()) render(); } });
     };
   }
   const q = $("#q"); if (q) { q.oninput = () => { qsym = q.value; $("#qr").innerHTML = findOne(q.value); bindBctc(); bindFund(); }; }
@@ -1096,7 +1226,15 @@ function bind() {
         if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 1e9, positions: o.positions}; save(); if (o.aladin && Array.isArray(o.aladin.trades)) { AL = {...alEmpty(), ...o.aladin}; alSave(); } $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
       } catch (e) { $("#bk-m").textContent = "Văn bản không phải bản sao lưu hợp lệ."; }
     };
-    $("#rf").onclick = refresh;
+    $("#rf").onclick = async () => {
+      const b = $("#rf"), m = $("#rf-m"), before = D.generated;
+      b.disabled = true; m.textContent = "Đang tải…";
+      const ok = await refresh();
+      const mm = $("#rf-m"), bb = $("#rf");
+      if (mm) mm.textContent = !ok ? "Không tải được: kiểm tra kết nối mạng." : "Đã tải lúc " + vnNow().toISOString().slice(11, 19) + ": dữ liệu tạo " + (D.generated || "?") +
+        (D.generated === before ? " (chưa có bản mới hơn trên máy chủ)" : " (bản mới)") + (LQN ? " · giá trực tiếp " + LQN + " mã đang giữ" : "");
+      if (bb) bb.disabled = false;
+    };
   }
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => { tab = b.dataset.t; draft = null; render(); scrollTo(0, 0); });

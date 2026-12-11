@@ -202,3 +202,11 @@ vninvest/
   web.py, static/index.html, cli.py
 tests/
 ```
+
+## Cập nhật mỗi giờ, hướng dẫn hành động và giá trực tiếp
+
+- **Lịch tự chạy (GitHub Actions, giờ Việt Nam, thứ Hai–thứ Sáu):** 8:40 (`morning`), mỗi giờ 9:05, 10:05 … 15:05 (`intraday`) và 15:40 (`eod`). Lượt `intraday` chỉ lấy giá tạm tính của phiên hôm nay (một request cho cả thị trường), chạy lại bộ lọc TA/FA và xuất lại trang web; không tải BCTC/thuyết minh và không lưu cache CSDL (nến tạm tính sẽ được ghi đè bằng số chốt phiên ở lượt `eod`). Trong phiên, khối lượng chỉ là tạm tính nên các tín hiệu dựa trên khối lượng có thể chưa đủ. GitHub có thể trễ vài phút so với giờ hẹn.
+- **Chạy tay:** `python -m vninvest.cli run intraday` hoặc chạy workflow với `mode = intraday`.
+- **Tab Kỹ thuật:** mỗi thẻ và mỗi nhóm có chú thích "nên làm gì" (rê chuột để xem trên máy tính, bấm vào để hiện khung giải thích dưới hàng thẻ trên điện thoại). Nội dung theo tài liệu "Ngưỡng mua theo RSI, EMA20 và Price Action": RSI 50–65 là vùng mua tốt, RSI > 70 là quá mua (không mua đuổi, rủi ro T+2), RSI < 30 là quá bán (không bắt dao rơi), kết hợp 3 lớp xu hướng + động lượng + kích hoạt. Đây là quy ước thực hành, chưa kiểm định bằng dữ liệu và không phải khuyến nghị.
+- **Tab Khác → "Tải dữ liệu mới":** mỗi lần bấm, app tải lại data/stocks/fund (bỏ qua bộ nhớ đệm) và giá trực tiếp của các mã đang giữ, rồi báo giờ tải và bản dữ liệu có mới hơn hay không.
+- **Danh mục → Cổ phiếu:** nhập mã, ngày mua, khối lượng, giá mua (đồng/cp), cắt lỗ tùy chọn. Thẻ vị thế hiện ngày mua và trạng thái T+2 (chưa tính ngày lễ). Lãi/lỗ dùng giá mới nhất: app gọi trực tiếp API công khai của VNDirect (cho phép gọi từ trình duyệt) cho các mã đang giữ khi mở app, khi bấm "Cập nhật giá" và mỗi 2 phút trong giờ giao dịch; mất mạng thì dùng giá chốt trong dữ liệu. Dấu ● xanh cạnh giá nghĩa là giá trực tiếp. Ngày mua cũng được đưa vào mục Aladin.

@@ -372,6 +372,48 @@ def job_eod(db, prov=None):
     return job_daily(db, prov, "eod")
 
 
+def job_intraday(db, prov=None):
+    """Mỗi giờ 9h–15h: lấy giá tạm tính của phiên hôm nay (một request cho cả thị trường), chạy lại bộ lọc TA/FA
+    và xuất site. Không tải BCTC/thuyết minh. Nến hôm nay sẽ được ghi đè bằng số chốt phiên ở lượt eod."""
+    prov = prov or get_provider()
+    notes, errs = [], []
+    try:
+        refresh_universe(db, prov)
+    except Exception as e:  # noqa: BLE001
+        errs.append(str(e))
+        if not dbm.stock_list(db):
+            fallback_universe(db)
+    syms = list(dict.fromkeys(screen.universe_symbols(db) + _held(db)))
+    d = today().isoformat()
+    got = {}
+    if getattr(prov, "supports_bulk", False):
+        try:
+            got = prov.prices_by_date(d)
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"tải giá trong phiên lỗi: {e}")
+    if len(got) >= 50:
+        notes.append(f"giá tạm tính {d}: {dbm.upsert_bulk(db, got, set(syms))} dòng")
+    elif getattr(prov, "supports_bulk", False):
+        notes.append(f"chưa có giá phiên {d} (ngày nghỉ hoặc chưa khớp lệnh)")
+    else:
+        ok, e = fetch_prices(db, prov, _held(db), force=True)
+        errs += e
+        notes.append(f"tải từng mã đang giữ: {ok}")
+    _, e = fetch_prices(db, prov, [config.INDEX_SYMBOL], index=True, force=True)
+    errs += e
+    funnel, e = screen.run(db, fin_loader=lambda dd, s: fetch_fin(dd, prov, s), mode="intraday")
+    errs += e
+    notes.append(f"phễu: {funnel['universe']}→{funnel['liquid']} thanh khoản→{funnel['ta_pass']} đạt TA→"
+                 f"{funnel['fa_pass']} đạt FA→{funnel['buy']} mua")
+    last = db.execute("SELECT MAX(date) d FROM prices WHERE symbol<>?", (config.INDEX_SYMBOL,)).fetchone()["d"]
+    dbm.set_meta(db, "last_price_date", last)
+    dbm.set_meta(db, "last_intraday_run", now().isoformat(timespec="seconds"))
+    notes.append(publish(db, "intraday"))
+    status = "ok" if funnel["with_data"] and not errs else "warn" if funnel["with_data"] else "error"
+    dbm.log_job(db, "intraday", status, "; ".join(notes) + (" | LỖI: " + "; ".join(errs[:6]) if errs else "") + prov.note)
+    return status
+
+
 def job_portfolio(db, prov=None):
     """Mỗi 8 giờ: cập nhật giá mã đang giữ + VN-Index, kiểm tra cắt lỗ/trailing/gãy xu hướng, làm mới báo cáo."""
     prov = prov or get_provider()
@@ -436,5 +478,5 @@ def job_finsync(db, prov=None, force=False):
     return "ok" if not errs else "warn"
 
 
-JOBS = {"morning": job_morning, "eod": job_eod, "portfolio": job_portfolio,
+JOBS = {"morning": job_morning, "eod": job_eod, "intraday": job_intraday, "portfolio": job_portfolio,
         "fundamentals": job_fundamentals, "universe": job_universe, "finsync": job_finsync}
