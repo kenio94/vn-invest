@@ -3,9 +3,9 @@
  "exchange": "HOSE",
  "period": "2026Q3",
  "kind": "Hopnhat",
- "method": "text",
+ "method": "ocr",
  "pages": 36,
- "chars": 74063,
+ "chars": 140415,
  "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf",
  "truncated": false
 }
