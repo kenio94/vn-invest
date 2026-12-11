@@ -1,0 +1,19 @@
+name: probe2
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: probe quote endpoints
+        run: |
+          D=$(TZ=Asia/Ho_Chi_Minh date +%F); NOW=$(date +%s); FROM=$((NOW-86400*3))
+          echo "now VN: $(TZ=Asia/Ho_Chi_Minh date)"
+          probe() { echo "=== $1"; curl -s -m 25 -D /tmp/h.txt -o /tmp/b.txt -H "Origin: https://kenio94.github.io" -H "User-Agent: Mozilla/5.0" "$2" ; head -1 /tmp/h.txt; grep -i "access-control-allow-origin\|content-type" /tmp/h.txt; head -c "${3:-700}" /tmp/b.txt; echo; }
+          probe dchart "https://dchart-api.vndirect.com.vn/dchart/history?symbol=HPG&resolution=D&from=$FROM&to=$((NOW+3600))" 900
+          probe finfo_today "https://api-finfo.vndirect.com.vn/v4/stock_prices?q=code:HPG~date:gte:$(date -d '-4 day' +%F)&sort=date:desc&size=3" 900
+          probe vnd_snapshot "https://price-api.vndirect.com.vn/stocks/snapshot?code=HPG,VNM" 600
+          probe ssi_hose "https://iboard-query.ssi.com.vn/v2/stock/exchange/hose?boardId=MAIN" 900
+          probe ssi_stock "https://iboard-query.ssi.com.vn/v2/stock/HPG?boardId=MAIN" 900
+          probe tcbs "https://apipubaws.tcbs.com.vn/stock-insight/v1/stock/second-tc-price?tickers=HPG,VNM" 700
+          probe tcbs_bars "https://apipubaws.tcbs.com.vn/stock-insight/v1/intraday/HPG/his/paging?page=0&size=3&headIndex=-1" 600
