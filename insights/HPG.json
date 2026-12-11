@@ -1,0 +1,219 @@
+{
+ "sym": "HPG",
+ "period": "2026Q3",
+ "generated": "2026-12-11",
+ "analyst": "Claude",
+ "source": {
+  "label": "BCTC hợp nhất Q3/2026 có thuyết minh (Vietstock, đọc bằng OCR)",
+  "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/HPG_Baocaotaichinh_Q3_2026_Hopnhat.pdf"
+ },
+ "rating": "Ưu tiên theo dõi",
+ "confidence": "vừa",
+ "headline": "Lợi nhuận Q3/2026 tăng gấp đôi nhờ sản lượng và biên gộp cải thiện (19,2%), nhưng đòn bẩy vay ngắn hạn tăng mạnh và lợi nhuận 9 tháng có phần đột biến từ đầu tư nên P/E 6,2 lần chưa phản ánh đúng sức sinh lời bền vững.",
+ "thesis": [
+  "Q3/2026: doanh thu thuần 62.214 tỷ (+71% so với cùng kỳ 36.407 tỷ), lãi gộp 11.922 tỷ, biên gộp 19,2% (Q3/2025: khoảng 16,7%). Lợi nhuận sau thuế toàn tập đoàn 8.265 tỷ (+106%); công ty giải trình do sản lượng thép thô tiêu thụ, giá vốn và giá bán đều tốt.",
+  "Phần tăng trưởng Q3 mang tính hoạt động (lãi chuyển nhượng đầu tư trong quý chỉ 113 tỷ), tốt hơn Q1/2026 (8.994 tỷ) vốn có phần lợi nhuận bất thường từ hoạt động đầu tư.",
+  "Điều kiện cần theo dõi: tổng vay khoảng 105,7 nghìn tỷ, trong đó vay ngắn hạn 78,6 nghìn tỷ; chi phí lãi vay 9 tháng 4.627 tỷ (cùng kỳ 1.878 tỷ). Doanh nghiệp đồng thời giữ 39,3 nghìn tỷ tiền gửi/chứng chỉ kỳ hạn đến ngày đáo hạn nên nợ ròng thấp hơn nợ gộp.",
+  "Định giá thấp theo P/E (6,2) và P/B (1,15) với ROE 20,1%, nhưng ROE và EPS 12 tháng đang bị nâng bởi lợi nhuận bất thường 9 tháng và chu kỳ thép; nên dùng mức thận trọng khi so với lịch sử.",
+  "Kết luận tạm thời: nền tảng hoạt động mạnh, rủi ro nằm ở chu kỳ giá thép, đòn bẩy ngắn hạn và độ bền của biên lợi nhuận; phù hợp đưa vào danh sách theo dõi, chưa phải kết luận mua bán."
+ ],
+ "sections": [
+  {
+   "t": "1. Tăng trưởng và biên lợi nhuận",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Doanh thu thuần 9 tháng đạt 170.274 tỷ, tăng 55% so với 109.940 tỷ cùng kỳ; Q3 tăng 71%. Chuỗi 12 quý cho thấy doanh thu tăng liên tục từ 35.911 tỷ (Q2/2025) lên 62.214 tỷ (Q3/2026)."
+    },
+    {
+     "k": "ok",
+     "t": "Biên lãi gộp cải thiện: Q3/2026 19,2% (11.922/62.214) so với khoảng 16,7% Q3/2025; 9 tháng 18,1% (30.775/170.274) so với 16,5%."
+    },
+    {
+     "k": "info",
+     "t": "Doanh thu Q3 từ nước ngoài 16.395 tỷ (khoảng 26% doanh thu thuần) so với 4.589 tỷ cùng kỳ (khoảng 13%); xuất khẩu tăng mạnh nhưng kéo theo chi phí vận chuyển và xuất khẩu tăng (Q3: 1.063 tỷ so với 348 tỷ)."
+    },
+    {
+     "k": "info",
+     "t": "Theo bộ phận, thép là lõi: doanh thu ngoài tập đoàn Q3 60.362 tỷ, lợi nhuận sau thuế bộ phận 8.806 tỷ (cùng kỳ 6.486 tỷ). Nông nghiệp doanh thu 1.637 tỷ (cùng kỳ 2.031 tỷ) và lợi nhuận bộ phận 300 tỷ; bất động sản không còn trong bộ phận Q3/2026."
+    },
+    {
+     "k": "warn",
+     "t": "Chi phí bán hàng Q3 tăng 112% (1.692 tỷ so với 799 tỷ) và chi phí quản lý Q3 khoảng 1.461 tỷ so với khoảng 356 tỷ (số OCR, cần đối chiếu bản gốc); tốc độ tăng chi phí lớn hơn tăng doanh thu."
+    }
+   ]
+  },
+  {
+   "t": "2. Sinh lời và DuPont",
+   "items": [
+    {
+     "k": "ok",
+     "t": "ROE (12 tháng) 20,1%, ROA 10,35%, biên lãi ròng 12,7% theo dữ liệu đã tính của app; đòn bẩy tài chính (tổng tài sản/vốn chủ khoảng 1,9 lần) ở mức vừa phải."
+    },
+    {
+     "k": "warn",
+     "t": "DuPont: ROE tăng chủ yếu nhờ biên lợi nhuận và vòng quay tài sản tăng (doanh thu 12 tháng 216.450 tỷ trên tổng tài sản 283.450 tỷ), không phải nhờ đòn bẩy; tuy nhiên lợi nhuận 12 tháng 27.446 tỷ gồm quý đầu năm có khoản đầu tư bất thường nên ROE bền vững thấp hơn 20,1%."
+    },
+    {
+     "k": "info",
+     "t": "Thuế suất hiệu dụng quý III khoảng 9% (chi phí thuế thu nhập các bộ phận cộng lại khoảng 823 tỷ trên lợi nhuận trước thuế 9.109 tỷ) có thể do ưu đãi thuế (thuyết minh đã đọc chưa xác nhận rõ); nếu ưu đãi hết hạn lợi nhuận sau thuế sẽ chịu áp lực."
+    }
+   ]
+  },
+  {
+   "t": "3. Chất lượng lợi nhuận và dòng tiền",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Doanh thu tài chính 9 tháng 7.742 tỷ (cùng kỳ 1.645 tỷ); trong báo cáo lưu chuyển tiền tệ điều chỉnh \"lãi từ hoạt động đầu tư\" khoảng -5.795 tỷ. Phần lớn là lãi không đến từ sản xuất thép, nên cần loại khi ước lượng lợi nhuận cốt lõi. Quy mô ước tính: lợi nhuận cốt lõi 9 tháng thấp hơn khoảng 5,8 nghìn tỷ trước thuế so với con số báo cáo."
+    },
+    {
+     "k": "ok",
+     "t": "Dòng tiền từ hoạt động kinh doanh 9 tháng 20.936 tỷ (cùng kỳ 8.802 tỷ), bằng khoảng 0,88 lần lợi nhuận sau thuế 23.746 tỷ; sau khi loại lãi đầu tư không bằng tiền, tỷ lệ chuyển đổi tiền tốt hơn con số 0,88."
+    },
+    {
+     "k": "ok",
+     "t": "Chi đầu tư tài sản cố định 9 tháng 14.607 tỷ (cùng kỳ 23.863 tỷ), dòng tiền tự do sau capex khoảng 6.329 tỷ; cổ tức tiền mặt đã trả 3.937 tỷ (gồm cổ đông không kiểm soát)."
+    },
+    {
+     "k": "warn",
+     "t": "Dòng tiền đầu tư rất lớn vào công cụ nợ/tiền gửi: mua -57.445 tỷ và thu hồi 32.654 tỷ trong 9 tháng; tổng dòng tiền đầu tư -33.419 tỷ. Số liệu OCR ở mục này cần đối chiếu bản gốc."
+    }
+   ]
+  },
+  {
+   "t": "4. Vốn lưu động",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Hàng tồn kho thuần 46.949 tỷ (đầu năm 52.131 tỷ) giảm dù doanh thu tăng mạnh; hàng đang đi đường giảm từ 10.800 tỷ xuống 4.341 tỷ; dự phòng giảm giá chỉ 72 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Nguyên liệu 25.516 tỷ và thành phẩm 13.188 tỷ; vòng quay hàng tồn kho tốt hơn đầu năm, tuy nhiên tồn kho lớn khiến lợi nhuận nhạy với giá quặng, than và thép."
+    },
+    {
+     "k": "warn",
+     "t": "Phải thu ngắn hạn 16.896 tỷ, trong đó phải thu khách hàng 12.238 tỷ và trả trước cho người bán 3.805 tỷ (đầu năm 1.878 tỷ, gần gấp đôi). Dự phòng nợ khó đòi chỉ 132 tỷ; chưa có dấu hiệu nợ xấu nhưng cần theo dõi tăng trả trước."
+    },
+    {
+     "k": "info",
+     "t": "Phải trả người bán ngắn hạn 16.773 tỷ (đầu năm 21.183 tỷ); chi phí phải trả ngắn hạn tăng lên 1.889 tỷ (đầu năm 939 tỷ), trong đó lương thưởng trích 539 tỷ."
+    }
+   ]
+  },
+  {
+   "t": "5. Cấu trúc vốn và thanh khoản",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Vay ngắn hạn 78.615 tỷ (đầu năm 64.695 tỷ), vay dài hạn 27.122 tỷ (27.479 tỷ); phần ngắn hạn chiếm khoảng 74% tổng vay. Hệ số thanh toán hiện hành 1,11, thanh toán nhanh 0,65."
+    },
+    {
+     "k": "ok",
+     "t": "Tiền 6.853 tỷ và đầu tư nắm giữ đến ngày đáo hạn (tiền gửi, chứng chỉ) 39.274 tỷ (đầu năm 19.878 tỷ) tổng cộng khoảng 46,1 nghìn tỷ; nợ ròng khoảng 59,6 nghìn tỷ, tương đương 0,40 lần vốn chủ sở hữu."
+    },
+    {
+     "k": "warn",
+     "t": "Doanh nghiệp vay ngắn hạn quay vòng rất lớn (đi vay 112.482 tỷ, trả gốc 98.325 tỷ trong 9 tháng) đồng thời gửi tiền kỳ hạn; chênh lệch lãi suất vay và lãi tiền gửi ăn mòn lợi nhuận, và rủi ro tái tài trợ tăng nếu thị trường tín dụng thắt chặt."
+    },
+    {
+     "k": "info",
+     "t": "Chi phí lãi vay Q3 1.774 tỷ (cùng kỳ 812 tỷ, +118%); hệ số khả năng trả lãi 6,4 lần. Vốn chủ sở hữu 149.568 tỷ (đầu năm 131.220 tỷ); vốn điều lệ tăng lên 84.430 tỷ nhờ cổ phiếu thưởng 7.675 tỷ, tức vốn chủ tăng chủ yếu từ lợi nhuận giữ lại."
+    }
+   ]
+  },
+  {
+   "t": "6. Đọc thuyết minh",
+   "items": [
+    {
+     "k": "info",
+     "t": "Thuyết minh V (phân loại lại số dư đầu kỳ) và chế độ kế toán: báo cáo áp dụng Thông tư 99/2025/TT-BTC và 43/2026/TT-BTC, số đầu kỳ được trình bày lại; khi so sánh với báo cáo năm trước cần lưu ý một số khoản mục được phân loại lại."
+    },
+    {
+     "k": "warn",
+     "t": "Thuyết minh đầu tư: khoản đầu tư vào công ty liên kết 12.664 tỷ xuất hiện mới (Hòa Phát Real Estate 26,5%; Tập đoàn Tương lai Sông Hồng 25,1%). Bộ phận bất động sản không còn trong bảng bộ phận, tài sản bộ phận bất động sản năm trước 14.720 tỷ, nên khả năng cao là thoái vốn/chuyển nhượng công ty con và ghi nhận lại phần còn nắm giữ; thuyết minh còn ghi thanh lý công ty con làm giảm lợi ích cổ đông không kiểm soát từ 2.039 tỷ xuống 773 tỷ."
+    },
+    {
+     "k": "warn",
+     "t": "Xây dựng cơ bản dở dang 16.113 tỷ (đầu năm 10.702 tỷ), trong đó Khu liên hợp Dung Quất 11.146 tỷ (đầu năm 6.301 tỷ), Container 2.270 tỷ, thép Long An 880 tỷ; chi tăng 9 tháng 13.719 tỷ, chuyển sang tài sản cố định 7.870 tỷ. Tiến độ đưa vào vận hành quyết định khấu hao và chi phí lãi vay hết vốn hóa."
+    },
+    {
+     "k": "info",
+     "t": "Tài sản cố định hữu hình thuần 132.458 tỷ (nguyên giá 189.166 tỷ, hao mòn 56.708 tỷ); khấu hao 9 tháng 8.557 tỷ, trong khi các khoản vay vẫn tăng, tài sản dài hạn nặng khiến chu kỳ thép tác động mạnh."
+    },
+    {
+     "k": "info",
+     "t": "Các khoản phải trả khác giảm từ 2.009 tỷ xuống 254 tỷ nhờ khoản nhận đặt cọc theo hợp đồng 1.759 tỷ không còn (cùng chiều với việc rời bộ phận bất động sản). Dự phòng bảo hành nhỏ (17 tỷ ngắn hạn, 55 tỷ dài hạn); ký quỹ phục hồi môi trường 33 tỷ."
+    }
+   ]
+  },
+  {
+   "t": "7. Định giá tương đối",
+   "items": [
+    {
+     "k": "info",
+     "t": "Theo dữ liệu app: P/E 6,2; P/B 1,15; P/S 0,79; lợi suất cổ tức 2,3% (tỷ lệ chi trả 14%). Vốn hóa khoảng 170,5 nghìn tỷ, EPS 12 tháng 3.251 đồng."
+    },
+    {
+     "k": "warn",
+     "t": "P/E thấp bị méo vì lợi nhuận 12 tháng (27.446 tỷ) gồm lãi đầu tư không lặp lại khoảng 5,8 nghìn tỷ trước thuế. Nếu loại phần này (giả định thuế 10%, thận trọng), lợi nhuận cốt lõi khoảng 22,2 nghìn tỷ và P/E điều chỉnh khoảng 7,7 lần; đây là ước tính của Claude, không phải số trong báo cáo."
+    },
+    {
+     "k": "info",
+     "t": "P/B 1,15 so với ROE; với giả định chi phí vốn chủ 12% và tăng trưởng dài hạn 5%, P/B hợp lý khoảng (ROE-5%)/(12%-5%): ROE 20% cho 2,1 lần, ROE bền vững 14% cho 1,3 lần. Kết quả nhạy với giả định; thép là ngành chu kỳ nên thường định giá thấp hơn mức tính từ công thức."
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Tích cực",
+   "text": "Giá thép và biên gộp duy trì khoảng 19%, các dự án Khu liên hợp Dung Quất vận hành đúng tiến độ, xuất khẩu tiếp tục mở rộng và doanh nghiệp giảm dần vay ngắn hạn bằng dòng tiền hoạt động; lợi nhuận quý duy trì trên 8.000 tỷ như Q3."
+  },
+  {
+   "name": "Cơ sở",
+   "text": "Biên gộp quay về 17-18% khi giá thép điều chỉnh, lợi nhuận quý khoảng 6.000-7.500 tỷ (tương đương mặt bằng Q2/2026), chi phí lãi vay vẫn cao; cổ phiếu giao dịch quanh giá trị sổ sách cộng phần bù tăng trưởng."
+  },
+  {
+   "name": "Tiêu cực",
+   "text": "Giá thép và nhu cầu xây dựng/xuất khẩu giảm, biên gộp về mức 15-16% như năm 2025, lãi vay và khấu hao của dự án mới ăn mòn lợi nhuận, rủi ro tái tài trợ vay ngắn hạn tăng; P/E thực tế tăng nhanh."
+  }
+ ],
+ "risks": [
+  "Chu kỳ giá thép và giá nguyên liệu (quặng, than) làm biên lợi nhuận biến động mạnh.",
+  "Vay ngắn hạn 78,6 nghìn tỷ và chi phí lãi vay tăng gấp đôi; rủi ro tái tài trợ.",
+  "Lợi nhuận bất thường từ đầu tư/thoái vốn làm P/E và ROE nhìn đẹp hơn thực tế.",
+  "Xây dựng dở dang lớn tại Dung Quất (11.146 tỷ): chậm tiến độ hoặc nhu cầu yếu làm giảm hiệu quả vốn.",
+  "Thuế suất hiệu dụng thấp (khoảng 9%) phụ thuộc ưu đãi; thay đổi chính sách ảnh hưởng lợi nhuận.",
+  "Rủi ro phòng vệ thương mại đối với thép xuất khẩu khi tỷ trọng doanh thu nước ngoài tăng lên khoảng 26%."
+ ],
+ "catalysts": [
+  "Các dự án Khu liên hợp Dung Quất và Container đưa vào vận hành, gia tăng sản lượng.",
+  "Giá thép và biên gộp duy trì cao trong các quý tới.",
+  "Giảm nợ vay ngắn hạn, hạ chi phí lãi vay.",
+  "Chia cổ tức tiền mặt/cổ phiếu thưởng, và kết quả thoái vốn/hợp tác bất động sản qua công ty liên kết."
+ ],
+ "monitor": [
+  "Biên gộp quý (so với 19,2% của Q3/2026) và giá thép HRC/thép xây dựng.",
+  "Chi phí lãi vay quý và tỷ lệ vay ngắn hạn/tổng vay (hiện khoảng 74%).",
+  "Dòng tiền hoạt động quý (Q3: 8.295 tỷ) so với lợi nhuận.",
+  "Trả trước cho người bán (3.805 tỷ) và phải thu khách hàng (12.238 tỷ).",
+  "Tiến độ chuyển XDCB dở dang sang tài sản cố định (16.113 tỷ).",
+  "Tỷ trọng xuất khẩu và chi phí vận chuyển/bán hàng trên doanh thu."
+ ],
+ "questions": [
+  "Lợi nhuận bất thường 9 tháng cụ thể đến từ giao dịch nào (thanh lý công ty con, chuyển nhượng khoản đầu tư), ghi nhận ở quý nào và có lặp lại không?",
+  "Cơ cấu 39,3 nghìn tỷ tiền gửi/chứng chỉ: kỳ hạn, tổ chức nhận, và vì sao vẫn vay ngắn hạn mức lớn?",
+  "Chi phí quản lý Q3 tăng gấp 4 lần cùng kỳ do khoản nào (số OCR cần xác nhận)?",
+  "Lịch hết ưu đãi thuế của các nhà máy chính?",
+  "Mức vốn hóa lãi vay của Dung Quất và thời điểm ngừng vốn hóa."
+ ],
+ "data_gaps": [
+  "Văn bản đọc bằng OCR từ PDF nên một số số liệu có thể sai chữ số; các con số chính (doanh thu, lợi nhuận, tổng tài sản, vay) đã đối chiếu với số liệu 12 quý của app nhưng nhiều khoản chi tiết trong thuyết minh chưa đối chiếu được.",
+  "Bảng lưu chuyển tiền và bảng chi tiết nhiều cột (bộ phận, biến động vốn chủ) bị OCR lỗi một phần; số liệu dòng tiền đầu tư nên xác nhận bằng bản gốc.",
+  "Chưa có thuyết minh chi tiết về nợ vay (lãi suất, kỳ hạn, tài sản thế chấp) trong phần đã đọc; chưa phân tích giao dịch bên liên quan, tài sản/nợ tiềm tàng và sự kiện sau ngày kết thúc kỳ.",
+  "Không có dữ liệu giá thép, sản lượng bán theo tấn và so sánh với doanh nghiệp cùng ngành trong gói dữ liệu.",
+  "Ước tính P/E điều chỉnh và P/B hợp lý là tính toán của Claude với giả định nêu trong bài, không phải số trong báo cáo."
+ ]
+}
