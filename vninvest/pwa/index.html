@@ -25,6 +25,12 @@ header{background:#0e2a47;color:#fff;padding:14px 16px 12px}
 header h1{margin:0;font-size:18px}
 header small{opacity:.8;display:block;margin-top:2px}
 main{padding:12px 16px;max-width:760px;margin:0 auto}
+@media(min-width:900px){main{max-width:980px;padding:16px 20px}header{padding-left:max(16px,calc((100vw - 980px)/2 + 20px));padding-right:16px}
+nav{max-width:980px;margin:0 auto;border:1px solid var(--bd);border-bottom:0;border-radius:12px 12px 0 0}dl.lv{grid-template-columns:repeat(6,1fr)}
+.fcards,.tw{max-width:100%}}
+.ins{border:1px solid var(--bd);border-left:4px solid var(--ac);background:var(--card);border-radius:12px;padding:12px;margin:8px 0}
+.ins h4{margin:12px 0 4px;font-size:13.5px;color:var(--mu);text-transform:uppercase;letter-spacing:.03em}.ins ul{margin:4px 0;padding-left:18px}.ins li{margin:3px 0}
+.ins .hl{font-size:16px;font-weight:700;margin:6px 0}.ins .sc{display:block;background:var(--bg);border-radius:8px;padding:6px 9px;margin:5px 0;text-align:left;min-width:0;font-weight:400;font-size:14px}
 .mkt{margin:12px 0;padding:10px 12px;border-radius:10px;font-size:14px}
 .mkt.ok{background:var(--ups);color:var(--up)}.mkt.bad{background:var(--wns);color:var(--wn)}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:10px 0}
@@ -776,6 +782,36 @@ function analystPrompt(sym, b, nt) {
 Nguyên tắc: chỉ dựa trên số liệu ở trên, đánh dấu rõ mọi giả định hoặc phần suy luận, không bịa số, không đưa ra lời khuyên mua bán chắc chắn; kết luận chỉ mang tính phân tích tham khảo.`;
   return t;
 }
+const GHREPO = "kenio94/vn-invest";
+const RATEK = {"Ưu tiên theo dõi": "", "Trung lập": "wait", "Thận trọng": "warn", "Tránh": "urgent"};
+function insightHtml(ins) {
+  const li = a => (a && a.length) ? `<ul>${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const mk = k => k === "ok" ? "✓" : k === "bad" ? "✗" : k === "warn" ? "!" : "•", mc = k => k === "ok" ? "ok" : k === "bad" ? "no" : "na";
+  let h = `<div class="ins"><div class="hd"><b>Phân tích của Claude · ${esc(ins.sym)}</b><span class="sm mu">kỳ ${esc(String(ins.period || "").replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))} · viết ${esc(ins.generated || "")}</span></div>
+    <div><span class="tag ${RATEK[ins.rating] ?? "wait"}">${esc(ins.rating || "")}</span> <span class="sm mu">độ tin cậy ${esc(ins.confidence || "?")}</span></div>
+    <div class="hl">${esc(ins.headline || "")}</div>${li(ins.thesis)}`;
+  (ins.sections || []).forEach(s => { h += `<h4>${esc(s.t)}</h4>` + (s.items || []).map(f => `<div class="fd ${f.k || "info"}"><span class="mk ${mc(f.k)}">${mk(f.k)}</span><span>${esc(f.t)}</span></div>`).join(""); });
+  if ((ins.scenarios || []).length) h += `<h4>Kịch bản</h4>` + ins.scenarios.map(x => `<div class="sc"><b>${esc(x.name)}:</b> ${esc(x.text)}</div>`).join("");
+  [["risks", "Rủi ro chính"], ["catalysts", "Chất xúc tác"], ["monitor", "Chỉ tiêu cần theo dõi quý tới"], ["questions", "Câu hỏi cho ban lãnh đạo"], ["data_gaps", "Dữ liệu còn thiếu hoặc đáng ngờ"]].forEach(([k, t]) => { if ((ins[k] || []).length) h += `<h4>${t}</h4>` + li(ins[k]); });
+  if (ins.source) h += `<div class="sm" style="margin-top:8px">Nguồn: ${ins.source.url ? `<a href="${esc(String(ins.source.url).replace(/ /g, "%20"))}" target="_blank" rel="noopener">${esc(ins.source.label || "BCTC gốc")}</a>` : esc(ins.source.label || "")}</div>`;
+  return h + `<div class="note" style="margin-top:8px">Bản phân tích do Claude đọc toàn văn BCTC và thuyết minh rồi viết, có thể sai hoặc thiếu; số liệu OCR cần đối chiếu file gốc. Chỉ mang tính tham khảo, không phải khuyến nghị đầu tư.</div></div>`;
+}
+async function insightPanel(sym, period) {
+  const g = u => fetch(u, {cache: "no-cache"}).then(r => r.ok ? r.json() : null).catch(() => null);
+  const ins = await g(`insights/${sym}.json`);
+  let pend = null;
+  try {
+    const is = await fetch(`https://api.github.com/repos/${GHREPO}/issues?state=open&labels=phan-tich&per_page=50`).then(r => r.ok ? r.json() : []);
+    pend = is.find(x => (x.title || "").toUpperCase().replace(/\s/g, "").endsWith(":" + sym));
+  } catch (e) {}
+  const url = `https://github.com/${GHREPO}/issues/new?labels=phan-tich&title=${encodeURIComponent("Phân tích BCTC: " + sym)}&body=${encodeURIComponent("Yêu cầu Claude tải BCTC có thuyết minh của " + sym + " (kỳ mới nhất), đọc và phân tích như chuyên gia rồi đăng kết quả lên app. Bấm 'Submit new issue' để gửi.")}`;
+  const fresh = ins && period && String(ins.period) >= String(period);
+  let h = ins ? insightHtml(ins) : `<div class="ins"><b>Phân tích của Claude · ${esc(sym)}</b><p class="sm mu">Chưa có bản phân tích cho mã này.</p></div>`;
+  if (pend) h += `<div class="sm" style="margin:6px 0">⏳ Đã gửi yêu cầu <a href="${esc(pend.html_url)}" target="_blank" rel="noopener">#${pend.number}</a>: ${(pend.labels || []).some(l => l.name === "cho-claude") ? "đã tải xong BCTC, đang chờ Claude đọc và phân tích" : "đang tải toàn văn BCTC"}. Mở lại mã này sau ít phút để xem kết quả.</div>`;
+  else h += `<div class="row" style="margin:8px 0"><a class="btn sm" href="${url}" target="_blank" rel="noopener">${ins ? (fresh ? "Yêu cầu Claude phân tích lại" : "Yêu cầu cập nhật (có kỳ mới hơn)") : "Yêu cầu Claude phân tích"}</a></div>
+    <div class="sm mu">Bấm nút, GitHub mở trang tạo yêu cầu đã điền sẵn: bấm "Submit new issue" (cần đăng nhập GitHub). Hệ thống tự tải toàn văn BCTC có thuyết minh, Claude đọc và đăng kết quả vào app, thường mất từ vài phút đến vài chục phút.</div>`;
+  return h;
+}
 async function loadBctc(sym) {
   const box = $("#bc"); if (!box) return;
   box.innerHTML = '<div class="sm mu" style="padding:8px 0">Đang tải BCTC...</div>';
@@ -791,13 +827,14 @@ async function loadBctc(sym) {
     if ($("#bc") && bopen === sym) {
       let ex = "";
       try { ex = expertHtml(sym, b, nt); } catch (e) { ex = '<div class="sm mu">Không dựng được bản phân tích chuyên gia cho mã này (thiếu số liệu).</div>'; }
-      $("#bc").innerHTML = `<div class="hd"><b>Phân tích chuyên gia · ${esc(sym)}</b><span class="sm mu">BCTC ${esc(b.p[b.p.length - 1].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))}</span></div>
+      $("#bc").innerHTML = `<div id="insb"><div class="sm mu" style="padding:8px 0">Đang kiểm tra bản phân tích của Claude…</div></div><div class="hd"><b>Phân tích tự động theo quy tắc · ${esc(sym)}</b><span class="sm mu">BCTC ${esc(b.p[b.p.length - 1].replace(/^(\d{4})Q(\d)$/, "Q$2/$1"))}</span></div>
       ${ex}
       <div class="row" style="margin:10px 0 4px"><button class="btn sm" id="cpq">Sao chép gói phân tích cho Claude</button></div>
       <div id="cpq-m" class="sm mu"></div><textarea id="cpq-t" rows="6" style="display:none;margin-top:6px" readonly></textarea>
       <details style="margin-top:8px"><summary>Điểm sáng và điểm yếu theo quy tắc (${cnt("ok")} tốt · ${cnt("warn")} chú ý · ${cnt("bad")} rủi ro)</summary>
       ${fd.map(f => `<div class="fd ${f.k}"><span class="mk ${f.k === "ok" ? "ok" : f.k === "bad" ? "no" : "na"}">${f.k === "ok" ? "✓" : f.k === "bad" ? "✗" : f.k === "warn" ? "!" : "•"}</span><span>${esc(f.t)}</span></div>`).join("")}</details>
       <div class="hd"><b>Số liệu 8 quý</b></div>${bctcTable(b)}${notesPanel(sym, nt)}`;
+      insightPanel(sym, b.p[b.p.length - 1]).then(h => { const x = $("#insb"); if (x && bopen === sym) x.innerHTML = h; });
       $("#cpq").onclick = async () => {
         const txt = analystPrompt(sym, b, nt), m = $("#cpq-m"), ta = $("#cpq-t");
         try { await navigator.clipboard.writeText(txt); m.textContent = "Đã sao chép. Mở Claude, dán vào khung chat (có thể đính kèm file BCTC gốc) để nhận bản phân tích chi tiết."; ta.style.display = "none"; }

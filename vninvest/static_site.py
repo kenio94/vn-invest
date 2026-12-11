@@ -124,6 +124,28 @@ def write_notes(db, outdir):
     return n
 
 
+def write_insights(outdir):
+    """Chép các bản phân tích do Claude viết (insights/*.json) lên trang web, kèm danh sách index.json."""
+    src = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "insights")
+    d = os.path.join(outdir, "insights")
+    os.makedirs(d, exist_ok=True)
+    idx = {}
+    if os.path.isdir(src):
+        for fn in sorted(os.listdir(src)):
+            if not fn.endswith(".json") or fn == "index.json":
+                continue
+            try:
+                with open(os.path.join(src, fn), encoding="utf-8") as f:
+                    o = json.load(f)
+            except Exception:  # noqa: BLE001
+                continue
+            shutil.copyfile(os.path.join(src, fn), os.path.join(d, fn))
+            idx[fn[:-5]] = dict(period=o.get("period"), generated=o.get("generated"), rating=o.get("rating"))
+    with open(os.path.join(d, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(idx, f, ensure_ascii=False, separators=(",", ":"))
+    return len(idx)
+
+
 def _days_before(date_str, n):
     import datetime as dt
     return (dt.date.fromisoformat(date_str) - dt.timedelta(days=n)).isoformat()
@@ -196,6 +218,7 @@ def export(db, outdir):
         f.write(sw)
     n_bctc = write_bctc(db, outdir, sorted(fund["s"]))
     n_notes = write_notes(db, outdir)
+    n_ins = write_insights(outdir)
     open(os.path.join(outdir, ".nojekyll"), "w").close()
     sizes = {n: os.path.getsize(os.path.join(outdir, n)) for n in ("data.json", "stocks.json", "fund.json", "index.html")}
-    return dict(outdir=outdir, stocks=len(stocks), sizes=sizes, bctc=n_bctc, notes=n_notes, buy=len(data["buy"]), watch=len(data["ta_only"]))
+    return dict(outdir=outdir, stocks=len(stocks), sizes=sizes, bctc=n_bctc, notes=n_notes, insights=n_ins, buy=len(data["buy"]), watch=len(data["ta_only"]))

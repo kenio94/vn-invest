@@ -1,5 +1,6 @@
 """Dòng lệnh: python -m vninvest.cli <lệnh>"""
 import argparse
+import json
 import csv
 import os
 import sys
@@ -172,6 +173,14 @@ def cmd_notes(db, a):
     print(jobs.sync_notes(db, [x.upper() for x in a.symbols], force=a.force, limit=max(len(a.symbols), 1)))
 
 
+def cmd_fulltext(db, a):
+    from . import fulltext
+    meta = fulltext.prepare(a.symbol)
+    if not meta:
+        sys.exit(2)
+    print(json.dumps(meta, ensure_ascii=False))
+
+
 def cmd_run(db, a):
     print(a.job, "->", jobs.JOBS[a.job](db))
     r = db.execute("SELECT message FROM job_log WHERE job=? ORDER BY id DESC LIMIT 1", (a.job,)).fetchone()
@@ -204,6 +213,7 @@ def main(argv=None):
     sp.add_parser("report").set_defaults(fn=cmd_report)
     sp.add_parser("backup").set_defaults(fn=cmd_backup)
     p = sp.add_parser("notes"); p.add_argument("symbols", nargs="+"); p.add_argument("--force", action="store_true"); p.set_defaults(fn=cmd_notes)
+    p = sp.add_parser("fulltext"); p.add_argument("symbol"); p.set_defaults(fn=cmd_fulltext)
     p = sp.add_parser("run"); p.add_argument("job", choices=list(jobs.JOBS)); p.set_defaults(fn=cmd_run)
     sp.add_parser("schedule").set_defaults(fn=lambda db, a: scheduler.run_forever(db))
     p = sp.add_parser("serve"); p.add_argument("--host", default="127.0.0.1"); p.add_argument("--port", type=int, default=8000)

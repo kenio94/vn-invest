@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "morning, intraday hoặc eod"
+        description: "morning, intraday, eod hoặc publish (chỉ xuất lại trang web)"
         default: "eod"
       symbols:
         description: "Mã cần đọc thuyết minh BCTC ngay (cách nhau bằng dấu cách), ví dụ: HPG POW VCB"
@@ -48,7 +48,7 @@ jobs:
           echo "mode=${m:-eod}" >> "$GITHUB_OUTPUT"
 
       - name: Cài OCR tiếng Việt (đọc thuyết minh BCTC từ file PDF scan)
-        if: ${{ steps.mode.outputs.mode != 'intraday' }}
+        if: ${{ steps.mode.outputs.mode != 'intraday' && steps.mode.outputs.mode != 'publish' }}
         run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-vie poppler-utils
 
       - name: Khôi phục CSDL (giá + BCTC đã lưu từ các lần chạy trước)
@@ -77,7 +77,7 @@ jobs:
         run: python -c "import sqlite3;c=sqlite3.connect('data/vninvest.db');c.execute('PRAGMA wal_checkpoint(TRUNCATE)');c.close()"
 
       - name: Lưu CSDL cho lần chạy sau (bỏ qua lượt trong phiên vì nến tạm tính sẽ được ghi đè lúc chốt)
-        if: ${{ steps.mode.outputs.mode != 'intraday' }}
+        if: ${{ steps.mode.outputs.mode != 'intraday' && steps.mode.outputs.mode != 'publish' }}
         uses: actions/cache/save@v4
         with:
           path: data/vninvest.db

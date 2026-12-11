@@ -414,6 +414,12 @@ def job_intraday(db, prov=None):
     return status
 
 
+def job_publish(db, prov=None):
+    """Chỉ xuất lại trang web từ CSDL đã có (dùng sau khi thêm bản phân tích của Claude)."""
+    dbm.log_job(db, "publish", "ok", publish(db, "publish"))
+    return "ok"
+
+
 def job_portfolio(db, prov=None):
     """Mỗi 8 giờ: cập nhật giá mã đang giữ + VN-Index, kiểm tra cắt lỗ/trailing/gãy xu hướng, làm mới báo cáo."""
     prov = prov or get_provider()
@@ -478,5 +484,5 @@ def job_finsync(db, prov=None, force=False):
     return "ok" if not errs else "warn"
 
 
-JOBS = {"morning": job_morning, "eod": job_eod, "intraday": job_intraday, "portfolio": job_portfolio,
+JOBS = {"morning": job_morning, "eod": job_eod, "intraday": job_intraday, "publish": job_publish, "portfolio": job_portfolio,
         "fundamentals": job_fundamentals, "universe": job_universe, "finsync": job_finsync}
