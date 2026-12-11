@@ -149,11 +149,12 @@ const KEY = "vninvest.v1";
 let mem = null;
 function load() {
   try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch (e) {}
-  return mem || {capital: 1e9, positions: []};
+  return mem || {capital: 0, positions: []};
 }
 function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 let S = load();
 if (!Array.isArray(S.flows)) S.flows = [];
+if (S.capital === 1e9 && !S.capSet) { S.capital = 0; save(); }          // bỏ vốn mặc định 1 tỷ (người dùng chưa từng tự nhập vốn)
 const capNow = () => (+S.capital || 0) + S.flows.reduce((a, f) => a + (f.kind === "inc" ? 0 : +f.amt || 0), 0);   // thu bán cổ phiếu/cổ tức (kind inc) vào tiền mặt nhưng không phải vốn; vốn hiện tại = vốn ban đầu + nạp − rút
 let D = null, M = null, F = null, tab = "buy", draft = null, qsym = "";
 let tsel = {g: "rsi", t: "rsi_os"}, tliq = true, tmax = 40, fsel = "hao", ftol = 0, fmax = 40;
@@ -281,7 +282,7 @@ function buyCard(it, buy) {
   const fa = it.fa_pct == null ? "chưa có FA" : `FA ${n0(it.fa_pct * 100)}% · ${esc(it.fa_rating)}`;
   const qty = buy && it.entry ? sizeFor(it.entry, it.stop) : 0;
   const lv = buy ? `<dl class="lv">${[["Giá hiện tại", n0(it.close)], ["Vùng mua", n0(it.entry)], ["Cắt lỗ", n0(it.stop)],
-      ["Mục tiêu 1", n0(it.target1)], ["Mục tiêu 2", n0(it.target2)], ["KL gợi ý", n0(qty) + " cp"]]
+      ["Mục tiêu 1", n0(it.target1)], ["Mục tiêu 2", n0(it.target2)], ["KL gợi ý", capNow() > 0 ? n0(qty) + " cp" : "nhập vốn"]]
       .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>` : "";
   const add = buy ? `<button class="btn sm" data-add="${esc(it.symbol)}" data-q="${qty}" data-c="${it.entry}" data-s="${it.stop}">+ Thêm vào danh mục</button>` : "";
   return `<article class="card"><div class="head"><b class="sym">${esc(it.symbol)}</b><span class="pill">${esc(it.exchange)}</span>
@@ -1163,8 +1164,8 @@ function vPfTabs() {
   return nav + `<div class="alw">${alV[pfsub](C)}${pfsub === "ov" ? alStockTable(C) + alFooter() : ""}</div>`;
 }
 function vMore() {
-  return `<div class="card"><b>Vốn ban đầu</b><label>Vốn ban đầu (đồng). Nạp/rút thêm theo từng ngày ở Danh mục → Vốn; vốn hiện tại hiện là ${money(capNow())}</label>
-    <input id="cap" type="number" inputmode="numeric" value="${S.capital}"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
+  return `<div class="card"><b>Vốn ban đầu</b><label>Vốn ban đầu (đồng, có thể để 0 hoặc để trống). Nạp/rút thêm theo từng ngày ở Danh mục → Vốn; vốn hiện tại hiện là ${money(capNow())}</label>
+    <input id="cap" type="number" inputmode="numeric" value="${S.capital || ""}" placeholder="0"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
     <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
     <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
     <textarea id="bk-t" rows="4" style="margin-top:8px;display:none" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục lần nữa"></textarea><div id="bk-m" class="sm mu"></div></div>
@@ -1193,7 +1194,7 @@ function bindFund() {
 }
 function bind() {
   document.querySelectorAll("[data-add]").forEach(b => b.onclick = () => {
-    draft = {symbol: b.dataset.add, qty: b.dataset.q, cost: Math.round(+b.dataset.c), stop: Math.round(+b.dataset.s)}; tab = "pf"; pfsub = "st"; render(); scrollTo(0, 0);
+    draft = {symbol: b.dataset.add, qty: +b.dataset.q > 0 ? b.dataset.q : "", cost: Math.round(+b.dataset.c), stop: Math.round(+b.dataset.s)}; tab = "pf"; pfsub = "st"; render(); scrollTo(0, 0);
   });
   document.querySelectorAll("[data-psub]").forEach(b => b.onclick = () => { pfsub = b.dataset.psub; draft = null; render(); });
   const cfo = $("#cf-ok");
@@ -1260,7 +1261,7 @@ function bind() {
   document.querySelectorAll("[data-sym]").forEach(b => b.onclick = () => { qsym = b.dataset.sym; tab = "find"; render(); scrollTo(0, 0); });
   bindBctc();
   bindFund();
-  const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn ban đầu."; } };
+  const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (c.value === "" || +c.value >= 0) { S.capital = +c.value || 0; S.capSet = true; save(); $("#bk-m").textContent = "Đã lưu vốn ban đầu."; } };
   const bk = $("#bk"); if (bk) {
     bk.onclick = async () => {
       const t = JSON.stringify({...S, aladin: AL});
@@ -1273,7 +1274,7 @@ function bind() {
       try {
         const o = JSON.parse(ta.value);
         if (!Array.isArray(o.positions)) throw 0;
-        if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 1e9, positions: o.positions, flows: Array.isArray(o.flows) ? o.flows : []}; save(); if (o.aladin && Array.isArray(o.aladin.trades)) { AL = {...alEmpty(), ...o.aladin}; alSave(); } $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
+        if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 0, capSet: !!o.capSet, positions: o.positions, flows: Array.isArray(o.flows) ? o.flows : []}; save(); if (o.aladin && Array.isArray(o.aladin.trades)) { AL = {...alEmpty(), ...o.aladin}; alSave(); } $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
       } catch (e) { $("#bk-m").textContent = "Văn bản không phải bản sao lưu hợp lệ."; }
     };
     $("#rf").onclick = async () => {
