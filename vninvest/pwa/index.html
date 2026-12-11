@@ -152,7 +152,10 @@ function load() {
   return mem || {capital: 1e9, positions: []};
 }
 function save() { mem = S; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
-let S = load(), D = null, M = null, F = null, tab = "buy", draft = null, qsym = "";
+let S = load();
+if (!Array.isArray(S.flows)) S.flows = [];
+const capNow = () => (+S.capital || 0) + S.flows.reduce((a, f) => a + (f.kind === "inc" ? 0 : +f.amt || 0), 0);   // thu bán cổ phiếu/cổ tức (kind inc) vào tiền mặt nhưng không phải vốn; vốn hiện tại = vốn ban đầu + nạp − rút
+let D = null, M = null, F = null, tab = "buy", draft = null, qsym = "";
 let tsel = {g: "rsi", t: "rsi_os"}, tliq = true, tmax = 40, fsel = "hao", ftol = 0, fmax = 40;
 
 /* ---------- tải dữ liệu ---------- */
@@ -227,7 +230,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && D 
 
 /* ---------- quản trị vốn & cảnh báo (cùng quy tắc với bản máy tính) ---------- */
 function sizeFor(entry, stop) {
-  const P = D.params, nav = S.capital, risk = entry - stop;
+  const P = D.params, nav = capNow(), risk = entry - stop;
   if (!nav || !(risk > 0)) return 0;
   return Math.floor(Math.min(nav * P.risk / risk, nav * P.max_weight / entry) / P.lot) * P.lot;
 }
@@ -310,7 +313,7 @@ function portfolio() {
     const m = M.s[p.symbol];
     return {p, m, mv: m ? p.qty * m.c : null};
   });
-  const nav = S.capital;
+  const nav = capNow();
   const items = rows.map(({p, m, mv}) => {
     if (!m) return {p, m, mv, ck: {alerts: [["THÔNG TIN", "info", "Không có giá cho mã này trong dữ liệu (mã đã hủy niêm yết hoặc nhập sai?)"]]}};
     return {p, m, mv, ck: checks(p, m, nav)};
@@ -334,7 +337,7 @@ function vPf() {
   const pl = tv - cost;
   let h = `<div class="kpi"><div><small>Giá trị cổ phiếu</small><b>${money(tv)}</b></div>
     <div><small>Lãi/lỗ chưa chốt</small><b class="${cls(pl)}">${pl > 0 ? "+" : ""}${money(pl)} (${cost ? pc(pl / cost, 1) : "–"})</b></div>
-    <div><small>Vốn (tự nhập)</small><b>${money(nav)}</b></div><div><small>Tiền mặt ước tính</small><b>${money(nav - cost)}</b></div></div>`;
+    <div><small>Vốn hiện tại</small><b>${money(nav)}</b></div><div><small>Tiền mặt ước tính</small><b class="${cls(cashLedger().cash)}">${money(cashLedger().cash)}</b></div></div>`;
   h += `<div class="row" style="justify-content:space-between;align-items:center"><span class="sm mu">${LQT ? "Giá trực tiếp lúc " + LQT + " (" + LQN + " mã)" : "Giá chốt phiên " + esc(D.price_date || "?")} · lãi/lỗ tính theo giá mới nhất</span><button class="btn sec sm" id="lq">Cập nhật giá</button></div>
     ` + (urgent.length ? "" : "");
   if (urgent.length) h += `<div class="card"><b>Cần xử lý</b>` + urgent.map(([s, lv, k, t]) =>
@@ -949,7 +952,7 @@ const AVOL = {stock: .25, etf: .18, bond: .05, gold: .15, crypto: .7, re: .1, ca
 const ACOL = {stock: "#2446c7", etf: "#7a4fe0", bond: "#0f9a8e", gold: "#d99a1b", crypto: "#d6409f", re: "#6aa51c", cash: "#7b8aa5"};
 const ASC = [["Tùy chỉnh", [0, 0, 0, 0, 0, 0, 0]], ["Chứng khoán giảm 25%", [-25, -22, 0, 5, -35, -5, 0]], ["Khủng hoảng kiểu 2008", [-45, -40, 3, 10, -60, -20, 0]],
   ["Lãi suất tăng mạnh", [-12, -10, -8, -5, -20, -10, 0]], ["Crypto sụp đổ", [0, 0, 0, 0, -70, 0, 0]], ["Lạm phát cao", [-5, -5, -6, 12, -10, 8, -5]]];
-const ATABS = [["ov", "Tổng quan"], ["st", "Cổ phiếu"], ["tr", "Giao dịch"], ["db", "Nợ"], ["rk", "Rủi ro"], ["rb", "Cân bằng"]];
+const ATABS = [["ov", "Tổng quan"], ["st", "Cổ phiếu"], ["cf", "Vốn"], ["tr", "Giao dịch"], ["db", "Nợ"], ["rk", "Rủi ro"], ["rb", "Cân bằng"]];
 const ATG = {stock: 25, etf: 15, bond: 10, gold: 10, crypto: 5, re: 25, cash: 10};
 const AKEY = "vninvest.aladin.v1";
 const alq = n => n.toLocaleString("vi-VN", {maximumFractionDigits: 6});
@@ -1119,14 +1122,48 @@ function alStockTable(C) {
     <div class="altw"><table><tr><th>Mã</th><th>Nhóm</th><th>Số lượng</th><th>Giá vốn</th><th>Giá hiện tại</th><th>Giá trị</th><th>Lãi/lỗ</th><th>%</th><th>Tỷ trọng</th></tr>${rows.map(p => `<tr><td><b>${esc(p.sym)}</b></td><td>${ACL[p.cls]}</td><td>${alq(p.qty)}</td><td>${n0(p.avg)}</td>
     <td>${p.auto ? n0(p.price) + ' <span class="pill">tự động</span>' : `<input type="number" data-s="${esc(p.sym)}" value="${p.price}" onchange="alSetPrice(this.dataset.s,this.value)">`}</td><td>${n0(p.val)}</td><td class="${cls(p.pnl)}">${n0(p.pnl)}</td><td class="${cls(p.pnl)}">${pc(p.pct)}</td><td>${pc(p.val / C.A)}</td></tr>`).join("") || `<tr><td colspan="9">Chưa có vị thế.</td></tr>`}</table></div>`;
 }
+/* ---------- nạp / rút vốn theo ngày ---------- */
+function cashLedger() {
+  const ev = {};
+  const add = (d, k, v) => { (ev[d] = ev[d] || {in: 0, out: 0, inc: 0, buy: 0})[k] += v; };
+  S.flows.forEach(f => add(f.date, f.kind === "inc" ? "inc" : f.amt > 0 ? "in" : "out", Math.abs(f.amt)));
+  let pre = 0;                                          // vị thế cũ chưa có ngày mua: coi như đã mua trước sổ này
+  S.positions.forEach(p => { const v = p.qty * p.cost; if (p.opened) add(p.opened, "buy", v); else pre += v; });
+  let bal = (+S.capital || 0) - pre;
+  const rows = Object.keys(ev).sort().map(d => { const e = ev[d]; bal += e.in + e.inc - e.out - e.buy; return {d, ...e, bal}; });
+  return {rows: rows.reverse(), cash: bal, base: +S.capital || 0, pre};
+}
+function vCash() {
+  const L = cashLedger(), tin = S.flows.filter(f => f.amt > 0 && f.kind !== "inc").reduce((a, f) => a + f.amt, 0), tout = 0 - S.flows.filter(f => f.amt < 0).reduce((a, f) => a + f.amt, 0);
+  let h = `<div class="kpi"><div><small>Vốn hiện tại</small><b>${money(capNow())}</b></div><div><small>Tiền mặt ước tính</small><b class="${cls(L.cash)}">${money(L.cash)}</b></div>
+    <div><small>Tổng đã nạp</small><b class="up">${money(tin)}</b></div><div><small>Tổng đã rút</small><b class="${tout ? "dn" : ""}">${money(tout)}</b></div></div>
+    <div class="card"><b>Ghi nạp / rút vốn</b>
+    <div class="grid2"><div><label>Ngày</label><input id="cf-d" type="date" max="${today()}" value="${today()}"></div>
+    <div><label>Loại</label><select id="cf-t"><option value="in">Nạp vốn</option><option value="out">Rút vốn</option><option value="inc">Thu từ bán cổ phiếu / cổ tức (vào tiền mặt)</option></select></div></div>
+    <label>Số tiền (đồng)</label><input id="cf-a" type="number" inputmode="numeric" placeholder="VD: 50000000">
+    <label>Ghi chú (tùy chọn)</label><input id="cf-n" placeholder="VD: nạp thêm từ lương, rút trả nợ">
+    <div id="cf-e" class="dn sm" style="margin-top:6px"></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="cf-ok">Lưu</button></div>
+    <p class="sm mu" style="margin-top:8px">Vốn ban đầu ${money(L.base)} (sửa ở tab Khác). Vốn hiện tại = vốn ban đầu + nạp − rút; app dùng con số này để tính khối lượng gợi ý và tỷ trọng.</p></div>`;
+  h += `<h2 style="margin:12px 0 6px">Sổ tiền mặt theo ngày</h2>`;
+  h += L.rows.length ? `<div class="altw"><table><tr><th>Ngày</th><th>Nạp</th><th>Rút</th><th>Thu bán/cổ tức</th><th>Mua cổ phiếu</th><th>Tiền mặt cuối ngày</th></tr>${L.rows.map(r =>
+    `<tr><td>${esc(fmtD(r.d))}</td><td class="${r.in ? "up" : ""}">${r.in ? n0(r.in) : ""}</td><td class="${r.out ? "dn" : ""}">${r.out ? n0(r.out) : ""}</td><td class="${r.inc ? "up" : ""}">${r.inc ? n0(r.inc) : ""}</td><td>${r.buy ? n0(r.buy) : ""}</td><td class="${cls(r.bal)}">${n0(r.bal)}</td></tr>`).join("")}</table></div>
+    <div class="sm mu">Tiền mặt = vốn ban đầu + nạp − rút + thu từ bán cổ phiếu/cổ tức − tiền mua cổ phiếu (theo ngày mua ở mục Cổ phiếu). Khi bán một vị thế, hãy xóa vị thế rồi ghi khoản "Thu từ bán cổ phiếu" để tiền mặt đúng.</div>`
+    : `<div class="empty">Chưa có ghi nhận nào. Thêm khoản nạp hoặc rút đầu tiên ở trên.</div>`;
+  if (S.flows.length) h += `<h2 style="margin:12px 0 6px">Lịch sử nạp / rút (${S.flows.length})</h2><div class="card">${[...S.flows].sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).map(f =>
+    `<div class="hit"><div><b>${esc(fmtD(f.date))}</b> <span class="tag ${f.amt > 0 ? "" : "urgent"}">${f.kind === "inc" ? "Thu bán/cổ tức" : f.amt > 0 ? "Nạp" : "Rút"}</span><div class="sm mu">${esc(f.note || "")}</div></div>
+    <div class="r"><b class="${f.amt > 0 ? "up" : "dn"}">${f.amt > 0 ? "+" : "−"}${n0(Math.abs(f.amt))}</b><div><button class="btn red sm" data-cfdel="${esc(f.id)}">Xóa</button></div></div></div>`).join("")}</div>`;
+  return h;
+}
 function vPfTabs() {
   const nav = `<div class="chips">${ATABS.map(([k, l]) => `<button class="chip${pfsub === k ? " on" : ""}" data-psub="${k}">${l}</button>`).join("")}</div>`;
   if (pfsub === "st") return nav + vPf();
+  if (pfsub === "cf") return nav + vCash();
   const C = alCalc();
   return nav + `<div class="alw">${alV[pfsub](C)}${pfsub === "ov" ? alStockTable(C) + alFooter() : ""}</div>`;
 }
 function vMore() {
-  return `<div class="card"><b>Vốn của bạn</b><label>Tổng vốn đầu tư (đồng) – dùng để tính khối lượng gợi ý và tỷ trọng</label>
+  return `<div class="card"><b>Vốn ban đầu</b><label>Vốn ban đầu (đồng). Nạp/rút thêm theo từng ngày ở Danh mục → Vốn; vốn hiện tại hiện là ${money(capNow())}</label>
     <input id="cap" type="number" inputmode="numeric" value="${S.capital}"><div class="row" style="margin-top:10px"><button class="btn sm" id="cap-ok">Lưu vốn</button></div></div>
     <div class="card"><b>Sao lưu danh mục</b><p class="sm mu">Danh mục chỉ nằm trên chiếc điện thoại này. Hãy sao lưu trước khi xóa app hoặc đổi máy.</p>
     <div class="row"><button class="btn sec sm" id="bk">Sao chép bản sao lưu</button><button class="btn sec sm" id="rs">Khôi phục từ văn bản dán</button></div>
@@ -1159,6 +1196,19 @@ function bind() {
     draft = {symbol: b.dataset.add, qty: b.dataset.q, cost: Math.round(+b.dataset.c), stop: Math.round(+b.dataset.s)}; tab = "pf"; pfsub = "st"; render(); scrollTo(0, 0);
   });
   document.querySelectorAll("[data-psub]").forEach(b => b.onclick = () => { pfsub = b.dataset.psub; draft = null; render(); });
+  const cfo = $("#cf-ok");
+  if (cfo) cfo.onclick = () => {
+    const d = $("#cf-d").value || today(), amt = Math.round(+$("#cf-a").value), kind = $("#cf-t").value, out = kind === "out", err = $("#cf-e");
+    if (!(amt > 0)) return err.textContent = "Số tiền phải lớn hơn 0.";
+    if (d > today()) return err.textContent = "Ngày không thể ở tương lai.";
+    if (out && capNow() - amt < 0) return err.textContent = "Số tiền rút lớn hơn vốn hiện tại (" + money(capNow()) + ").";
+    S.flows.push({id: String(Date.now()), date: d, amt: out ? -amt : amt, kind: kind === "inc" ? "inc" : "cap", note: $("#cf-n").value.trim().slice(0, 80)});
+    save(); render();
+  };
+  document.querySelectorAll("[data-cfdel]").forEach(b => b.onclick = () => {
+    const f = S.flows.find(x => x.id === b.dataset.cfdel);
+    if (f && confirm("Xóa khoản " + (f.kind === "inc" ? "thu " : f.amt > 0 ? "nạp " : "rút ") + n0(Math.abs(f.amt)) + " ngày " + fmtD(f.date) + "?")) { S.flows = S.flows.filter(x => x.id !== f.id); save(); render(); }
+  });
   const lqb = $("#lq"); if (lqb) lqb.onclick = async () => { lqb.disabled = true; lqb.textContent = "Đang cập nhật…"; const n = await liveQuotes(); setSub(); render(); const b2 = $("#lq"); if (b2 && !n) b2.textContent = "Chưa lấy được giá, thử lại"; };
   const a = $("#addp"); if (a) a.onclick = () => { draft = {}; render(); };
   document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => { draft = {...S.positions.find(p => p.id === b.dataset.edit)}; render(); });
@@ -1210,7 +1260,7 @@ function bind() {
   document.querySelectorAll("[data-sym]").forEach(b => b.onclick = () => { qsym = b.dataset.sym; tab = "find"; render(); scrollTo(0, 0); });
   bindBctc();
   bindFund();
-  const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn."; } };
+  const c = $("#cap"); if (c) $("#cap-ok").onclick = () => { if (+c.value > 0) { S.capital = +c.value; save(); $("#bk-m").textContent = "Đã lưu vốn ban đầu."; } };
   const bk = $("#bk"); if (bk) {
     bk.onclick = async () => {
       const t = JSON.stringify({...S, aladin: AL});
@@ -1223,7 +1273,7 @@ function bind() {
       try {
         const o = JSON.parse(ta.value);
         if (!Array.isArray(o.positions)) throw 0;
-        if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 1e9, positions: o.positions}; save(); if (o.aladin && Array.isArray(o.aladin.trades)) { AL = {...alEmpty(), ...o.aladin}; alSave(); } $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
+        if (confirm("Thay danh mục hiện tại bằng bản sao lưu này?")) { S = {capital: +o.capital || 1e9, positions: o.positions, flows: Array.isArray(o.flows) ? o.flows : []}; save(); if (o.aladin && Array.isArray(o.aladin.trades)) { AL = {...alEmpty(), ...o.aladin}; alSave(); } $("#bk-m").textContent = "Đã khôi phục " + S.positions.length + " vị thế."; }
       } catch (e) { $("#bk-m").textContent = "Văn bản không phải bản sao lưu hợp lệ."; }
     };
     $("#rf").onclick = async () => {
