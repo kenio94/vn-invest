@@ -218,3 +218,9 @@ Danh mục → **Vốn**: ghi từng khoản nạp vốn, rút vốn (có ngày,
 ## Phân tích BCTC kiểu chuyên gia
 
 Nút "Phân tích BCTC chi tiết" (tab Tra cứu hoặc thẻ khuyến nghị) giờ cho một báo cáo theo cấu trúc của nhà phân tích: kết luận chung và điểm từng nhóm; (1) tăng trưởng 4 quý và độ tăng tốc; (2) phân rã DuPont của ROE (biên × vòng quay × đòn bẩy) và nguyên nhân ROE đổi; (3) chất lượng lợi nhuận (dòng tiền/lợi nhuận, chỉ số dồn tích, dòng tiền tự do); (4) số ngày thu tiền và tồn kho; (5) cấu trúc vốn (nợ vay ròng, trả lãi, thanh khoản; ngân hàng có phần riêng); (6) đọc thuyết minh (mức tập trung của từng mục, cảnh báo); (7) định giá so với ROE (giả định chi phí vốn 12%, tăng trưởng 5%); kèm danh sách cần theo dõi và câu hỏi đặt ra. Tất cả là quy tắc cố định, không có mô hình AI chạy trong app. Nút **"Sao chép gói phân tích cho Claude"** tạo sẵn lời nhắc "đóng vai chuyên gia Phố Wall" kèm số liệu 8 quý, chỉ số, thuyết minh và 10 yêu cầu phân tích, để dán vào Claude lấy bản diễn giải sâu.
+
+## Claude phân tích BCTC theo yêu cầu (không tải hàng loạt)
+
+Toàn văn BCTC và thuyết minh **chỉ được tải khi bạn yêu cầu phân tích một mã**; app không còn tự đọc thuyết minh hàng ngày (`VNI_NOTES_PER_RUN=0`). Số liệu BCTC dạng bảng của cả thị trường vẫn lấy từ API VNDirect như trước (nhẹ).
+
+Luồng: (1) trong app, mở mã rồi bấm "Phân tích BCTC chi tiết" → "Yêu cầu Claude phân tích", GitHub mở sẵn trang tạo issue `Phân tích BCTC: MÃ`, bạn bấm "Submit new issue"; (2) workflow `phan-tich.yml` (chỉ nhận issue của chủ repo) tải toàn văn BCTC có thuyết minh từ kho Vietstock vào `insights/src/` và gắn nhãn `cho-claude`; (3) Claude đọc gói đó theo `insights/WORKER.md`, viết `insights/MÃ.json`, đăng lên app (chạy `update.yml` mode `publish`) và đóng issue; (4) mở lại mã trong app để xem "Phân tích của Claude". Có thể chạy tay: `python -m vninvest.cli fulltext HPG`.

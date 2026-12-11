@@ -111,4 +111,4 @@ TA = dict(
 )
 
 # Số mã tối đa đọc thuyết minh BCTC (OCR) mỗi lần chạy: OCR chậm, kết quả được lưu nên các lần sau chỉ làm mã mới.
-NOTES_PER_RUN = int(os.environ.get("VNI_NOTES_PER_RUN", "8"))
+NOTES_PER_RUN = int(os.environ.get("VNI_NOTES_PER_RUN", "0"))   # 0 = không tự tải thuyết minh hàng ngày; chỉ tải khi có yêu cầu phân tích một mã

@@ -352,8 +352,8 @@ def sync_notes(db, symbols=None, force=False, limit=None):
     """Đọc thuyết minh BCTC (PDF → OCR) cho mã khuyến nghị; bỏ qua nếu máy không có tesseract/poppler."""
     import shutil
     from . import notes as nt
-    if config.NOTES_PER_RUN <= 0:
-        return "thuyết minh: tắt (VNI_NOTES_PER_RUN=0)"
+    if symbols is None and config.NOTES_PER_RUN <= 0:
+        return "thuyết minh: không tự tải hàng ngày (chỉ tải khi có yêu cầu phân tích một mã)"
     if not (shutil.which("tesseract") and shutil.which("pdftoppm")):
         return "thuyết minh: bỏ qua (máy chưa có tesseract/poppler)"
     syms = symbols or nt.funnel_symbols(db)
