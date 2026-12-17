@@ -1,0 +1,219 @@
+{
+ "sym": "GMD",
+ "period": "2026Q3",
+ "generated": "2026-12-17",
+ "analyst": "Claude",
+ "source": {
+  "label": "BCTC hợp nhất Q3/2026 có thuyết minh (Vietstock, đọc bằng OCR)",
+  "url": "https://static2.vietstock.vn/data/HOSE/2026/BCTC/VN/QUY 3/GMD_Baocaotaichinh_Q3_2026_Hopnhat.pdf"
+ },
+ "rating": "Trung lập",
+ "confidence": "vừa",
+ "headline": "Lợi nhuận 9 tháng tăng 81% nhưng gần 612 tỷ là lãi thoái vốn một lần; phần cốt lõi vẫn tăng nhờ Gemalink và cảng, song biên gộp bị pha loãng mạnh sau khi hợp nhất mảng vận tải biển và dòng tiền tự do chưa đủ trả cổ tức. Loại lãi bất thường, P/E cốt lõi khoảng 15 lần, gần mức trung bình 5 năm của chính GMD.",
+ "thesis": [
+  "Q3/2026: doanh thu thuần 2.209,8 tỷ (+41,6% so với 1.560,5 tỷ), nhưng lãi gộp chỉ 702,0 tỷ (+5,4%); biên gộp giảm từ 42,7% xuống 31,8%. Doanh thu tăng chủ yếu do hợp nhất Gemadept Holding (vận tải biển) và Mekong Logistics từ 30/06/2026, mảng có biên thấp hơn cảng.",
+  "LNST công ty mẹ Q3 443,9 tỷ (+40,8%); 9 tháng 2.102,3 tỷ (+80,7%). Doanh thu tài chính 9 tháng 837,0 tỷ, trong đó 611,9 tỷ là lãi chuyển nhượng khoản đầu tư dài hạn (thoái vốn CJ Logistics Holdings, Liên hợp Thực phẩm, Quỹ Trí Tuệ Việt Nam), không lặp lại.",
+  "Động lực bền vững là liên doanh liên kết: phần lãi Q3 348,8 tỷ (+17,5%), 9 tháng 1.043,4 tỷ; lợi nhuận lũy kế sau đầu tư của Gemalink (Cảng Cái Mép Gemadept - Terminal Link) tăng từ 1.476,6 tỷ lên 2.289,8 tỷ trong 9 tháng.",
+  "Bảng cân đối rất khỏe: tiền và tiền gửi có kỳ hạn khoảng 5.331 tỷ so với nợ vay 2.636 tỷ, tiền mặt ròng khoảng 2.695 tỷ; khả năng trả lãi 22,7 lần.",
+  "Định giá: P/E 12,0 và P/B 2,27 theo dữ liệu app. Nếu loại lãi thoái vốn (ước tính khoảng 490 tỷ sau thuế), P/E cốt lõi khoảng 14,7 lần, gần P/E trung bình 5 năm 15,8. Chưa rẻ rõ ràng; phù hợp theo dõi chờ biên gộp ổn định lại."
+ ],
+ "sections": [
+  {
+   "t": "1. Tăng trưởng và biên lợi nhuận",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Doanh thu 9 tháng 5.423,8 tỷ (+25,2%). Mảng khai thác cảng 4.225,8 tỷ (+10,6%), mảng logistics, cho thuê văn phòng và khác 1.197,9 tỷ (+134,5% so với 510,7 tỷ)."
+    },
+    {
+     "k": "warn",
+     "t": "Biên gộp 9 tháng mảng cảng 41,8% (cùng kỳ 44,8%), mảng logistics 41,3% (cùng kỳ 46,6%). Riêng Q3 biên gộp toàn tập đoàn 31,8% so với 42,7%: giá vốn Q3 tăng 68,6% trong khi doanh thu tăng 41,6%."
+    },
+    {
+     "k": "info",
+     "t": "Chi phí dịch vụ mua ngoài 9 tháng 2.318,7 tỷ (+39%), nguyên vật liệu 435,7 tỷ (+71%), khấu hao và phân bổ lợi thế thương mại 393,4 tỷ (+35%): cơ cấu chi phí thay đổi theo hướng thâm dụng vận tải."
+    },
+    {
+     "k": "info",
+     "t": "Chi phí quản lý Q3 233,6 tỷ (+17,7%), chi phí bán hàng 152,8 tỷ (+26,6%), tăng chậm hơn doanh thu."
+    }
+   ]
+  },
+  {
+   "t": "2. Sinh lời và DuPont",
+   "items": [
+    {
+     "k": "ok",
+     "t": "ROE 12 tháng 20,0%, ROA 13,1% theo dữ liệu app; đòn bẩy thấp (tổng tài sản/vốn chủ khoảng 1,37 lần), nên ROE đến từ biên lợi nhuận và lãi liên doanh, không từ vay nợ."
+    },
+    {
+     "k": "warn",
+     "t": "Biên lãi ròng 12 tháng 38,2% bị phóng đại: lãi thoái vốn 611,9 tỷ và phần lãi liên doanh (không nằm trong doanh thu) cộng vào lợi nhuận nhưng không vào mẫu số. ROE cốt lõi sau khi loại lãi thoái vốn ước khoảng 16-17% (ước tính của Claude)."
+    },
+    {
+     "k": "info",
+     "t": "ROE thấp nhất trong 5 năm 11,8%; lợi nhuận 10 năm tăng kép 23,3%/năm nhưng có 3 năm giảm, cho thấy chu kỳ và các khoản bất thường thường xuyên."
+    }
+   ]
+  },
+  {
+   "t": "3. Chất lượng lợi nhuận và dòng tiền",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Dòng tiền kinh doanh 9 tháng 1.520,8 tỷ, giảm 5,5% so với 1.608,6 tỷ dù lợi nhuận trước thuế tăng 68%; điều chỉnh lãi từ đầu tư, tài chính -1.818,2 tỷ (gồm lãi thoái vốn và lãi liên doanh chưa nhận tiền)."
+    },
+    {
+     "k": "warn",
+     "t": "Chi đầu tư tài sản 950,9 tỷ, dòng tiền tự do khoảng 570 tỷ, trong khi cổ tức đã trả 1.323,0 tỷ. Khoảng chênh được bù bằng tiền thu thoái vốn 923,5 tỷ và cổ tức, lãi nhận 623,3 tỷ. Theo app, FCF 5 năm chỉ bằng 0,11 lần lợi nhuận, capex 77% lợi nhuận."
+    },
+    {
+     "k": "info",
+     "t": "Thuế TNDN đã nộp 393,5 tỷ (cùng kỳ 165,8 tỷ); thuế hiện hành 9 tháng 458,5 tỷ tương ứng lợi nhuận chịu thuế lớn hơn, khớp với lãi thoái vốn."
+    },
+    {
+     "k": "ok",
+     "t": "Khoản chi phí khác lớn năm trước (Q3/2025: 123,2 tỷ) không còn; Q3/2026 lợi nhuận khác +9,6 tỷ."
+    }
+   ]
+  },
+  {
+   "t": "4. Vốn lưu động",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Phải thu ngắn hạn 2.172,7 tỷ (+66,7% so với đầu năm 1.303,4 tỷ): phải thu khách hàng 902,4 tỷ (+34%), trả trước người bán 614,2 tỷ (gấp 3,1 lần, gồm 370,1 tỷ cho Công ty CP Tập đoàn Đầu tư Sao Đỏ), phải thu khác 695,5 tỷ (ký quỹ, đặt cọc 353,1 tỷ so với 110,6 tỷ)."
+    },
+    {
+     "k": "info",
+     "t": "Một phần tăng do hợp nhất công ty con mới; tuy vậy khoản trả trước 370 tỷ cho Sao Đỏ và đặt cọc tăng 242 tỷ chưa được thuyết minh mục đích trong phần đã đọc."
+    },
+    {
+     "k": "info",
+     "t": "Phải trả ngắn hạn khác 784,1 tỷ (đầu năm 328,5 tỷ), chủ yếu 'các khoản phải trả ngắn hạn khác' 700,3 tỷ; người mua trả trước 143,8 tỷ (đầu năm 9,8 tỷ)."
+    },
+    {
+     "k": "ok",
+     "t": "Hàng tồn kho nhỏ (154,0 tỷ, 0,7% tổng tài sản), dự phòng nợ khó đòi 40,0 tỷ ổn định."
+    }
+   ]
+  },
+  {
+   "t": "5. Cấu trúc vốn và thanh khoản",
+   "items": [
+    {
+     "k": "ok",
+     "t": "Tiền 1.138,6 tỷ và đầu tư nắm giữ đến ngày đáo hạn ngắn hạn 4.206,7 tỷ (dự phòng 14,4 tỷ); nợ vay ngắn hạn 372,3 tỷ (toàn bộ là nợ dài hạn đến hạn) và dài hạn 2.263,7 tỷ. Tiền mặt ròng khoảng 2.695 tỷ, bằng 8,4% vốn hóa."
+    },
+    {
+     "k": "ok",
+     "t": "Không còn vay ngắn hạn ngân hàng (đầu năm 80,0 tỷ); vay dài hạn chủ yếu BIDV 1.527,6 tỷ, VietinBank 588,7 tỷ, Shinhan 147,4 tỷ. Hệ số thanh toán hiện hành 2,38."
+    },
+    {
+     "k": "warn",
+     "t": "Chi phí đi vay Q3 51,4 tỷ (gấp 2,2 lần cùng kỳ 23,8 tỷ), 9 tháng 132,7 tỷ (+80%), một phần do nợ của các công ty con mới hợp nhất và lãi vay thôi vốn hóa."
+    },
+    {
+     "k": "info",
+     "t": "Vốn chủ 16.308,2 tỷ (lợi ích cổ đông không kiểm soát 2.115,2 tỷ). Vốn điều lệ tăng lên 4.328,9 tỷ nhờ cổ phiếu thưởng nhân viên (ESOP) 64,0 tỷ."
+    }
+   ]
+  },
+  {
+   "t": "6. Đọc thuyết minh",
+   "items": [
+    {
+     "k": "warn",
+     "t": "Tái cấu trúc tập đoàn (thuyết minh I.5, I.6): thoái toàn bộ vốn tại CJ Logistics Holdings, Liên hợp Thực phẩm và Quỹ Trí Tuệ Việt Nam; nắm quyền kiểm soát Gemadept Holding (vận tải biển) và Mekong Logistics từ 30/06/2026. Kết quả Q3 vì vậy không so sánh trực tiếp được với cùng kỳ."
+    },
+    {
+     "k": "info",
+     "t": "Thuyết minh V.2d: tổng đầu tư liên doanh liên kết 5.073,1 tỷ, trong đó Gemalink 3.767,2 tỷ và Dịch vụ Hàng hóa Sài Gòn (SCS) 775,4 tỷ; Golden Globe và Phát triển Sài Gòn đang lỗ lũy kế nhẹ."
+    },
+    {
+     "k": "warn",
+     "t": "Xây dựng dở dang 1.390,4 tỷ: dự án cao su tại Campuchia (Pacific Pride 582,0 tỷ, Pacific Pearl 218,8 tỷ, Pacific Lotus khoảng 15,7 tỷ) chiếm khoảng 816 tỷ, là mảng ngoài cốt lõi tồn đọng nhiều năm; cảng Nam Đình Vũ 290,0 tỷ sau khi đã chuyển 213,0 tỷ sang tài sản cố định."
+    },
+    {
+     "k": "info",
+     "t": "Lợi thế thương mại 116,7 tỷ phân bổ 10 năm (9 tháng: 23,3 tỷ). Dự phòng bồi thường tổn thất vận chuyển 123,6 tỷ."
+    },
+    {
+     "k": "info",
+     "t": "Số cổ phiếu bình quân 9 tháng 428,0 triệu, EPS cơ bản 9 tháng 4.632 đồng (cùng kỳ 2.556), sau khi trừ quỹ khen thưởng phúc lợi 119,9 tỷ. Dữ liệu thị trường hiện ghi 649,3 triệu cổ phiếu (khoảng 1,5 lần), có thể đã có đợt phát hành cổ phiếu thưởng sau kỳ báo cáo: chưa xác nhận trong BCTC."
+    }
+   ]
+  },
+  {
+   "t": "7. Định giá tương đối",
+   "items": [
+    {
+     "k": "info",
+     "t": "Theo app: vốn hóa khoảng 32.272 tỷ, P/E 12,0, P/B 2,27, P/S 4,6, lợi suất cổ tức 2,9%, P/E trung bình 5 năm 15,8."
+    },
+    {
+     "k": "warn",
+     "t": "Lợi nhuận 12 tháng 2.694,5 tỷ gồm lãi thoái vốn 611,9 tỷ trước thuế. Giả định thuế 20% (ước tính), lợi nhuận cốt lõi khoảng 2.205 tỷ và P/E cốt lõi khoảng 14,6 lần, sát mức trung bình lịch sử."
+    },
+    {
+     "k": "warn",
+     "t": "PEG 0,28 trong app đến từ tăng EPS kép 5 năm 42%/năm tính từ năm gốc thấp; tăng EPS 12 tháng của 2 năm trước lần lượt +4,1% và -41,6%, nên PEG thấp không phản ánh tăng trưởng bền vững."
+    },
+    {
+     "k": "info",
+     "t": "P/B 2,27 với ROE cốt lõi khoảng 16-17%: theo công thức (ROE − g)/(r − g) với chi phí vốn 12%, tăng trưởng dài hạn 5%, P/B hợp lý khoảng 1,6-1,7 lần; giá hiện tại đã cộng thêm kỳ vọng tăng trưởng từ Gemalink và cảng mới (ước tính, nhạy với giả định)."
+    }
+   ]
+  }
+ ],
+ "scenarios": [
+  {
+   "name": "Tích cực",
+   "text": "Gemalink và cảng Nam Đình Vũ tiếp tục tăng sản lượng, mảng vận tải biển mới hợp nhất cải thiện biên; lợi nhuận cốt lõi quý duy trì trên 450 tỷ, tiền thoái vốn tái đầu tư vào cảng có biên cao."
+  },
+  {
+   "name": "Cơ sở",
+   "text": "Biên gộp ổn định quanh 32-35% sau hợp nhất, lãi liên doanh tăng khoảng 15%/năm, lợi nhuận cốt lõi năm khoảng 2.200-2.400 tỷ; định giá quanh P/E trung bình lịch sử."
+  },
+  {
+   "name": "Tiêu cực",
+   "text": "Giá cước vận tải biển giảm làm mảng mới lỗ, biên gộp tiếp tục giảm; capex cảng và cổ tức cao khiến tiền mặt ròng thu hẹp; lợi nhuận năm sau giảm khi không còn lãi thoái vốn."
+  }
+ ],
+ "risks": [
+  "Lợi nhuận 2026 bị nâng bởi lãi thoái vốn 611,9 tỷ: so sánh năm 2027 sẽ bất lợi.",
+  "Mảng vận tải biển mới hợp nhất có biên thấp và biến động theo giá cước.",
+  "Dòng tiền tự do thấp so với cổ tức và capex; tiền mặt ròng có thể thu hẹp.",
+  "Phải thu, trả trước và đặt cọc tăng mạnh (khoản 370 tỷ cho Sao Đỏ) chưa rõ mục đích.",
+  "Dự án cao su Campuchia khoảng 816 tỷ dở dang kéo dài, rủi ro trích lập.",
+  "Phụ thuộc lớn vào lãi liên doanh Gemalink (không phải dòng tiền trực tiếp)."
+ ],
+ "catalysts": [
+  "Sản lượng Gemalink và cụm cảng Cái Mép tăng, mở rộng giai đoạn tiếp theo.",
+  "Cảng Nam Đình Vũ giai đoạn mới đưa vào khai thác.",
+  "Tái đầu tư tiền thoái vốn vào mảng cảng có biên cao.",
+  "Chính sách cổ tức tiền mặt và cổ phiếu thưởng."
+ ],
+ "monitor": [
+  "Biên gộp quý (Q3/2026: 31,8%) và biên từng mảng cảng/logistics.",
+  "Phần lãi liên doanh liên kết mỗi quý (Q3: 348,8 tỷ).",
+  "Dòng tiền kinh doanh so với lợi nhuận, và cổ tức so với FCF.",
+  "Diễn biến khoản trả trước 370,1 tỷ cho Sao Đỏ và các khoản đặt cọc.",
+  "Chi phí đi vay quý (Q3: 51,4 tỷ).",
+  "Tiến độ xử lý dự án cao su Campuchia."
+ ],
+ "questions": [
+  "Lãi thoái vốn 611,9 tỷ ghi nhận ở quý nào, sau thuế bao nhiêu và thuộc cổ đông công ty mẹ bao nhiêu?",
+  "Khoản trả trước 370,1 tỷ cho Công ty CP Tập đoàn Đầu tư Sao Đỏ dùng cho dự án gì?",
+  "Kết quả riêng của Gemadept Holding và Mekong Logistics trong Q3 (doanh thu, lợi nhuận)?",
+  "'Các khoản phải trả ngắn hạn khác' 700,3 tỷ là gì?",
+  "Kế hoạch đối với dự án cao su Campuchia và số cổ phiếu thưởng phát hành sau kỳ?"
+ ],
+ "data_gaps": [
+  "Văn bản đọc bằng OCR; số liệu chính (doanh thu, lợi nhuận, tổng tài sản, vay) khớp với dữ liệu 12 quý của app, một số dòng bị cắt chữ số (ví dụ phần lãi liên doanh 9 tháng năm trước).",
+  "BCTC chỉ cho doanh thu, giá vốn theo mảng lũy kế 9 tháng, không có số riêng Q3 theo mảng.",
+  "Thuế tính trên lãi thoái vốn, phần lãi liên doanh chưa nhận bằng tiền và kết quả riêng của công ty con mới chưa được tách trong phần đã đọc.",
+  "Số lợi nhuận cốt lõi, ROE cốt lõi, P/E cốt lõi và P/B hợp lý là ước tính của Claude với giả định nêu trên, không phải số trong báo cáo.",
+  "Không có dữ liệu sản lượng container, giá cước và so sánh với doanh nghiệp cảng cùng ngành trong gói dữ liệu."
+ ]
+}
