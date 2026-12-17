@@ -225,6 +225,54 @@ def sync_fin_bulk(db, prov, symbols=None, force=False):
     return got, rows, errs
 
 
+def sync_industries(db, prov, force=False):
+    """Phân ngành ICB (cấp 2/3) cho tiêu chí 'cao hơn trung bình ngành'. Làm mới mỗi IND_REFRESH_DAYS ngày."""
+    last = dbm.get_meta(db, "ind_updated")
+    if not force and last and (today() - dt.date.fromisoformat(last[:10])).days < config.IND_REFRESH_DAYS:
+        return 0
+    m = prov.industries()
+    if m:
+        dbm.upsert_industries(db, m)
+        dbm.set_meta(db, "ind_updated", today().isoformat())
+    return len(m)
+
+
+def sync_qprices(db, prov, n=None):
+    """Giá đóng cửa phiên cuối mỗi quý (chưa điều chỉnh, khớp số cổ phiếu tại thời điểm đó) cho P/E lịch sử.
+    Ưu tiên lấy từ bảng giá đã lưu; quý cũ hơn lịch sử giá thì tải cả thị trường theo ngày (1 request/quý).
+    Quý đã có thì không tải lại. Trả về (số quý mới, lỗi)."""
+    n = n or config.QPX_QUARTERS
+    got, errs = 0, []
+    bulk = getattr(prov, "supports_bulk", False)
+    for qe in quarter_ends(n=n):
+        if dbm.get_meta(db, f"qpx_{qe}"):
+            continue
+        lo = (dt.date.fromisoformat(qe) - dt.timedelta(days=8)).isoformat()
+        rows = db.execute("SELECT p.symbol, p.close FROM prices p JOIN (SELECT symbol, MAX(date) d FROM prices "
+                          "WHERE date<=? AND date>=? AND symbol<>? GROUP BY symbol) m ON m.symbol=p.symbol AND m.d=p.date",
+                          (qe, lo, config.INDEX_SYMBOL)).fetchall()
+        closes, used = {r["symbol"]: r["close"] for r in rows}, None
+        if bulk:                                       # cả thị trường trong 1 request: đủ cả mã ít thanh khoản
+            d = dt.date.fromisoformat(qe)
+            for _ in range(7):                         # lùi về phiên giao dịch cuối cùng của quý
+                if d.weekday() < 5:
+                    try:
+                        bars = prov.prices_by_date(d.isoformat())
+                    except Exception as e:  # noqa: BLE001
+                        errs.append(f"giá cuối quý {qe}: {e}")
+                        break
+                    if bars and len(bars) >= 50:
+                        closes, used = {k: b["close"] for k, b in bars.items()}, d.isoformat()
+                        break
+                d -= dt.timedelta(days=1)
+        if closes:
+            dbm.upsert_qpx(db, qe, closes, used)
+            if not bulk or used:
+                dbm.set_meta(db, f"qpx_{qe}", today().isoformat())
+            got += 1
+    return got, errs
+
+
 def export_fin_csv(db, path=None):
     """Ghi toàn bộ BCTC đã lưu ra CSV (symbol,period,key,value) – nhẹ, mở được bằng Excel, nhập lại bằng import-fin."""
     import csv
@@ -329,6 +377,14 @@ def job_daily(db, prov=None, mode="eod"):
             notes.append(f"BCTC: cập nhật {q} quý ({rows} dòng) vào CSDL; csv: {export_fin_csv(db)[0]}")
     except Exception as ex:  # noqa: BLE001
         errs.append(f"đồng bộ BCTC lỗi: {ex}")
+    for label, fn in (("phân ngành", lambda: (sync_industries(db, prov), [])), ("giá cuối quý", lambda: sync_qprices(db, prov))):
+        try:
+            r, e = fn()
+            errs += e
+            if r:
+                notes.append(f"{label}: {r}")
+        except Exception as ex:  # noqa: BLE001
+            errs.append(f"{label} lỗi: {ex}")
     n_ratio, e = sync_ratios(db, prov)
     errs += e
     if n_ratio:

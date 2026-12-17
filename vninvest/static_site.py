@@ -26,8 +26,10 @@ def stock_metrics(db):
     """{mã: {...}} cho mọi mã có quote gần nhất; mã đủ lịch sử có thêm chỉ số TA/FA và chuỗi giá."""
     idx = dbm.bars(db, config.INDEX_SYMBOL, 300)
     names = {s["symbol"]: s for s in dbm.stock_list(db)}
+    inds = dbm.industries(db)
     last = db.execute("SELECT MAX(date) d FROM prices WHERE symbol<>?", (config.INDEX_SYMBOL,)).fetchone()["d"]
     out, dates = {}, [b["date"] for b in idx][-HIST:]
+    rs_raw = {}
     for r in db.execute("SELECT p.symbol,p.date,p.close,p.ref,p.floor,p.ceil FROM prices p JOIN "
                         "(SELECT symbol, MAX(date) d FROM prices WHERE symbol<>? GROUP BY symbol) m "
                         "ON m.symbol=p.symbol AND m.d=p.date", (config.INDEX_SYMBOL,)):
@@ -37,8 +39,9 @@ def stock_metrics(db):
         ref = r["ref"]
         out[s] = dict(ex=names[s]["exchange"], n=(names[s]["name"] or "")[:60], c=_r(r["close"], 2), d=r["date"],
                       p=_r(r["close"] / ref - 1) if ref else None)
-        if names[s]["industry"]:
-            out[s]["ind"] = str(names[s]["industry"])[:40]
+        ind = inds.get(s, ("", ""))
+        if ind[1] or ind[0] or names[s]["industry"]:
+            out[s]["ind"] = str(ind[1] or ind[0] or names[s]["industry"])[:40]
     for s in list(out):
         raw = dbm.bars(db, s, 420)
         ind = ta.indicators(raw, idx) if len(raw) >= ta.MIN_IND_BARS else None
@@ -50,6 +53,10 @@ def stock_metrics(db):
         t = ta.analyze(raw, idx) if len(raw) >= screen.MIN_BARS else None
         if not t:
             continue
+        ac = [b["close"] * (b.get("adj") or 1) for b in raw]
+        if len(ac) >= 253:                          # điểm sức mạnh giá 12 tháng kiểu IBD (xếp hạng ở cuối hàm)
+            r_ = lambda k: ac[-1] / ac[-1 - k] - 1 if ac[-1 - k] else 0      # noqa: E731
+            rs_raw[s] = 0.4 * r_(63) + 0.2 * r_(126) + 0.2 * r_(189) + 0.2 * r_(252)
         f = fa.analyze(db, s, raw[-1]["close"])
         adj = [b["close"] * (b.get("adj") or 1) for b in raw][-HIST:]
         out[s].update(
@@ -57,6 +64,12 @@ def stock_metrics(db):
             tr=t["trend_ok"], atr=_r(t["atr"], 1), vr=_r(t["vol_ratio"], 2), fl=t["at_floor"], ce=t["at_ceil"],
             liq=t["liquid_ok"], rs=_r(t["rs_63d"]), fa=_r(f["pct"], 3), fr=f["rating"], ff=(f["flags"] or [])[:3],
             h=[round(x, 1) for x in adj], hd=raw[-1]["date"], hn=len(adj))
+    # RS Rating 1–99: thứ hạng phần trăm điểm sức mạnh giá 12 tháng (40% quý gần nhất, 20% mỗi quý trước),
+    # xếp trong các mã có đủ 1 năm lịch sử giá
+    order = sorted(rs_raw, key=rs_raw.get)
+    for i, s in enumerate(order):
+        if s in out:
+            out[s]["rsr"] = 1 + round(98 * i / (len(order) - 1)) if len(order) > 1 else 50
     return out, dates
 
 
@@ -70,7 +83,31 @@ def fund_data(db, quotes):
             m = None
         if m:
             out[sym] = dict(p=m["period"], v=metrics.pack(m))
+    _industry_gm(db, out)
     return dict(keys=metrics.KEYS, s=out)
+
+
+def _industry_gm(db, packed):
+    """Trung bình ngành của biên lãi gộp (dùng trung vị để vài mã cực đoan không làm méo): ngành ICB cấp 3,
+    nhóm có dưới 5 mã thì dùng cấp 2. Ghi vào khóa gm_ind của từng mã."""
+    kg, ki = metrics.KEYS.index("gm"), metrics.KEYS.index("gm_ind")
+    inds = dbm.industries(db)
+    med = lambda v: sorted(v)[len(v) // 2] if len(v) % 2 else sum(sorted(v)[len(v) // 2 - 1:len(v) // 2 + 1]) / 2  # noqa: E731
+    by = {}
+    for sym, e in packed.items():
+        gm = e["v"][kg]
+        if gm is None or sym not in inds:
+            continue
+        for lv in (0, 1):
+            if inds[sym][lv]:
+                by.setdefault((lv, inds[sym][lv]), []).append(gm)
+    for sym, e in packed.items():
+        if sym not in inds or e["v"][kg] is None:
+            continue
+        l2, l3 = inds[sym]
+        grp = by.get((1, l3)) if l3 and len(by.get((1, l3), [])) >= 5 else by.get((0, l2)) if l2 else None
+        if grp and len(grp) >= 3:
+            e["v"][ki] = round(med(grp), 4)
 
 
 BCTC_KEYS = ["revenue", "gross_profit", "net_profit_parent", "pretax_profit", "interest_expense", "eps_reported",
@@ -153,6 +190,16 @@ def _days_before(date_str, n):
     return (dt.date.fromisoformat(date_str) - dt.timedelta(days=n)).isoformat()
 
 
+def vni_state(db):
+    """VN-Index cho tiêu chí M của O'Neil: giá, MA50 hôm nay và 10 phiên trước (độ dốc), MA200."""
+    b = dbm.bars(db, config.INDEX_SYMBOL, 260)
+    c = [x["close"] * (x.get("adj") or 1) for x in b]
+    if len(c) < 60:
+        return None
+    return dict(d=b[-1]["date"], c=_r(c[-1], 2), ma50=_r(ta.sma(c, 50), 2), ma50_p=_r(ta.sma(c, 50, len(c) - 10), 2),
+                ma200=_r(ta.sma(c, 200), 2) if len(c) >= 200 else None)
+
+
 def build_data(db):
     d = report.build(db)
     for k in ("positions", "nav", "cash", "market_value", "capital", "total_return", "unrealized", "realized"):
@@ -204,6 +251,7 @@ def export(db, outdir):
     data = build_data(db)
     stocks, dates = stock_metrics(db)
     data["n_stocks"] = len(stocks)
+    data["vni"] = vni_state(db)
     fund = fund_data(db, stocks)
     stamp = time.strftime("%Y%m%d%H%M%S")
     with open(os.path.join(outdir, "data.json"), "w", encoding="utf-8") as f:

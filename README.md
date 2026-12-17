@@ -227,3 +227,10 @@ Luồng: (1) trong app, mở mã rồi bấm "Phân tích BCTC chi tiết" → "
 
 ## Đồng bộ máy tính ↔ điện thoại
 Tab Khác → "Đồng bộ máy tính ↔ điện thoại". Dữ liệu (vị thế, nạp/rút vốn, giao dịch/nợ Aladin) được mã hóa AES-GCM bằng mật khẩu riêng của bạn rồi lưu trong một Gist bí mật của chính tài khoản GitHub của bạn (cần token chỉ có quyền gist, tạo một lần trên mỗi thiết bị). Cách gộp: cộng dồn theo mã từng khoản, khoản sửa sau thắng, chỉ xóa ở nơi kia khi bạn tự xóa đúng khoản đó; mất cả loạt dữ liệu do lỗi lưu trữ không bị coi là xóa.
+
+## Bộ lọc trường phái (cập nhật 12/2026)
+- **PEG** = P/E ÷ % tăng EPS kép 5 năm (thiếu dữ liệu thì 3 năm); không áp dụng cho DN lỗ/lợi nhuận giảm; không còn dùng tăng trưởng 1 năm thay thế. EPS "điều chỉnh" = LNST công ty mẹ ÷ số cổ phiếu hiện tại (EPS trên BCTC cũ không điều chỉnh cổ phiếu thưởng). Điểm 7 FA vẫn giữ cách tính PEG cũ (CAGR lợi nhuận 3 năm) để không làm đổi khuyến nghị ở tab Mua.
+- **Peter Lynch** thêm: tiền mặt ròng > 0, tiền mặt ròng/vốn hóa ≥ 10%, P/E loại tiền mặt ≤ % tăng EPS, chênh lệch tăng tồn kho − tăng doanh thu ≤ +5 điểm %, số ngày tồn kho không tăng quá 15%.
+- **O'Neil**: C thêm doanh thu quý ≥ 25% (hoặc tăng tốc 3 quý); A = EPS tăng ≥ 25% mỗi năm trong 3 năm; N thêm "không quá 5% trên điểm mua"; S thêm giá tăng và đóng cửa nửa trên biên độ; L = RS Rating ≥ 80; M = VN-Index trên MA50, MA50 dốc lên, MA50 trên MA200.
+- **Buffett**: ROE ≥ 15% mọi năm 3–5 năm; thêm biên gộp ổn định/tăng 5 năm và cao hơn trung vị ngành (ICB VNDirect); P/E ≤ 20 và thấp hơn P/E trung bình 3–5 năm của chính mã (thay quy tắc Graham); FCF/LN ≥ 0,75 hoặc Capex/LN ≤ 50% (3–5 năm); lợi nhuận 7–10 năm giảm không quá 2 năm và tăng trưởng kép dương.
+- Dữ liệu mới: BCTC giữ 40 quý (10 năm), bảng `qpx` (giá cuối quý cho P/E lịch sử), bảng `ind` (phân ngành ICB). Chỉ thêm bảng/khóa, không xóa dữ liệu cũ.

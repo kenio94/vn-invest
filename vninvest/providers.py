@@ -64,6 +64,10 @@ class Provider:
     def prices(self, symbol, start, end):
         raise NotImplementedError
 
+    def industries(self):
+        """Phân ngành ICB của cả thị trường: {mã: (tên ngành cấp 2, tên ngành cấp 3)}. Nguồn không có → {}."""
+        return {}
+
     def index_prices(self, symbol, start, end):
         return self.prices(symbol, start, end)
 
@@ -155,6 +159,21 @@ class VNDirectProvider(Provider):
             except Exception as e:  # noqa: BLE001
                 last = e
         raise RuntimeError(f"Không lấy được danh sách mã niêm yết: {last}. Dùng: import-universe file.csv")
+
+    def industries(self):
+        """VNDirect industry_classification (ICB): mỗi ngành có codeList các mã. Đã kiểm chứng 12/2026:
+        19 ngành cấp 2, 42 ngành cấp 3, phủ ~2.100 mã."""
+        out = {}
+        for lv in (2, 3):
+            js = self._get(f"{FINFO}/industry_classification", {"q": f"industryLevel:{lv}", "size": 500, "page": 1})
+            for r in js.get("data", []):
+                name = (r.get("vietnameseName") or r.get("englishName") or "").strip()
+                for c in (r.get("codeList") or "").split(","):
+                    c = c.strip().upper()
+                    if c and name:
+                        cur = out.get(c, ("", ""))
+                        out[c] = (name, cur[1]) if lv == 2 else (cur[0], name)
+        return out
 
     def _dchart(self, symbol, start, end):
         t0 = int(dt.datetime.fromisoformat(str(start)).replace(tzinfo=VN).timestamp())
@@ -334,12 +353,22 @@ class MockProvider(Provider):
             prev = px
         return [b for b in out if str(start) <= b["date"] <= str(end)]
 
+    def industries(self):
+        groups = [("Ngân hàng", "Ngân hàng"), ("Bất động sản", "Bất động sản"), ("Tài nguyên", "Kim loại công nghiệp"),
+                  ("Thực phẩm & Đồ uống", "Sản xuất thực phẩm"), ("Công nghệ", "Phần mềm & Dịch vụ máy tính"),
+                  ("Dịch vụ tiện ích", "Điện lực")]
+        out = {}
+        for s in self.list_stocks():
+            sym = s["symbol"]
+            out[sym] = groups[0] if config.SECTOR.get(sym) == "bank" else groups[1 + zlib.crc32(sym.encode()) % 5]
+        return out
+
     def financials(self, symbol, since_year=2018):
         rng = self._rng(symbol + "fin")
         bank = config.SECTOR.get(symbol) == "bank"
         today = dt.date.today()
         last_q = (today.year * 4 + (today.month - 1) // 3) - 1   # quý đã công bố gần nhất
-        quarters = [last_q - i for i in range(19, -1, -1)]
+        quarters = [last_q - i for i in range(39, -1, -1)]
         g = rng.choice([0.01, 0.02, 0.035, 0.05, -0.005])        # tăng trưởng/quý
         scale = 10 ** rng.choice([11, 12, 12, 13])
         gm, nm = rng.uniform(0.15, 0.45), rng.uniform(0.05, 0.18)

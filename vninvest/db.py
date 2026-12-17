@@ -36,6 +36,9 @@ CREATE TABLE IF NOT EXISTS ratios(
 CREATE TABLE IF NOT EXISTS notes(
   symbol TEXT PRIMARY KEY, period TEXT, url TEXT, fetched TEXT, method TEXT, json TEXT);
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT);
+CREATE TABLE IF NOT EXISTS qpx(
+  symbol TEXT, qend TEXT, close REAL, date TEXT, PRIMARY KEY(symbol, qend));
+CREATE TABLE IF NOT EXISTS ind(symbol TEXT PRIMARY KEY, l2 TEXT, l3 TEXT, updated TEXT);
 CREATE INDEX IF NOT EXISTS ix_prices_sym ON prices(symbol, date);
 CREATE INDEX IF NOT EXISTS ix_prices_date ON prices(date);
 """
@@ -121,6 +124,31 @@ def upsert_stocks(db, stocks):
         [(s["symbol"].upper(), s.get("exchange"), s.get("name"), s.get("industry"), s.get("sector") or "non",
           s.get("type") or "STOCK", now) for s in stocks])
     db.commit()
+
+
+def upsert_qpx(db, qend, closes, date=None):
+    """Giá đóng cửa (chưa điều chỉnh) phiên cuối của một quý cho nhiều mã: {mã: giá}. Dùng tính P/E lịch sử."""
+    db.executemany("INSERT INTO qpx(symbol,qend,close,date) VALUES(?,?,?,?) "
+                   "ON CONFLICT(symbol,qend) DO UPDATE SET close=excluded.close,date=excluded.date",
+                   [(k, qend, v, date or qend) for k, v in closes.items() if v])
+    db.commit()
+
+
+def load_qpx(db, symbol):
+    return {r["qend"]: r["close"] for r in db.execute("SELECT qend,close FROM qpx WHERE symbol=?", (symbol,))}
+
+
+def upsert_industries(db, m):
+    """Phân ngành ICB: {mã: (cấp 2, cấp 3)}. Bảng riêng nên không bị ghi đè khi làm mới danh sách mã."""
+    now = time.strftime("%Y-%m-%d %H:%M:%S")
+    db.executemany("INSERT INTO ind(symbol,l2,l3,updated) VALUES(?,?,?,?) ON CONFLICT(symbol) DO UPDATE SET "
+                   "l2=excluded.l2,l3=excluded.l3,updated=excluded.updated",
+                   [(k, v[0], v[1], now) for k, v in m.items()])
+    db.commit()
+
+
+def industries(db):
+    return {r["symbol"]: (r["l2"], r["l3"]) for r in db.execute("SELECT symbol,l2,l3 FROM ind")}
 
 
 def stock_list(db):

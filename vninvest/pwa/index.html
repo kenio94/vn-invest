@@ -446,7 +446,7 @@ const FG = [
     ["pc", "P/C (giá/tiền mặt)", X2, "Giá / tiền mặt trên mỗi cổ phiếu."],
     ["ps", "P/S", X2, "Vốn hóa / doanh thu 12 tháng."],
     ["pfcf", "P/FCF", X2, "Vốn hóa / dòng tiền tự do (CFO + chi mua sắm TSCĐ) 12 tháng. Chỉ tính khi FCF dương."],
-    ["peg", "PEG", X2, "P/E chia tăng trưởng lợi nhuận hằng năm (CAGR 3 năm). Dưới 1 là hấp dẫn, trên 2 là đắt."]]],
+    ["peg", "PEG", X2, "P/E chia tốc độ tăng EPS kép 5 năm (thiếu dữ liệu thì 3 năm), tính theo %. Dưới 1: định giá thấp so với tăng trưởng (kiểm tra thêm nợ vay/đòn bẩy); bằng 1: phù hợp; trên 1: định giá cao. Không áp dụng cho doanh nghiệp lỗ hoặc lợi nhuận giảm. Chỉ có PEG quá khứ (trailing): PEG dự phóng cần dự báo lợi nhuận, dữ liệu miễn phí không có."]]],
   ["Lợi nhuận và tăng trưởng", [
     ["eps_ttm", "EPS 12 tháng", VND, "Lợi nhuận ròng công ty mẹ 12 tháng chia số cổ phiếu hiện tại, nên khớp với P/E. EPS hiển thị trong BCTC có thể cao hơn nếu công ty vừa phát hành cổ phiếu thưởng."],
     ["eps_yoy", "EPS 12 tháng so với năm trước", GR, "EPS 4 quý gần nhất so với 4 quý cùng kỳ năm trước."],
@@ -467,6 +467,19 @@ const FG = [
     ["ltd_eq", "Nợ vay dài hạn / Vốn chủ", X2, ""],
     ["net_debt_eq", "Nợ vay ròng / Vốn chủ", X2, "Âm nghĩa là tiền nhiều hơn nợ vay."],
     ["icr", "Khả năng trả lãi (ICR)", X2, "(Lợi nhuận trước thuế + lãi vay) / lãi vay. Dưới 1,5 là yếu."]]],
+  ["Nhiều năm (Lynch, O'Neil, Buffett)", [
+    ["eps_cagr", "Tăng EPS kép 3–5 năm", GR, "Tăng trưởng kép của EPS điều chỉnh (lợi nhuận công ty mẹ 12 tháng / số cổ phiếu hiện tại) trong 5 năm, thiếu dữ liệu thì 3 năm. Dùng cho PEG."],
+    ["net_cash", "Tiền mặt ròng", MONEY, "(Tiền + tương đương tiền + đầu tư tài chính ngắn hạn, gồm tiền gửi có kỳ hạn) − (vay ngắn hạn + vay dài hạn). Không tính cho ngân hàng/chứng khoán/bảo hiểm."],
+    ["net_cash_mcap", "Tiền mặt ròng / vốn hóa", PCT, "Peter Lynch: từ 10% trở lên là phần đệm an toàn đáng kể."],
+    ["pe_xcash", "P/E loại tiền mặt ròng", X2, "(Giá − tiền mặt ròng mỗi cổ phiếu) / EPS 12 tháng. Lynch: không cao hơn tốc độ tăng EPS (%)."],
+    ["inv_gap", "Tăng tồn kho − tăng doanh thu", x => x == null ? "–" : `<span class="${x > 0.05 ? "dn" : x > 0 ? "" : "up"}">${(x * 100).toLocaleString("vi-VN", {maximumFractionDigits: 1})} điểm %</span>`, "% tăng tồn kho so với cùng kỳ trừ % tăng doanh thu 12 tháng. ≤ 0 là tốt, ≤ +5 điểm % chấp nhận được."],
+    ["dio", "Số ngày tồn kho", x => x == null ? "–" : n0(x) + " ngày", "Tồn kho bình quân (đầu và cuối 12 tháng) / giá vốn 12 tháng × 365."],
+    ["dio_chg", "Số ngày tồn kho so với năm trước", GR, "Lynch: không tăng quá 10–15% so với cùng kỳ."],
+    ["roe_min", "ROE thấp nhất các năm", PCT, "ROE từng năm (tối đa 5 năm) rồi lấy năm thấp nhất. Buffett: ≥ 15% mọi năm."],
+    ["pe_avg", "P/E trung bình 5 năm", X2, "Trung bình P/E cuối mỗi quý trong tối đa 20 quý: giá đóng cửa cuối quý / EPS 12 tháng theo số cổ phiếu lúc đó (bỏ quý lỗ và P/E trên 100)."],
+    ["fcf_np", "FCF / lợi nhuận (3–5 năm)", X2, "Tổng dòng tiền tự do (CFO + chi mua sắm TSCĐ) / tổng lợi nhuận công ty mẹ trong 3–5 năm."],
+    ["capex_np", "Capex / lợi nhuận (3–5 năm)", PCT, "Tổng chi mua sắm TSCĐ / tổng lợi nhuận trong 3–5 năm. Buffett: ≤ 50% là doanh nghiệp ít cần tái đầu tư."],
+    ["np_cagr_l", "Tăng lợi nhuận kép dài hạn", GR, "Tăng trưởng kép lợi nhuận công ty mẹ 12 tháng qua tối đa 10 năm có dữ liệu."]]],
 ];
 const NOSRC = "P/E dự phóng, EPS năm sau/quý sau, tăng EPS 5 năm tới, CAPE, số nhân viên, ngày IPO, ngày công bố KQKD sắp tới";
 function fundPanel(sym) {
@@ -1050,16 +1063,25 @@ function annVol(m) {                                 // biến động giá năm
 }
 const d2 = x => X2(x), xx = x => n1(x) + "x";
 const chk = (x, ok, fmt) => x == null || isNaN(x) ? {ok: null, v: "–"} : {ok: !!ok(x), v: fmt(x)};
+const lynchInv = (f, fn) => f.inv_ta == null ? {ok: null, v: "–"} : f.inv_ta < 0.02 ? {ok: true, v: "ít tồn kho"} : fn();   // DN dịch vụ gần như không có tồn kho: tiêu chí không áp dụng
 const noDebtOrIcr = (f, min) => f.icr != null ? chk(f.icr, x => x >= min, xx) : f.debt_eq != null && f.debt_eq <= 0.05 ? {ok: true, v: "ít nợ"} : {ok: null, v: "–"};
 const FILTERS = [
   {id: "lynch", name: "Peter Lynch", sub: "Tăng trưởng giá hợp lý (GARP)",
-   about: "Lynch tìm công ty tăng lợi nhuận đều với giá chưa đắt: PEG dưới 1, nợ thấp, không trả giá cho kỳ vọng quá nóng.",
+   about: "Lynch tìm công ty tăng lợi nhuận đều với giá chưa đắt: PEG dưới 1, nợ thấp, nhiều tiền mặt ròng, tồn kho không phình nhanh hơn doanh thu. Tiền mặt ròng và tồn kho không áp dụng cho ngân hàng/chứng khoán/bảo hiểm.",
    rules: [
-     {s: "PEG", l: "PEG từ 0 đến 1 (P/E chia tốc độ tăng EPS)", f: (m, f) => chk(f.peg, x => x > 0 && x <= 1, d2)},
+     {s: "PEG", l: "PEG từ 0 đến 1 = P/E ÷ % tăng EPS kép 3–5 năm (< 1 định giá thấp, = 1 phù hợp, > 1 cao; không áp cho DN lỗ; kiểm tra thêm Nợ/VCSH)", f: (m, f) => chk(f.peg, x => x > 0 && x <= 1, x => d2(x) + (f.eps_cagr_n ? " (" + f.eps_cagr_n + "N)" : ""))},
      {s: "EPS 12T", l: "EPS 12 tháng tăng ≥ 15% so với cùng kỳ", f: (m, f) => chk(f.eps_yoy, x => x >= 0.15, x => pc(x, true))},
      {s: "LN 3 năm", l: "Lợi nhuận ròng tăng bình quân 3 năm ≥ 10%/năm", f: (m, f) => chk(f.np_cagr3, x => x >= 0.10, x => pc(x, true))},
      {s: "P/E", l: "P/E từ 0 đến 20", f: (m, f) => chk(f.pe, x => x > 0 && x <= 20, n1)},
-     {s: "Nợ/VCSH", l: "Nợ vay / vốn chủ ≤ 0,5", f: (m, f) => chk(f.debt_eq, x => x <= 0.5, d2)}]},
+     {s: "Nợ/VCSH", l: "Nợ vay / vốn chủ ≤ 0,5", f: (m, f) => chk(f.debt_eq, x => x <= 0.5, d2)},
+     {s: "Tiền ròng", l: "Tiền mặt ròng > 0: (tiền + tương đương tiền + đầu tư tài chính ngắn hạn + tiền gửi có kỳ hạn) − (vay ngắn hạn + vay dài hạn)", f: (m, f) => chk(f.net_cash, x => x > 0, money)},
+     {s: "Tiền/VH", l: "Tiền mặt ròng / vốn hóa ≥ 10%", f: (m, f) => chk(f.net_cash_mcap, x => x >= 0.10, x => pc(x))},
+     {s: "P/E trừ tiền", l: "P/E điều chỉnh = (giá − tiền mặt ròng mỗi CP) ÷ EPS ≤ tốc độ tăng EPS (%)", f: (m, f) => f.pe_xcash == null || f.eps_cagr == null ? {ok: null, v: "–"}
+       : {ok: f.eps_cagr > 0 && f.pe_xcash <= f.eps_cagr * 100, v: n1(f.pe_xcash) + " vs " + n1(f.eps_cagr * 100)}},
+     {s: "Tồn kho", l: "% tăng tồn kho (so cùng kỳ) − % tăng doanh thu ≤ 0 (chấp nhận ≤ +5 điểm %); DN gần như không có tồn kho được tính là đạt", f: (m, f) => lynchInv(f, () =>
+       chk(f.inv_gap, x => x <= 0.05, x => (x > 0 ? "+" : "") + n1(x * 100) + "đ%" + (x > 0 ? " (chấp nhận)" : "")))},
+     {s: "Ngày TK", l: "Số ngày tồn kho = tồn kho bình quân ÷ giá vốn × 365, không tăng quá 15% so với cùng kỳ (Lynch: 10–15%)", f: (m, f) => lynchInv(f, () =>
+       chk(f.dio_chg, x => x <= 0.15, x => n0(f.dio) + " ngày, " + pc(x, true)))}]},
   {id: "dalio", name: "Ray Dalio", sub: "Chống rủi ro, nợ thấp, xu hướng",
    about: "Dalio tránh rủi ro vỡ nợ và biến động lớn, đi theo xu hướng. Bộ lọc chọn mã khỏe về bảng cân đối, dòng tiền và giá ổn định để làm phần nền danh mục; đa dạng hóa theo ngành là việc của danh mục, không lọc được từng mã.",
    rules: [
@@ -1070,27 +1092,44 @@ const FILTERS = [
      {s: "Biến động", l: "Biến động giá năm hóa ≤ 35%", f: m => chk(annVol(m), x => x <= 0.35, x => pc(x))},
      {s: "MA200", l: "Giá trên MA200 (xu hướng dài hạn tăng)", f: m => m.ti.ma200 ? chk(m.c / m.ti.ma200 - 1, x => x > 0, x => pc(x, true)) : {ok: null, v: "–"}}]},
   {id: "oneil", name: "William O'Neil", sub: "CANSLIM: tăng trưởng + dẫn dắt",
-   about: "CANSLIM chọn cổ phiếu dẫn dắt: lợi nhuận quý và năm tăng mạnh, giá sát đỉnh, khối lượng tăng, mạnh hơn thị trường, và thị trường chung đang thuận lợi.",
+   about: "CANSLIM chọn cổ phiếu dẫn dắt: lợi nhuận và doanh thu quý tăng mạnh, EPS tăng đều 3 năm, giá sát đỉnh nhưng chưa chạy xa điểm mua, khối lượng xác nhận, RS Rating cao và thị trường chung trong xu hướng tăng.",
    rules: [
      {s: "C: EPS quý", l: "C: EPS quý tăng ≥ 25% so với cùng kỳ", f: (m, f) => chk(f.eps_qyoy, x => x >= 0.25, x => pc(x, true))},
-     {s: "A: EPS năm", l: "A: EPS 12 tháng tăng ≥ 25%", f: (m, f) => chk(f.eps_yoy, x => x >= 0.25, x => pc(x, true))},
+     {s: "C: DT quý", l: "C: doanh thu quý tăng ≥ 25% so với cùng kỳ, hoặc tốc độ tăng doanh thu tăng dần 3 quý liên tiếp", f: (m, f) => f.rev_qyoy == null ? {ok: null, v: "–"}
+       : {ok: f.rev_qyoy >= 0.25 || f.rev_accel === 1, v: pc(f.rev_qyoy, true) + (f.rev_qyoy < 0.25 && f.rev_accel === 1 ? " (tăng tốc)" : "")}},
+     {s: "A: EPS 3N", l: "A: EPS 12 tháng tăng ≥ 25% mỗi năm trong 3 năm gần nhất (EPS điều chỉnh theo số cổ phiếu hiện tại)", f: (m, f) => {
+       const g = [f.eps_g0, f.eps_g1, f.eps_g2]; if (g.some(x => x == null)) return {ok: null, v: g[0] == null ? "–" : pc(g[0], true) + ", thiếu năm"};
+       return {ok: g.every(x => x >= 0.25), v: g.map(x => pc(x, true)).join(" / ")}; }},
      {s: "A: ROE", l: "A: ROE ≥ 17%", f: (m, f) => chk(f.roe, x => x >= 0.17, x => pc(x))},
      {s: "N: đỉnh", l: "N: giá cách đỉnh 52 tuần không quá 15%", f: m => chk(m.ti.h52_gap, x => x >= -0.15, x => pc(x, true))},
-     {s: "S: KL", l: "S: khối lượng ≥ 1,4 lần trung bình 20 phiên", f: m => chk(m.ti.vol_ratio, x => x >= 1.4, xx)},
-     {s: "L: RS", l: "L: tăng hơn VN-Index ≥ 5 điểm % trong 63 phiên", f: m => chk(m.ti.rs_63d, x => x >= 0.05, x => pc(x, true))},
+     {s: "N: điểm mua", l: "N: không mua khi giá đã chạy quá 5% trên điểm mua (đỉnh nền 40 phiên)", f: m => chk(m.ti.pivot_ext, x => x <= 0.05,
+       x => x < 0 ? "dưới nền " + pc(x) : pc(x, true))},
+     {s: "S: KL", l: "S: khối lượng ≥ 1,4 lần trung bình 20 phiên, giá đóng cửa tăng và đóng cửa ở nửa trên biên độ ngày", f: m => m.ti.vol_ratio == null || m.ti.clv == null || m.p == null ? {ok: null, v: "–"}
+       : {ok: m.ti.vol_ratio >= 1.4 && m.p > 0 && m.ti.clv >= 0.5, v: xx(m.ti.vol_ratio) + (m.p > 0 ? "" : ", giá không tăng") + (m.ti.clv >= 0.5 ? "" : ", đóng cửa nửa dưới")}},
+     {s: "L: RS", l: "L: RS Rating ≥ 80 (xếp hạng 1–99 sức mạnh giá 12 tháng so với các mã có đủ lịch sử)", f: m => chk(m.rsr, x => x >= 80, n0)},
      {s: "I: TK", l: "I: thanh khoản ≥ 15 tỷ/phiên (thay cho tổ chức nắm giữ, chưa có dữ liệu)", f: m => ({ok: !!m.lq, v: m.lq ? "đủ" : "thấp"})},
-     {s: "M: TT", l: "M: thị trường chung không xấu (VN-Index trên MA50)", f: () => {
-       const ok = !(D.funnel && D.funnel.market_ok === false); return {ok, v: ok ? "tốt" : "xấu"}; }}]},
+     {s: "M: TT", l: "M: VN-Index trên MA50, MA50 đang dốc lên (so với 10 phiên trước) và MA50 nằm trên MA200", f: () => {
+       const v = D.vni; if (!v || v.ma50 == null || v.ma50_p == null || v.ma200 == null) return {ok: null, v: "–"};
+       const a = v.c > v.ma50, b = v.ma50 > v.ma50_p, c = v.ma50 > v.ma200;
+       return {ok: a && b && c, v: a && b && c ? "tốt" : [a ? "" : "dưới MA50", b ? "" : "MA50 đi ngang/xuống", c ? "" : "MA50 < MA200"].filter(Boolean).join(", ")}; }}]},
   {id: "buffett", name: "Warren Buffett", sub: "Chất lượng cao, giá hợp lý",
-   about: "Buffett chọn doanh nghiệp có lợi thế bền vững (ROE và biên lợi nhuận cao), ít nợ, sinh tiền thật, mua ở giá không quá đắt.",
+   about: "Buffett chọn doanh nghiệp có lợi thế bền vững (ROE cao nhiều năm, biên lợi nhuận cao và giữ vững), ít nợ, sinh tiền thật, lợi nhuận tăng đều nhiều năm, mua ở giá không đắt so với chính lịch sử của nó.",
    rules: [
-     {s: "ROE", l: "ROE ≥ 15%", f: (m, f) => chk(f.roe, x => x >= 0.15, x => pc(x))},
+     {s: "ROE 3–5N", l: "ROE ≥ 15% mọi năm trong 3–5 năm gần nhất", f: (m, f) => f.roe_min == null ? {ok: null, v: "–"}
+       : {ok: f.roe_n >= 3 && f.roe_min >= 0.15, v: "thấp nhất " + pc(f.roe_min) + " / " + f.roe_n + "N"}},
      {s: "Biên ròng", l: "Biên lợi nhuận ròng ≥ 10%", f: (m, f) => chk(f.nm, x => x >= 0.10, x => pc(x))},
+     {s: "Biên gộp", l: "Biên lợi nhuận gộp ổn định hoặc tăng qua 5 năm và cao hơn trung bình (trung vị) ngành", f: (m, f) => {
+       if (f.gm_trend == null || f.gm == null) return {ok: null, v: "–"};
+       const tr = f.gm_trend >= 0, ind = f.gm_ind == null ? null : f.gm > f.gm_ind;
+       return {ok: tr && ind === true, v: pc(f.gm) + (f.gm_trend > 0 ? " tăng" : f.gm_trend === 0 ? " ổn định" : " giảm") + (ind == null ? ", chưa có số ngành" : ind ? " > ngành " + pc(f.gm_ind) : " ≤ ngành " + pc(f.gm_ind))}; }},
      {s: "Nợ/VCSH", l: "Nợ vay / vốn chủ ≤ 0,5", f: (m, f) => chk(f.debt_eq, x => x <= 0.5, d2)},
      {s: "Trả lãi", l: "Khả năng trả lãi (ICR) ≥ 5, hoặc gần như không vay", f: (m, f) => noDebtOrIcr(f, 5)},
-     {s: "P/E×P/B", l: "P/E từ 0 đến 15 và P/E × P/B ≤ 22,5 (quy tắc Graham)", f: (m, f) => f.pe == null || f.pb == null ? {ok: null, v: "–"} : {ok: f.pe > 0 && f.pe <= 15 && f.pe * f.pb <= 22.5, v: n1(f.pe) + " × " + n1(f.pb)}},
-     {s: "FCF", l: "Dòng tiền tự do dương (P/FCF > 0)", f: (m, f) => chk(f.pfcf, x => x > 0, n1)},
-     {s: "LN 3 năm", l: "Lợi nhuận ròng 3 năm không giảm (tăng bình quân ≥ 0)", f: (m, f) => chk(f.np_cagr3, x => x >= 0, x => pc(x, true))}]},
+     {s: "P/E", l: "P/E từ 0 đến 20 và thấp hơn P/E trung bình 3–5 năm của chính cổ phiếu đó", f: (m, f) => f.pe == null ? {ok: null, v: "–"}
+       : f.pe_avg == null || f.pe_avg_n < 12 ? {ok: null, v: n1(f.pe) + ", thiếu lịch sử P/E"} : {ok: f.pe > 0 && f.pe <= 20 && f.pe < f.pe_avg, v: n1(f.pe) + " vs TB " + n1(f.pe_avg)}},
+     {s: "FCF", l: "FCF ÷ lợi nhuận ròng ≥ 0,75 (cộng dồn 3–5 năm), hoặc Capex ÷ lợi nhuận ròng ≤ 50%", f: (m, f) => f.cf_n == null ? {ok: null, v: "–"}
+       : f.fcf_np == null ? {ok: false, v: "lợi nhuận ≤ 0"} : {ok: f.fcf_np >= 0.75 || f.capex_np <= 0.5, v: "FCF/LN " + d2(f.fcf_np) + " · Capex/LN " + pc(f.capex_np) + " / " + f.cf_n + "N"}},
+     {s: "LN 7–10N", l: "Lợi nhuận ròng 7–10 năm: giảm không quá 2 năm và tăng trưởng kép dương", f: (m, f) => f.np_n == null ? {ok: null, v: "–"}
+       : f.np_n < 7 ? {ok: null, v: "chỉ có " + f.np_n + " năm"} : {ok: f.np_down <= 2 && f.np_cagr_l != null && f.np_cagr_l > 0, v: (f.np_cagr_l == null ? "năm đầu lỗ" : pc(f.np_cagr_l, true) + "/năm") + ", giảm " + f.np_down + "/" + (f.np_n - 1) + " năm"}}]},
   {id: "hao", name: "Hao", sub: "RSI, MA, EMA, khối lượng, giá nền + 7 FA",
    about: "Bộ lọc kết hợp của bạn: 5 nhóm kỹ thuật (RSI, MA, EMA, khối lượng, giá nền) cùng điểm 7 chỉ tiêu cơ bản của app.",
    rules: [

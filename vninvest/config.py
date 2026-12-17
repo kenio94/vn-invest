@@ -74,7 +74,9 @@ CF_CUMULATIVE = False   # API VNDirect trả LCTT từng quý (đã kiểm chứ
 PORTFOLIO_REFRESH_HOURS = 8        # cập nhật danh mục mỗi 8 giờ
 EOD_TIME = (15, 30)                # chạy sau khi đóng cửa (ATC kết thúc 14:45)
 FIN_STALE_DAYS = 3                 # tải lại BCTC nếu dữ liệu cũ hơn N ngày
-FIN_QUARTERS = 20                  # số quý BCTC giữ trong CSDL (5 năm: đủ TTM, so cùng kỳ và CAGR 3 năm)
+FIN_QUARTERS = 40                  # số quý BCTC giữ trong CSDL (10 năm: lợi nhuận 7–10 năm cho Buffett, CAGR 5 năm cho PEG)
+QPX_QUARTERS = 20                  # số quý lưu giá cuối quý để tính P/E trung bình 5 năm
+IND_REFRESH_DAYS = 7               # làm mới phân ngành ICB
 FIN_RECENT_DAYS = 135              # quý kết thúc chưa quá N ngày: còn công ty nộp muộn/điều chỉnh → tải lại định kỳ
 FIN_RECENT_REFRESH_DAYS = 2        # chu kỳ tải lại các quý gần đây
 

@@ -310,6 +310,8 @@ def indicators(raw_bars, index_bars=None):
     vavg = sma(v, 20, n - 1)
     vr = v[-1] / vavg if vavg else None
     ti["vol_ratio"] = vr
+    rng = h[-1] - l[-1]                                   # vị trí giá đóng cửa trong biên độ ngày (0 = sát đáy, 1 = sát đỉnh)
+    ti["clv"] = (c[-1] - l[-1]) / rng if rng > 0 else (1.0 if c[-1] >= c[-2] else 0.0)
     green = bars[-1]["close"] > bars[-1]["open"]
     if vr and vr >= 2 and green:
         tags.append("v2")
@@ -329,6 +331,7 @@ def indicators(raw_bars, index_bars=None):
             if full["pullback"]:
                 tags.append("pb")
             ti["rs_63d"] = full["rs_63d"]
+            ti["pivot_ext"] = px / full["pivot"] - 1 if full["pivot"] else None    # cách điểm mua (đỉnh nền 40 phiên)
             ti["liq20"] = full["value_avg20"]
             if full["rs_63d"] is not None and full["rs_63d"] > 0 and full["trend_ok"]:
                 tags.append("rs")
