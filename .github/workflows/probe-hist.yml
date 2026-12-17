@@ -20,17 +20,9 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: |
-          python -m vninvest.cli export-site --out site | tail -1
           python - <<'P'
-          import json
-          f=json.load(open('site/fund.json')); K=f['keys']; S=json.load(open('site/stocks.json'))['s']
-          for sym in ['HPG','FPT','VNM','MWG','VCB','DGC','REE','PNJ','GMD','TLG']:
-              e=f['s'].get(sym)
-              if not e: print(sym,'none'); continue
-              d=dict(zip(K,e['v']))
-              print(sym, e['p'], {k:d[k] for k in ['pe','peg','eps_cagr','eps_cagr_n','net_cash_mcap','pe_xcash','inv_gap','inv_ta','dio','dio_chg','rev_qyoy','rev_accel','eps_g0','eps_g1','eps_g2','roe_min','roe_n','gm','gm_trend','gm_ind','pe_avg','pe_avg_n','fcf_np','capex_np','cf_n','np_n','np_down','np_cagr_l']}, 'rsr',S[sym].get('rsr'),'ind',S[sym].get('ind'),'clv',S[sym].get('ti',{}).get('clv'),'pext',S[sym].get('ti',{}).get('pivot_ext'))
-          n=len(f['s']); 
-          print('coverage of', n, {k: sum(1 for e in f['s'].values() if e['v'][K.index(k)] is not None) for k in K[36:]})
-          print('rsr', sum(1 for v in S.values() if v.get('rsr')), 'ind', sum(1 for v in S.values() if v.get('ind')))
-          print('vni', json.load(open('site/data.json')).get('vni'))
+          import sqlite3
+          db=sqlite3.connect('data/vninvest.db'); db.row_factory=sqlite3.Row
+          for sym in ['HPG','FPT','VCB','MWG','PNJ']:
+              print('bar', sym, [dict(r) for r in db.execute("SELECT date,open,high,low,close,ref,volume FROM prices WHERE symbol=? ORDER BY date DESC LIMIT 3",(sym,))])
           P
